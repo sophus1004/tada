@@ -143,6 +143,8 @@ function positiveText(row: QueryRead): string {
         v-for="row in rows"
         :key="row.id"
         :data-query-id="row.id"
+        tabindex="0"
+        @keydown.enter.self.prevent="emit('open', row)"
         class="cursor-pointer scroll-mt-[96px] scroll-mb-4 [&>td]:border-b [&>td]:transition-colors"
         :class="row.id === openId ? '[&>td]:bg-accent [&>td:first-child]:shadow-[inset_2px_0_0_var(--primary)]' : 'hover:[&>td]:bg-muted/65'"
         :aria-current="row.id === openId ? 'true' : undefined"
@@ -167,10 +169,10 @@ function positiveText(row: QueryRead): string {
           </div>
           <span v-else class="text-subtle-foreground">—</span>
         </td>
-        <td :class="[TD_CLASS, 'text-right tabular-nums', row.positive_count ? '' : 'text-danger-ink font-semibold']">
+        <td data-label="정답" :class="[TD_CLASS, 'text-right tabular-nums', row.positive_count ? '' : 'text-danger-ink font-semibold']">
           {{ fmt(row.positive_count) }}
         </td>
-        <td :class="[TD_CLASS, 'text-right tabular-nums text-muted-foreground']">{{ fmt(row.negative_count) }}</td>
+        <td data-label="오답" :class="[TD_CLASS, 'text-right tabular-nums text-muted-foreground']">{{ fmt(row.negative_count) }}</td>
         <td v-if="!narrow" :class="[TD_CLASS, 'text-muted-foreground']">{{ SOURCE_NAMES[row.source] }}</td>
         <td :class="TD_CLASS"><StatusIcon :trashed="row.is_trashed" :exclude-reason="row.exclude_reason" /></td>
         <td :class="[TD_CLASS, 'pr-4']">

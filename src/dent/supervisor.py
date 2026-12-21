@@ -60,6 +60,7 @@ from dent.system.embedded_models import (
     ServerState,
 )
 from dent.system.exceptions import StartupError
+from dent.system.lan import addresses as lan_addresses
 from dent.system.models import ConnectionRole
 from dent.system.terminal import (
     ACCENT,
@@ -1003,6 +1004,9 @@ def print_ready(
     """실행된 뒤의 줄: API 서버 · 작업 실행기 · 모델 셋의 상태 → 끝 줄(주소 · 종료하는 법) → 덧붙이는 흐린 줄(after)."""
     info = body.get("info", {})
     term.done("API 서버", f"{LOOPBACK_HOST}:{settings.port}", rail=False)
+    if settings.lan_network:
+        for address in lan_addresses(settings):
+            term.done("공유기 접속", f"http://{address}:{settings.port} · 로그인 없음", rail=False)
     worker_detail = str(info.get("worker", {}).get("detail", ""))
     worker_value = worker_detail.removeprefix("실행 중 ").replace("대기 작업", "대기")
     term.done("작업 실행기", worker_value, rail=False)

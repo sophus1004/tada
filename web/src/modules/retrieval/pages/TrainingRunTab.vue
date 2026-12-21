@@ -40,7 +40,7 @@ const { state, error, running, runModel, refresh } = useTraining(() => props.dat
 const now = ref(Date.now())
 useIntervalFn(() => (now.value = Date.now()), CLOCK_MS)
 
-const showStart = ref(false)
+const showStart = ref(route.query.prepare === '1')
 const busy = ref(false)
 const actionError = ref<string | null>(null)
 
@@ -111,7 +111,11 @@ function stop(): void {
       <Skeleton class="h-72 w-full rounded-xl" />
     </template>
 
-    <template v-else-if="isFirst || showStart">
+    <template v-else-if="isFirst || (showStart && !running)">
+      <div class="flex flex-wrap items-center gap-2 text-ui">
+        <span class="text-muted-foreground">학습할 질문이 더 필요한가요?</span>
+        <RouterLink class="font-medium text-primary hover:underline" :to="{name:'retrieval-knowledge',params:{datasetId:dataset.id},query:{questions:1}}">핵심 사실로 학습 질문 만들기 →</RouterLink>
+      </div>
       <StartCard
         :has-pairs="!!(dataset.query_count && dataset.positive_count && dataset.document_count)"
         :key="dataset.id"

@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.exc import SQLAlchemyError
 
-from dent.api import health
+from dent.api import chatgpt, health
 from dent.api.error_handlers import register_error_handlers
 from dent.api.router import api_router
 from dent.api.web import mount_web
@@ -56,6 +56,7 @@ app = FastAPI(
 )
 register_error_handlers(app)
 app.include_router(health.router)
+app.include_router(chatgpt.callback_router)
 # 시스템 API(/api/v1/uploads, /api/v1/jobs …)와 모듈 API(/api/v1/classification …)는 api_router가 모은다.
 app.include_router(api_router)
 mount_web(app)

@@ -63,9 +63,9 @@ export function settingText(key: TrainingSettingKey, value: number): string {
 }
 
 /** 설정 한 줄: '전체 층 · 학습률 1e-5 · 에폭 2 · 배치 8 · 오답 7 · 질의 32 · 문서 360토큰' */
-export function settingsLine(settings: TrainingSettings): string {
+export function settingsLine(settings: TrainingSettings, lora = false): string {
   return [
-    '전체 층',
+    lora ? '다중 정답 LoRA' : '전체 층',
     `학습률 ${rateText(settings.lr)}`,
     `에폭 ${settings.epochs}`,
     `배치 ${settings.batch}`,

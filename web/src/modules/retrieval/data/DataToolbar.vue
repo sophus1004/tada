@@ -56,7 +56,7 @@ const SEARCH_DELAY_MS = 300
 const SEARCH_MAX_LENGTH = 200
 
 const KINDS: { key: 'queries' | 'documents'; name: string; icon: typeof FileText }[] = [
-  { key: 'queries', name: '질의', icon: MessageCircleQuestion },
+  { key: 'queries', name: '질문', icon: MessageCircleQuestion },
   { key: 'documents', name: '문서', icon: FileText },
 ]
 
@@ -81,9 +81,9 @@ const activeCount = computed(() => {
 })
 
 watch(
-  () => props.filters.q,
-  (query) => {
-    if (query === sentQuery) return
+  [() => props.filters.q, () => props.view],
+  ([query, view], [, previousView]) => {
+    if (view === previousView && query === sentQuery) return
     sentQuery = query
     searchText.value = query
   },

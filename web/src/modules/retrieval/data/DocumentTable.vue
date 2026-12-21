@@ -81,7 +81,7 @@ function toggle(id: number): void {
           />
         </th>
         <th :class="[TH_CLASS, selectable ? '' : 'pl-4']">문서</th>
-        <th :class="TH_CLASS">청크</th>
+        <th :class="TH_CLASS">조각</th>
         <th :class="[TH_CLASS, 'text-right']">토큰</th>
         <th :class="[TH_CLASS, 'text-right']">정답으로</th>
         <th :class="[TH_CLASS, 'text-right']">오답으로</th>
@@ -124,6 +124,8 @@ function toggle(id: number): void {
         v-for="row in rows"
         :key="row.id"
         :data-document-id="row.id"
+        tabindex="0"
+        @keydown.enter.self.prevent="emit('open', row)"
         class="cursor-pointer scroll-mt-[96px] scroll-mb-4 [&>td]:border-b [&>td]:transition-colors"
         :class="row.id === openId ? '[&>td]:bg-accent [&>td:first-child]:shadow-[inset_2px_0_0_var(--primary)]' : 'hover:[&>td]:bg-muted/65'"
         :aria-current="row.id === openId ? 'true' : undefined"
@@ -143,14 +145,14 @@ function toggle(id: number): void {
             <b v-if="row.title" class="font-semibold">{{ row.title }} · </b>{{ row.text.slice(0, 200) }}
           </div>
         </td>
-        <td :class="[TD_CLASS, 'text-muted-foreground tabular-nums']">
+        <td data-label="조각" :class="[TD_CLASS, 'text-muted-foreground tabular-nums']">
           {{ row.chunk_index !== null ? `${row.chunk_index + 1}째` : '—' }}
         </td>
-        <td :class="[TD_CLASS, 'text-right tabular-nums', row.token_count > maxTokens ? 'font-semibold text-warning-ink' : 'text-muted-foreground']">
+        <td data-label="토큰" :class="[TD_CLASS, 'text-right tabular-nums', row.token_count > maxTokens ? 'font-semibold text-warning-ink' : 'text-muted-foreground']">
           {{ fmt(row.token_count) }}
         </td>
-        <td :class="[TD_CLASS, 'text-right tabular-nums']">{{ fmt(row.positive_count) }}</td>
-        <td :class="[TD_CLASS, 'text-right tabular-nums text-muted-foreground']">{{ fmt(row.negative_count) }}</td>
+        <td data-label="정답" :class="[TD_CLASS, 'text-right tabular-nums']">{{ fmt(row.positive_count) }}</td>
+        <td data-label="오답" :class="[TD_CLASS, 'text-right tabular-nums text-muted-foreground']">{{ fmt(row.negative_count) }}</td>
         <td :class="TD_CLASS"><StatusIcon :trashed="row.is_trashed" /></td>
         <td :class="[TD_CLASS, 'pr-4']">
           <span class="flex flex-wrap items-center gap-1"><Marks :marks="row.marks" :compact="narrow" /></span>

@@ -12,7 +12,7 @@ import { isConnected } from '@/system/readiness'
 import { Button } from '@/system/ui/button'
 
 import GoalGuide from '@/modules/retrieval/diagnosis/GoalGuide.vue'
-import type { Goal } from '@/modules/retrieval/diagnosis/guidance'
+import { relevantStage, type Goal } from '@/modules/retrieval/diagnosis/guidance'
 import FlowLine from '@/modules/retrieval/diagnosis/FlowLine.vue'
 import type { Analysis } from '@/modules/retrieval/map/analysis'
 import AnalysisAction from '@/modules/retrieval/map/AnalysisAction.vue'
@@ -26,6 +26,7 @@ const props = defineProps<{
   // 고른 단계
   selected: number
   goal: Goal
+  recommendation: Goal
 }>()
 
 const emit = defineEmits<{
@@ -35,10 +36,9 @@ const emit = defineEmits<{
 
 const { state, progress, sending, actionError } = props.analysis
 
-const relevant = computed(() => props.checks.filter((_check, index) => {
-  const stage = props.overview.checks[index].stage
-  return props.goal === 'training' || stage === 1 || (props.goal === 'evaluation' && stage === 2)
-}))
+const relevant = computed(() =>
+  props.checks.filter((_check, index) => relevantStage(props.goal, props.overview.checks[index].stage)),
+)
 const overall = computed(() => overallStatus(relevant.value))
 const embeddingConnected = computed(() => isConnected('embedding'))
 const llmConnected = computed(() => isConnected('llm'))
@@ -53,7 +53,14 @@ function percent(value: number | null | undefined): string {
 
 <template>
   <section class="@container card overflow-hidden" aria-label="종합 상태">
-    <GoalGuide :overview="overview" :checks="checks" :goal="goal" @choose="emit('choose', $event)" @select="emit('select', $event)" />
+    <GoalGuide
+      :overview="overview"
+      :checks="checks"
+      :goal="goal"
+      :recommendation="recommendation"
+      @choose="emit('choose', $event)"
+      @select="emit('select', $event)"
+    />
     <div class="flex flex-wrap items-center gap-x-8 gap-y-4 px-6 py-5">
       <div class="min-w-0">
         <div class="caps">{{ goal === 'index' ? '문서 검사' : goal === 'evaluation' ? '문서·질문 검사' : '전체 검사' }}</div>
@@ -126,7 +133,7 @@ function percent(value: number | null | undefined): string {
       </dl>
     </div>
 
-    <FlowLine :flow="overview.flow" :selected="selected" @select="emit('select', $event)" />
+    <FlowLine :flow="overview.flow" :goal="goal" :selected="selected" @select="emit('select', $event)" />
 
     <div
       class="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1.5 border-t bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] py-1.5 pr-3.5 pl-6 text-meta text-muted-foreground"

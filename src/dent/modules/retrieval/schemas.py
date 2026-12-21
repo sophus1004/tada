@@ -6,7 +6,7 @@
 """
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -80,6 +80,10 @@ EASY_PAIR_CAP_RANGE = (0.0, 1.0)
 CHUNK_OVERLAP_RANGE = (0, 256)
 QUERIES_PER_CHUNK_RANGE = (1, 8)
 QUESTION_SHARE_RANGE = (0, 100)
+
+# 각 질문의 1위 문서를 전부 담을 수 있어야 한다. 원 질문까지 함께 보여주므로 두 목록을 짧게 제한한다.
+PREVIEW_MAX_PARTS = 3
+PREVIEW_MAX_HITS = 10
 
 # 등급: 좋음 · 살펴볼 것 · 고칠 것
 Grade = Literal["good", "warn", "bad"]
@@ -579,7 +583,12 @@ class SplitPieceRead(BaseModel):
     positives: int
 
 
+class TopicBoundaries(BaseModel):
+    starts: list[Annotated[int, Field(strict=True, ge=2)]] = Field(max_length=100_000)
+
+
 class DocumentSplitPreviewRead(BaseModel):
+    starts: list[int] | None = None
     preview_key: str
     limit: int
     overlap: int
@@ -626,6 +635,44 @@ class DocumentLayersRead(BaseModel):
     origin_by: OriginByName
     # 본문이 같은 다른 코퍼스 문서 (최대 LAYER_SHOWN)
     same_body: list[DocumentBriefRead]
+
+
+class SourcePositionRead(BaseModel):
+    """가져온 원문의 파일·행과 그때의 메타데이터."""
+
+    import_id: int
+    name: str
+    line: int
+    field: str
+    title: str
+    group: str | None
+    key: str | None
+    split: str | None
+    attributes: dict[str, str]
+    matches: bool
+
+
+class DocumentOriginalRead(BaseModel):
+    """저장된 원문 전체와 선택한 조각(나눈 경우), 같은 원문 내의 앞뒤 조각."""
+
+    root_id: int
+    positions: list[SourcePositionRead]
+    title: str
+    doc_key: str | None
+    group_key: str | None
+    attributes: dict[str, str]
+    header: str
+    text: str
+    document_id: int
+    row_version: int
+    section: str
+    passage: str | None
+    is_trashed: bool
+    # 가린 원문 · 휴지통 문서는 코퍼스에서의 차례가 없다.
+    order: int | None
+    parts: int
+    previous_id: int | None
+    next_id: int | None
 
 
 class OriginSummaryRead(BaseModel):
@@ -761,6 +808,7 @@ class OriginGraphRead(BaseModel):
 class DocumentDetailRead(BaseModel):
     """문서 패널: 문서와, 쓰는 질의 · 가까운 질의(판정 없음) · 이 문서로 만든 질의 · 같은 원문의 조각 · 세 층."""
 
+    semantic_requests: int
     document: DocumentRead
     uses: list[JudgedQueryRead]
     nearby: list[JudgedQueryRead]
@@ -1115,7 +1163,7 @@ class HelperPermission(BaseModel):
     """허락에 답한다. action이 chunk_first면 질의 만들기 허락 카드의 [먼저 나누기](건너뛴 문서 나누기부터)."""
 
     approve: bool
-    action: Literal["chunk_first"] | None = None
+    action: Literal["chunk_first", "semantic_chunk"] | None = None
 
 
 # ---------- 내보내기 ----------
@@ -1238,6 +1286,7 @@ class TrainingCreate(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
+    method: Literal["standard", "fact_lora_v1"] = "standard"
     # 장치 글자(cuda:0 · mps · cpu)
     device: str = Field(min_length=1, max_length=LOAD_DEVICE_MAX_LENGTH)
 
@@ -1276,6 +1325,7 @@ class TrainingPlanRead(BaseModel):
 
     # 학습 · 검증 · 평가 질의 · 문서 수 · 평가 묶음이라 학습에서 뺀 AI가 만든 질의 수
     train_queries: int
+    fact_queries: int
     dev_queries: int
     eval_queries: int
     documents: int
@@ -1305,6 +1355,7 @@ class TrainingPlanRead(BaseModel):
     # 가장 긴 질의 · 문서 토큰과 잰 방법(tokenizer · chars)
     longest_query: int
     longest_doc: int
+    length_check: dict[str, int | bool]
     tokens_by: str
 
     devices: list[DeviceFitRead]
@@ -1440,6 +1491,172 @@ class ResultGroupRead(BaseModel):
     ndcg: float
     recall: float
     misses: int
+
+
+PreviewText = Annotated[
+    str, Field(min_length=1, max_length=PREDICT_TEXT_MAX_LENGTH, pattern=r"^[^\x00]+$")
+]
+PreviewMode = Literal["literal", "semantic", "hybrid"]
+
+
+class SearchPreviewCreate(BaseModel):
+    """학습 전 검색. AI 분해와 검토본 사용은 요청마다 명시한다."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    # 원 질문
+    text: PreviewText
+    # 본문 글자 검색 또는 학습 글 뜻 검색
+    mode: PreviewMode
+    organize: bool = True
+    rerank: bool = False
+    # 직접 나눈 질문 (비우면 원 질문만)
+    parts: list[PreviewText] = Field(default_factory=list, max_length=PREVIEW_MAX_PARTS)
+    # 결과 목록 하나의 최대 문서 수
+    top: int = Field(default=PREVIEW_MAX_PARTS, ge=PREVIEW_MAX_PARTS, le=PREVIEW_MAX_HITS)
+    trained_version: int | None = Field(default=None, gt=0)
+    auto_split: bool = False
+    agent_key: str | None = Field(default=None, min_length=64, max_length=64)
+    run_id: int | None = Field(default=None, gt=0)
+    version: int | None = Field(default=None, gt=0)
+    query_id: int | None = Field(default=None, gt=0)
+    query_version: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def check_parts(self) -> "SearchPreviewCreate":
+        """한 개만 넣거나 질문이 겹치면 ValueError."""
+        if self.rerank and self.mode == "literal":
+            raise ValueError("재순위화는 뜻 검색과 결합 검색에서 사용할 수 있습니다.")
+        if self.trained_version and self.mode == "literal":
+            raise ValueError("본문 찾기에는 학습 버전을 사용하지 않습니다.")
+        if self.auto_split and (self.parts or self.mode == "literal"):
+            raise ValueError("자동 분해는 직접 나눈 질문 없이 뜻 검색에서만 사용합니다.")
+        if (self.run_id is None) != (self.version is None) or (
+            self.run_id and self.mode != "hybrid"
+        ):
+            raise ValueError("결합 검색에 사용할 검토본과 버전을 함께 선택하세요.")
+        if (self.query_id is None) != (self.query_version is None):
+            raise ValueError("기존 질문 번호와 버전을 함께 지정하세요.")
+        if len(self.parts) == 1:
+            raise ValueError("질문을 2~3개로 나누거나 나눈 질문을 모두 비워 주세요.")
+        if len({part.casefold() for part in self.parts}) != len(self.parts):
+            raise ValueError("나눈 질문을 서로 다르게 입력해 주세요.")
+        return self
+
+
+class SearchPassageRead(BaseModel):
+    """원문 속 인용과 그 위치. 검토자가 만든 문장은 결과 본문으로 사용하지 않는다."""
+
+    root_id: int
+    root_version: int
+    document_id: int
+    title: str
+    quote: str
+    start: int
+    end: int
+    fact: int
+    revision: int
+
+
+class SearchEvidenceRead(SearchPassageRead):
+    part: int
+    fact_score: float
+    passage_score: float
+    score: float
+    alternatives: list[SearchPassageRead]
+
+
+class RelatedSourceRead(BaseModel):
+    document_id: int
+    row_version: int
+    title: str
+
+
+class SearchPreviewHitRead(BaseModel):
+    """순위는 결과 목록 안에서 센다. parts는 이 문서가 1위인 나눈 질문 번호(1부터)."""
+
+    # 결과 순위 (1부터)
+    rank: int
+    # 코퍼스 문서 · 원문 번호
+    document_id: int
+    origin: int
+    # 제목 · 구획 · 실제 본문 (임베딩에 쓴 머리말은 붙이지 않는다)
+    title: str
+    section: str
+    text: str
+    # 뜻 검색의 코사인 유사도. 나눈 질문 여러 개의 1위면 그중 최댓값
+    score: float | None
+    # 이 문서를 뽑은 질문 번호들. 원 질문 순위로 채운 문서는 빈 목록
+    parts: list[int]
+    # 검색할 때의 문서 버전
+    row_version: int
+    evidence: list[SearchEvidenceRead] = Field(default_factory=list)
+    conflicts: list[SearchPassageRead] = Field(default_factory=list)
+    original_rank: int | None = None
+    fact_rank: int | None = None
+    paired_with: int | None = None
+    period: str = ""
+    related: list[RelatedSourceRead] = Field(default_factory=list)
+    editions: list[RelatedSourceRead] = Field(default_factory=list)
+    previous_rank: int | None = None
+    rerank_score: float | None = None
+    judgment: int | None = None
+
+
+class SearchSplitRead(BaseModel):
+    method: Literal["original", "manual", "agent"]
+    status: Literal["original", "split", "failed", "partial", "unavailable", "overflow"]
+    model: str | None = None
+    tokens: int = 0
+    ms: float = 0
+    failed_parts: list[int] = Field(default_factory=list)
+    restored: list[int] = Field(default_factory=list)
+
+
+class SearchIndexRead(BaseModel):
+    available: bool = False
+    run_id: int
+    version: int
+    facts: int
+    passages: int
+    excluded: int
+    fingerprint: str
+    cached: bool
+
+
+class SearchRerankRead(BaseModel):
+    model: str
+    status: Literal["applied", "unavailable", "failed", "skipped"]
+    candidates: int
+    ms: float = 0
+    truncated: int = 0
+
+
+class SearchPreviewRead(BaseModel):
+    """현재 코퍼스의 검색 결과와 원 질문만으로 찾은 순위. 글자 검색에는 모델과 점수가 없다."""
+
+    # 검색에 쓴 원 질문 · 검색 방법 · 나눈 질문
+    text: str
+    mode: PreviewMode
+    parts: list[str]
+    # 사용한 임베딩 모델 이름
+    model: str | None
+    # 검색 대상 문서 수 · 걸린 시간(밀리초)
+    documents: int
+    ms: float
+    # 나눈 질문을 반영한 순위 · 원 질문만으로 찾은 순위
+    organized: bool = False
+    hits: list[SearchPreviewHitRead]
+    baseline: list[SearchPreviewHitRead]
+    unsplit: list[SearchPreviewHitRead] = Field(default_factory=list)
+    split_originals: list[SearchPreviewHitRead] = Field(default_factory=list)
+    rerank: SearchRerankRead | None = None
+    before_rerank: list[SearchPreviewHitRead] = Field(default_factory=list)
+    split: SearchSplitRead
+    index: SearchIndexRead | None = None
+    warnings: list[str] = Field(default_factory=list)
+    positives: int | None = None
+    snapshot: str
 
 
 class SearchCreate(BaseModel):

@@ -57,7 +57,7 @@ export const ROLES: RoleInfo[] = [
 // 역할 카드 줄의 틀: ★ · 이름 · 크기(가격 · 모델) · 상태 · 장치(키) · 버튼(내장 모델은 [로드] 옆 지우기까지 둘).
 // 놓인 칸이 46rem보다 좁으면 크기 칸을 뺀다(칸이 여섯이라 이름과 공급자 태그가 잘리지 않을 폭이다).
 export const ROW_GRID =
-  'grid min-h-11 items-center gap-3 py-1.5 pr-3 pl-2 text-ui grid-cols-[1.75rem_minmax(0,1.5fr)_5.5rem_minmax(0,1fr)_9.5rem_7rem] @max-[46rem]:grid-cols-[1.75rem_minmax(0,1.7fr)_minmax(0,1fr)_8rem_7rem]'
+  'connection-row grid min-h-11 items-center gap-3 py-1.5 pr-3 pl-2 text-ui grid-cols-[1.75rem_minmax(0,1.5fr)_5.5rem_minmax(0,1fr)_9.5rem_7rem] @max-[46rem]:grid-cols-[1.75rem_minmax(0,1.7fr)_minmax(0,1fr)_8rem_7rem]'
 
 // 줄의 상태 색: 낱말 글자색과 점
 export type RowTone = 'good' | 'bad' | 'run' | 'off'
@@ -122,6 +122,7 @@ export function providerAddress(provider: LlmProvider | null): string {
 
 /** 공급자 이름. 모르면 빈 글자 */
 export function providerName(provider: LlmProvider | null): string {
+  if (provider === 'chatgpt') return 'ChatGPT 구독'
   return LLM_PROVIDERS.find((item) => item.value === provider)?.name ?? ''
 }
 

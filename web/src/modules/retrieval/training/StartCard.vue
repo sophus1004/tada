@@ -348,9 +348,12 @@ const evalNames = computed(() =>
     .join(' · '),
 )
 
+const factLora = ref(false)
+const useLora = computed(() => !!shownPlan.value.fact_queries && factLora.value)
 function start(): void {
   if (!canStart.value) return
   emit('start', {
+    method: useLora.value ? 'fact_lora_v1' : 'standard',
     device: device.value,
     settings: changedCount.value ? changed.value : null,
     base: base.value,
@@ -486,6 +489,16 @@ function start(): void {
               <Split class="size-3.5" />분할
             </button>
           </span>
+          <span v-if="hasPairs && shownPlan.length_check" class="grid gap-1 rounded-lg bg-muted/50 p-3 text-ui leading-relaxed">
+            <b>권장 입력 길이 · 질문 {{ effective.query_max_len }} / 문서 {{ effective.doc_max_len }}토큰</b>
+            <span v-if="shownPlan.length_check.queries_cut || shownPlan.length_check.documents_cut" class="text-warning-ink">
+              질문 {{ shownPlan.length_check.queries_cut }}개와 문서 {{ shownPlan.length_check.documents_cut }}개가 잘릴 수 있습니다.
+              <span v-if="shownPlan.length_check.queries_cut">가장 긴 질문은 {{ shownPlan.longest_query }}토큰입니다. 여러 질문으로 나누세요.</span>
+              <span v-if="shownPlan.length_check.documents_cut">가장 긴 문서는 {{ shownPlan.longest_doc }}토큰입니다. 문서 나누기에서 더 작게 나눠 주세요.</span>
+            </span>
+            <span v-else>{{ shownPlan.length_check.estimated ? '글자 수로 추정했습니다. 모델을 받은 뒤 길이를 다시 확인하세요.' : '모든 질문과 문서가 입력 한도 안에 들어옵니다.' }}</span>
+            <span v-if="shownPlan.eval_queries < 30 || shownPlan.synthetic_eval" class="text-muted-foreground">시험 학습은 가능합니다. 대표 모델을 고르려면 합성 질문을 빼고 별도 평가 질문을 30개 이상 준비하세요.</span>
+          </span>
           <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
             <span v-if="!hasPairs" class="w-full rounded-lg bg-muted p-3 text-ui">
               <b>분할하기 전에 질문과 정답 문서를 먼저 연결해 주세요.</b>
@@ -529,7 +542,7 @@ function start(): void {
               질문으로도 검증하세요
             </span>
             <span v-if="shownPlan.dropped" class="font-semibold text-warning-ink"
-              >뺀 AI 질의 {{ fmt(shownPlan.dropped) }} · 평가용이거나 다른 용도와 겹침</span
+              >제외한 질문 {{ fmt(shownPlan.dropped) }} · 분할 용도나 변경된 근거 확인 필요</span
             >
           </span>
         </span>
@@ -603,7 +616,7 @@ function start(): void {
             </span>
           </span>
           <span v-if="way === 'auto'" class="text-ui font-[550]" data-settings-line>{{
-            settingsLine(autoValues)
+            settingsLine(autoValues, useLora)
           }}</span>
           <span v-else class="grid gap-1.5 rounded-[10px] border px-3 py-2.5" data-settings-fields>
             <span
@@ -665,6 +678,14 @@ function start(): void {
         </span>
       </div>
 
+      <div v-if="shownPlan.fact_queries" class="space-y-2 border-b bg-muted/20 px-5 py-4 text-ui">
+        <p class="font-semibold">핵심 사실로 만든 질문 {{ fmt(shownPlan.fact_queries) }}개가 학습에 포함됩니다.</p>
+        <label class="flex items-center gap-2">
+          <input v-model="factLora" type="checkbox" class="size-4 accent-primary" />
+          여러 정답을 함께 학습하기 (LoRA)
+        </label>
+        <p class="text-muted-foreground">{{ factLora ? '기반 모델을 고정하고 정답 등급에 따라 여러 출처를 함께 학습합니다. 학습한 모델은 새 버전으로 저장합니다. 메모리와 시간 예상치는 기본 학습 기준입니다.' : '기본 방식은 학습할 때마다 정답 중 하나를 고릅니다. 나머지 정답은 오답에서 제외합니다.' }}</p>
+      </div>
       <details class="border-b">
         <summary class="cursor-pointer px-5 py-3 text-ui font-semibold">
           고급 설정 · 체크포인트 보관 {{ keepInvalid ? '개수 확인 필요' : keepFiles + '개' }}
@@ -716,7 +737,7 @@ function start(): void {
           <li class="flex gap-2">
             <span class="text-meta font-semibold text-muted-foreground">1</span>
             <span
-              ><b class="font-semibold">{{ chosenBase?.name ?? shownPlan.base_model }}</b> 전체 층 · 대조 학습 · 학습
+              ><b class="font-semibold">{{ chosenBase?.name ?? shownPlan.base_model }}</b> {{ useLora ? '다중 정답 LoRA' : '전체 층' }} · 대조 학습 · 학습
               질의 {{ fmt(shownPlan.train_queries) }} · 오답 {{ fmt(shownPlan.negatives) }}</span
             >
           </li>
@@ -830,7 +851,7 @@ function start(): void {
         <TrainingConfirm
           :ready="canStart"
           :busy="busy"
-          :model="chosenBase?.name ?? shownPlan.base_model"
+          :model="(chosenBase?.name ?? shownPlan.base_model) + (useLora ? ' · 다중 정답 LoRA' : '')"
           :device="device"
           :leaks="shownPlan.split_leaks"
           :data="`학습 ${fmt(shownPlan.train_queries)}건 · 검증 ${fmt(shownPlan.dev_queries)}건 · 평가 ${fmt(shownPlan.eval_queries)}건`"

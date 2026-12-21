@@ -12,7 +12,7 @@ from sqlalchemy import and_, delete, func, or_, select, true, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.modules.retrieval import edits, origins, problems, repeats, splitting
+from dent.modules.retrieval import edits, knowledge_review, origins, problems, repeats, splitting
 from dent.modules.retrieval import service as retrieval_service
 from dent.modules.retrieval.models import (
     Document,
@@ -803,10 +803,16 @@ async def delete_judgment(db: AsyncSession, *, query_id: int, document_id: int) 
 
 
 async def split_document(
-    db: AsyncSession, *, document_id: int, preview_key: str | None = None
+    db: AsyncSession,
+    *,
+    document_id: int,
+    preview_key: str | None = None,
+    starts: list[int] | None = None,
 ) -> int:
     """문서 나누기(사람): 원문을 가리고 청크를 더한다. 만든 청크 수. 길지 않으면 InvalidInputError."""
-    pieces = await edits.split_document(db, document_id=document_id, preview_key=preview_key)
+    pieces = await edits.split_document(
+        db, document_id=document_id, preview_key=preview_key, starts=starts
+    )
     await db.commit()
     return len(pieces)
 
@@ -822,6 +828,7 @@ async def empty_trash(db: AsyncSession, *, dataset_id: int, kind: str) -> int:
     """휴지통 비우기: 휴지통의 질의(또는 문서)를 영구히 지운다(판정 · 지도의 점도 함께). 지운 수."""
     await retrieval_service.get_dataset(db, dataset_id=dataset_id)
     if kind == "documents":
+        await knowledge_review.purge(db, dataset_id)
         result = await db.execute(
             delete(Document).where(Document.dataset_id == dataset_id, DOCUMENT_TRASHED)
         )

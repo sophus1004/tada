@@ -54,7 +54,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 
 import { openConnectionSettings } from '@/system/connections/connections'
 import { fmt } from '@/system/format'
-import { isConnected } from '@/system/readiness'
+import { isConnected, readiness } from '@/system/readiness'
 import type { HelperEventRead, HelperStep } from '@/system/types'
 import { Button } from '@/system/ui/button'
 import { Skeleton } from '@/system/ui/skeleton'
@@ -526,6 +526,10 @@ function deltaGrade(step: HelperStep): Grade {
             <TooltipContent>닫기 · ⌘J</TooltipContent>
           </Tooltip>
         </span>
+      </div>
+      <div v-if="api.needsLlm !== false && readiness?.models.some(m => m.role === 'llm' && m.provider === 'chatgpt')" class="flex flex-wrap items-center gap-2 px-4 py-2 text-ui">
+        <span>{{ llmConnected ? 'ChatGPT 구독 사용 중' : 'ChatGPT 구독 연결 확인 필요' }}</span>
+        <a class="font-semibold text-primary" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">사용량 관리 ↗</a>
       </div>
       <div v-if="run" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground" data-helper-facts>
         <template v-if="api.hasLeft !== false || run.changed || run.held || run.llm_tokens || run.decision_model_calls">

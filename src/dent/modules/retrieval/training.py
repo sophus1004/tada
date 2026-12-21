@@ -65,7 +65,7 @@ from dent.system.models import (
 )
 from dent.system.ranking import RANK_AT, answer_units, unit_ndcg
 from dent.system.schemas import TrainingSplitRead
-from dent.system.text import make_text_hash
+from dent.system.text import make_text_hash, normalize_text
 
 logger = logging.getLogger("dent.retrieval.training")
 
@@ -201,28 +201,66 @@ def max_len_for(longest: int, limit: int) -> int:
     return max(MAX_LEN_MULTIPLE, min(limit, rounded))
 
 
-# 글 모음마다 가장 긴 토큰 수(계획을 자주 읽어도 다시 세지 않게, 최근 것 몇 개만)
-_LONGEST_CACHE: dict[tuple[str, int, int], int] = {}
-LONGEST_CACHE_SIZE = 16
+# Cache the distribution, never the query or document text.
+_LENGTH_CACHE: dict[tuple[str, int, int], tuple[int, ...]] = {}
+
+
+def token_lengths(
+    texts: list[str], base: base_models.BaseModel | Path
+) -> tuple[tuple[int, ...], str]:
+    if not texts:
+        return (), "tokenizer"
+    folder = base if isinstance(base, Path) else base.folder
+    revision = None if isinstance(base, Path) else base.revision
+    key = (str(folder), len(texts), hash((revision, tuple(texts))))
+    if key not in _LENGTH_CACHE:
+        counts = tokenizers.count_folder_texts(folder, texts) if folder else None
+        if counts is None:
+            return tuple(
+                math.ceil(len(t) * CHARS_PER_TOKEN_FALLBACK) + MAX_LEN_MARGIN for t in texts
+            ), "chars"
+        if len(_LENGTH_CACHE) >= 16:
+            _LENGTH_CACHE.pop(next(iter(_LENGTH_CACHE)))
+        _LENGTH_CACHE[key] = tuple(counts)
+    return _LENGTH_CACHE[key], "tokenizer"
 
 
 def longest_tokens(texts: list[str], base: base_models.BaseModel) -> tuple[int, str]:
-    """글 가운데 가장 긴 토큰 수와 잰 방법(tokenizer · chars). 베이스 모델의 토크나이저가 없으면 글자 수 어림."""
-    if not texts:
-        return 0, "tokenizer"
-    unique = list(dict.fromkeys(texts))
-    key = (str(base.folder), len(unique), hash(tuple(unique)))
-    if key not in _LONGEST_CACHE:
-        counts = tokenizers.count_folder_texts(base.folder, unique) if base.folder else None
-        if counts is None:
-            longest = max(len(text) for text in unique)
-            return math.ceil(longest * CHARS_PER_TOKEN_FALLBACK) + MAX_LEN_MARGIN, "chars"
-        if len(_LONGEST_CACHE) >= LONGEST_CACHE_SIZE:
-            _LONGEST_CACHE.pop(next(iter(_LONGEST_CACHE)))
-        _LONGEST_CACHE[key] = max(counts)
-    return _LONGEST_CACHE[key], "tokenizer"
+    lengths, method = token_lengths(texts, base)
+    return max(lengths, default=0), method
 
 
+def length_check(
+    queries: list[str],
+    documents: list[str],
+    base: base_models.BaseModel | Path,
+    query_limit: int,
+    document_limit: int,
+) -> dict[str, int | bool]:
+    q, qm = token_lengths(queries, base)
+    d, dm = token_lengths(documents, base)
+    return {
+        "queries_cut": sum(n > query_limit for n in q),
+        "documents_cut": sum(n > document_limit for n in d),
+        "query_limit": query_limit,
+        "document_limit": document_limit,
+        "query_needed": max(q, default=0),
+        "document_needed": max(d, default=0),
+        "estimated": "chars" in (qm, dm),
+    }
+
+
+def check_inputs(data: TrainingData, base: base_models.BaseModel, settings: EmbeddingSettings):
+    return length_check(
+        [r.text for r in (*data.train, *data.dev, *data.eval)],
+        [t for _, t in data.documents],
+        base,
+        settings.query_max_len,
+        settings.doc_max_len,
+    )
+
+
+# 짧은 훈련 예시만 있어도 이후 긴 검색 질문·근거를 받을 여유를 둔다.
 def auto_settings(
     *, device: str | None, longest_query: int, longest_doc: int, base: base_models.BaseModel
 ) -> EmbeddingSettings:
@@ -233,8 +271,13 @@ def auto_settings(
         epochs=EPOCHS,
         batch=BATCH_BY_KIND.get(kind, BATCH_BY_KIND["cpu"]),
         negatives=NEGATIVES,
-        query_max_len=max_len_for(longest_query, min(QUERY_TOKENS_LIMIT, base.max_tokens)),
-        doc_max_len=max_len_for(longest_doc, min(DOC_TOKENS_LIMIT, base.max_tokens)),
+        query_max_len=max_len_for(
+            max(QUERY_TOKENS_LIMIT - MAX_LEN_MARGIN, longest_query),
+            min(QUERY_TOKENS_LIMIT, base.max_tokens),
+        ),
+        doc_max_len=max_len_for(
+            max(192 - MAX_LEN_MARGIN, longest_doc), min(DOC_TOKENS_LIMIT, base.max_tokens)
+        ),
     )
 
 
@@ -348,6 +391,7 @@ class TrainingPlan:
     missing_packages: list[str]
     # 학습 · 검증 · 평가 질의 · 문서 수 · 평가 묶음이라 학습에서 뺀 AI가 만든 질의 수
     train_queries: int
+    fact_queries: int
     dev_queries: int
     eval_queries: int
     documents: int
@@ -368,6 +412,7 @@ class TrainingPlan:
     # 가장 긴 질의 · 문서 토큰과 잰 방법
     longest_query: int
     longest_doc: int
+    length_check: dict[str, int | bool]
     tokens_by: str
     devices: list[training_service.DeviceFit]
     # 이 데이터 지문 · 베이스 모델의 베이스 점수가 이미 있는지(없으면 학습 앞에 한 번 잰다)와 그 어림(초, 고른 장치)
@@ -454,6 +499,8 @@ async def training_plan(
         blocked = training_service.packages_missing_message(missing)
     else:
         blocked = _data_problem(data)
+        if data.fact_queries and data.leak_groups:
+            blocked = "학습과 평가에 같은 근거가 있습니다. 분할을 확인하세요."
         if not blocked and recommended is None:
             blocked = NO_DEVICE_FITS_MESSAGE
     return TrainingPlan(
@@ -462,6 +509,7 @@ async def training_plan(
         bases=base_models.list_base_models(settings, default=base_models.BGE_M3),
         missing_packages=missing,
         train_queries=len(data.train),
+        fact_queries=data.fact_queries,
         dev_queries=len(data.dev),
         eval_queries=len(data.eval),
         documents=len(data.documents),
@@ -482,9 +530,10 @@ async def training_plan(
         device_auto=device_auto,
         longest_query=longest_query,
         longest_doc=longest_doc,
+        length_check=check_inputs(data, base_model, chosen),
         tokens_by=tokens_by,
         devices=fits,
-        has_base_score=has_base is not None,
+        has_base_score=_matches_base(has_base, chosen, base_model.revision),
         base_seconds=base_seconds(documents=len(data.documents), settings=chosen, base=base_model),
         data_key=data.data_key,
         blocked=blocked,
@@ -514,6 +563,7 @@ async def start_training(
     base: str | None = None,
     keep_files: int | None = None,
     chosen_splits: list[str] | None = None,
+    method: str = "standard",
 ) -> HelperRun:
     """학습을 시작한다(한 번 학습). manual은 직접 정한 칸, base는 베이스 모델(없으면 bge-m3),
     keep_files는 체크포인트를 남길 버전 수(없으면 이 데이터셋에 정한 수 · 지난번 값),
@@ -534,6 +584,10 @@ async def start_training(
     )
     if plan.blocked is not None:
         raise InvalidInputError(plan.blocked)
+    if method == "fact_lora_v1" and not plan.fact_queries:
+        raise InvalidInputError("핵심 사실에서 채택한 학습 질문이 필요합니다.")
+    if plan.fact_queries and plan.split_leaks:
+        raise InvalidInputError("분할이 겹칩니다. 학습 전에 데이터 분할에서 누수를 해결하세요.")
     fit = next(row for row in plan.devices if row.key == device)
     if fit.fit == "no":
         raise InvalidInputError(NO_FIT_MESSAGE.format(device=device))
@@ -555,7 +609,7 @@ async def start_training(
             "run_id": run.id,
             "device": device,
             # 시작할 때 정한 설정(그 장치에서 학습 도우미의 값 + 직접 정한 칸)
-            "settings": asdict(plan.settings),
+            "settings": {**asdict(plan.settings), "method": method},
             "manual": plan.manual,
             "base": plan.base_model,
             # 분할마다 자리(계획과 같은 분할로 학습 · 평가한다)
@@ -1036,6 +1090,61 @@ def summarize(scores: list[QueryScore]) -> dict[str, Any]:
 # ---------- 학습 도우미 실행 ----------
 
 
+def _matches_base(base, settings, revision):
+    return bool(
+        base
+        and base.metrics.get("inputs") == [settings.query_max_len, settings.doc_max_len, revision]
+        and "per_query" in base.metrics
+    )
+
+
+MIN_ADOPTION_QUERIES = 30
+
+
+def comparison(
+    before: dict, after: dict, scores: list[QueryScore], data: TrainingData, check: dict
+) -> dict:
+    """Evaluate paired differences on the same held-out questions before promotion."""
+    import statistics
+
+    prior = before.get("per_query", {})
+    differences = [
+        s.ndcg - prior[str(row.query_id)]
+        for row, s in zip(data.eval, scores, strict=True)
+        if str(row.query_id) in prior
+    ]
+    n = len(differences)
+    lower = (
+        statistics.mean(differences) - 1.96 * statistics.stdev(differences) / math.sqrt(n)
+        if n >= 2
+        else None
+    )
+    reasons = []
+    independent = {normalize_text(r.text).casefold() for r in data.eval if not r.synthetic}
+    if len(independent) < MIN_ADOPTION_QUERIES or len(independent) != len(data.eval):
+        reasons.append(
+            f"중복과 합성 질문을 제외한 평가 질문을 {MIN_ADOPTION_QUERIES}개 이상 별도로 준비하세요."
+        )
+    if data.leak_groups:
+        reasons.append("분할 사이에 겹치는 근거를 분리하세요.")
+    if check["queries_cut"] or check["documents_cut"] or check["estimated"]:
+        reasons.append("실제 토큰 수를 확인하고 입력 한도를 넘는 자료를 나누세요.")
+    if not n or n != len(data.eval) or before.get("evaluated") != n:
+        reasons.append("같은 질문으로 학습 전 점수를 다시 측정하세요.")
+    elif lower is None or lower <= 0 or after["ndcg_at_10"] <= before["ndcg_at_10"]:
+        reasons.append("정답 순위가 안정적으로 개선됐다고 보기 어렵습니다.")
+    if after["recall_at_10"] < before.get("recall_at_10", 1):
+        reasons.append("상위 10개에서 찾은 정답 비율이 떨어졌습니다.")
+    return {
+        "verified": not reasons,
+        "reasons": reasons,
+        "paired": n,
+        "lower": lower,
+        "wins": sum(v > 0 for v in differences),
+        "losses": sum(v < 0 for v in differences),
+    }
+
+
 class LoopStopped(Exception):
     """사람이 멈추라고 해서 실행을 끝낸다."""
 
@@ -1064,6 +1173,7 @@ class TrainingLoop:
         self.job_id = job_id
         self.device = device
         # 시작할 때 정한 설정 · 사람이 직접 정한 칸 · 베이스 모델 이름
+        self.method = "standard"
         self.chosen = chosen
         self.manual_keys = manual_keys
         self.base = base
@@ -1135,6 +1245,12 @@ class TrainingLoop:
         data = await training_data(self.db, dataset_id=self.dataset_id, roles=self.roles)
         if problem := _data_problem(data):
             raise ExternalServiceError(problem)
+        if self.method == "fact_lora_v1" and not data.fact_queries:
+            raise ExternalServiceError(
+                "핵심 사실의 학습 질문이 변경되었습니다. 근거를 다시 확인하세요."
+            )
+        if data.fact_queries and data.leak_groups:
+            raise ExternalServiceError("학습과 평가에 같은 근거가 있습니다. 분할을 확인하세요.")
         await self._plan(data)
         await self._probe(data)
         base = await self._base(data)
@@ -1155,6 +1271,17 @@ class TrainingLoop:
         def train_row(row: QueryRow) -> dict[str, Any]:
             return {
                 "text": row.text,
+                **(
+                    {
+                        "grades": {
+                            str(index_of[doc]): grade
+                            for doc, grade in row.grades.items()
+                            if doc in index_of
+                        }
+                    }
+                    if self.method == "fact_lora_v1"
+                    else {}
+                ),
                 "pos": [index_of[doc] for doc in row.grades if doc in index_of],
                 "neg": [index_of[doc] for doc in row.negatives if doc in index_of],
                 "skip": [index_of[doc] for doc in row.skip if doc in index_of],
@@ -1171,6 +1298,7 @@ class TrainingLoop:
         return {
             "task": training_service.TASK_EMBEDDING,
             "mode": mode,
+            "method": self.method,
             "base": str(self._base_folder()),
             "device": self.device,
             "seed": SEED,
@@ -1196,7 +1324,7 @@ class TrainingLoop:
         who = f"직접 {len(self.manual_keys)}칸" if self.manual_keys else "설정 모두 학습 도우미"
         await self.say(
             "무엇으로 어떻게 학습하나?",
-            f"{self.base} 전체 층 · 대조 학습 · 학습률 {rate_text(chosen.lr)} · 에폭 {chosen.epochs} · "
+            f"{self.base} {'다중 정답 LoRA' if self.method == 'fact_lora_v1' else '전체 층'} · 대조 학습 · 학습률 {rate_text(chosen.lr)} · 에폭 {chosen.epochs} · "
             f"배치 {chosen.batch} · 오답 {chosen.negatives} · 질의 {chosen.query_max_len} · "
             f"문서 {chosen.doc_max_len}토큰 · {who} · {self.device}",
         )
@@ -1294,7 +1422,7 @@ class TrainingLoop:
         found = await _base_score(
             self.db, dataset_id=self.dataset_id, base=self.base, key=data.data_key
         )
-        if found is not None:
+        if _matches_base(found, self.chosen, self.base_model.revision):
             return found
         key = "base"
         await self.add_step(key, "베이스 재기", stage=0, stage_title="설정")
@@ -1316,22 +1444,35 @@ class TrainingLoop:
         ]
         metrics = summarize(scores)
         metrics["seconds"] = result.get("seconds")
-        statement = (
-            pg_insert(BaseScore)
-            .values(
-                dataset_id=self.dataset_id,
-                base_model=self.base,
-                data_key=data.data_key,
-                metrics=metrics,
-                ranks={
-                    str(row.query_id): score.rank
-                    for row, score in zip(data.eval, scores, strict=True)
-                },
-            )
-            .on_conflict_do_nothing(index_elements=["dataset_id", "base_model", "data_key"])
+        metrics["inputs"] = [
+            self.chosen.query_max_len,
+            self.chosen.doc_max_len,
+            self.base_model.revision,
+        ]
+        metrics["per_query"] = {
+            str(r.query_id): s.ndcg for r, s in zip(data.eval, scores, strict=True)
+        }
+        statement = pg_insert(BaseScore).values(
+            dataset_id=self.dataset_id,
+            base_model=self.base,
+            data_key=data.data_key,
+            metrics=metrics,
+            ranks={
+                str(row.query_id): score.rank for row, score in zip(data.eval, scores, strict=True)
+            },
+        )
+        statement = statement.on_conflict_do_update(
+            index_elements=["dataset_id", "base_model", "data_key"],
+            set_={
+                "metrics": statement.excluded.metrics,
+                "ranks": statement.excluded.ranks,
+                "created_at": func.now(),
+            },
         )
         await self.db.execute(statement)
         await self.db.commit()
+        if found is not None:
+            await self.db.refresh(found)
         stored = await _base_score(
             self.db, dataset_id=self.dataset_id, base=self.base, key=data.data_key
         )
@@ -1355,6 +1496,9 @@ class TrainingLoop:
         settings = {
             "task": training_service.TASK_EMBEDDING,
             **asdict(chosen),
+            "method": self.method,
+            "fact_queries": data.fact_queries,
+            "corpus_key": data.corpus_key,
             "temperature": TEMPERATURE,
             "seed": SEED,
             "eval_share": await splitting.eval_share(self.db, dataset_id=self.dataset_id),
@@ -1452,6 +1596,9 @@ class TrainingLoop:
                 },
             }
         )
+        check = check_inputs(data, self.base_model, chosen)
+        metrics["length_check"] = check
+        metrics["comparison"] = comparison(base.metrics, metrics, scores, data, check)
         model.metrics = metrics
         model.score = metrics["ndcg_at_10"]
         model.kept = True
@@ -1468,6 +1615,13 @@ class TrainingLoop:
             f"nDCG@10 {metrics['ndcg_at_10']:.3f}(베이스 {gain:+.3f}) · Recall@10 "
             f"{metrics['recall_at_10']:.3f} · MRR@10 {metrics['mrr_at_10']:.3f} · "
             f"1위 {metrics['rank_buckets']['1']}/{metrics['evaluated']}",
+        )
+        verdict = metrics["comparison"]
+        await self.say(
+            "대표 모델로 사용할 수 있나요?",
+            "학습 전보다 개선되어 대표 후보입니다."
+            if verdict["verified"]
+            else "채택 보류 · " + " ".join(verdict["reasons"]),
         )
         return model
 
@@ -1571,6 +1725,7 @@ async def run_training(
         command=command,
     )
     try:
+        loop.method = settings.get("method", "standard")
         await loop.run()
     except LoopStopped:
         await db.rollback()

@@ -771,6 +771,7 @@ class Embedder:
         self.device = device
         self.pooling = str(kind.get("pooling") or "cls")
         self.max_len = int(kind.get("query_max_len") or EMBEDDING_MAX_TOKENS)
+        self.doc_len = int(kind.get("doc_max_len") or EMBEDDING_MAX_TOKENS)
 
         self.tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
         # 버전은 반 정밀도로 저장했다. CPU는 반 정밀도 계산이 느려 그대로 풀어 쓴다.
@@ -805,6 +806,28 @@ class Embedder:
         full = scores.cpu().numpy()
         return [[self.ids[i], round(float(full[i]), 4)] for i in top_indices(full, count)]
 
+    def encode_review(self, texts: list[str], query: bool) -> list[list[float]]:
+        """학습 버전의 토크나이저·풀링과 질문/문서별 최대 길이를 유지한다."""
+        vectors = []
+        limit = self.max_len if query else self.doc_len
+        with self._torch.inference_mode():
+            for start in range(0, len(texts), 8):
+                inputs = self.tokenizer(
+                    texts[start : start + 8],
+                    padding=True,
+                    truncation=True,
+                    max_length=limit,
+                    return_tensors="pt",
+                )
+                values = search_inference.encode(
+                    self.model,
+                    inputs["input_ids"].to(self.device),
+                    inputs["attention_mask"].to(self.device),
+                    self.pooling,
+                )
+                vectors.extend(values.cpu().tolist())
+        return vectors
+
     def search(self, texts: list[str], top: int) -> dict[str, Any]:
         """질의마다 토큰 수 · 잘린 토큰 수 · 위 top개 (문서 번호, 점수)와 계산 시간(밀리초)."""
         started = time.perf_counter()
@@ -828,11 +851,32 @@ class Embedder:
         }
 
 
-def search_app(search: Callable[[list[str], int], dict[str, Any]], *, name: str) -> FastAPI:
+def search_app(
+    search: Callable[[list[str], int], dict[str, Any]],
+    *,
+    name: str,
+    encode: Callable[[list[str], bool], list[list[float]]] | None = None,
+    loaded_id: int | None = None,
+) -> FastAPI:
     """검색 임베딩 버전의 앱: POST /v1/search. 계산은 한 스레드에서 먼저 온 요청부터 하나씩 한다."""
     app = FastAPI(title=name)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="search")
     turn = asyncio.Lock()
+
+    if encode is not None and loaded_id is not None:
+
+        @app.post("/v1/review/{version}/{kind}/embeddings")
+        async def encode_review(
+            version: int, kind: Literal["queries", "documents"], request: EmbeddingRequest
+        ) -> dict:
+            if version != loaded_id:
+                raise HTTPException(status_code=409, detail="로드한 버전이 바뀌었습니다.")
+            texts = [request.input] if isinstance(request.input, str) else request.input
+            async with turn:
+                values = await asyncio.get_running_loop().run_in_executor(
+                    executor, encode, texts, kind == "queries"
+                )
+            return {"data": [{"index": i, "embedding": v} for i, v in enumerate(values)]}
 
     @app.post("/v1/search")
     async def run_search(request: SearchRequest) -> dict[str, Any]:
@@ -847,6 +891,7 @@ def search_app(search: Callable[[list[str], int], dict[str, Any]], *, name: str)
 def prepare_trained(
     state: ModelState,
     *,
+    loaded_id: int | None = None,
     folder: Path,
     device: str,
     max_len: int,
@@ -881,7 +926,12 @@ def prepare_trained(
     logger.info("버전 준비: %s · %s · %.1f초", state.model.key, label, seconds)
     state.ready({"memory_bytes": served.memory_bytes(), "load_s": seconds})
     if is_embedding:
-        return search_app(served.search, name=state.model.key)
+        return search_app(
+            served.search,
+            name=state.model.key,
+            encode=served.encode_review if loaded_id else None,
+            loaded_id=loaded_id,
+        )
     return classify_app(served.classify, name=state.model.key)
 
 
@@ -977,6 +1027,7 @@ def _run_trained(args: argparse.Namespace) -> int:
     def prepare(current: ModelState) -> AsgiApp:
         return prepare_trained(
             current,
+            loaded_id=args.loaded_id,
             folder=args.folder,
             device=args.device,
             max_len=args.max_len,

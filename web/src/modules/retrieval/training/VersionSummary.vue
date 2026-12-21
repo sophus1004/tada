@@ -3,6 +3,7 @@
   자세한 것(묶음별 · 평가 결과 · 학습 · 파일)은 모델 모드의 버전 페이지에서 본다.
 -->
 <script setup lang="ts">
+import ModelDecision from '@/modules/retrieval/training/ModelDecision.vue'
 import { ArrowRight } from '@lucide/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -54,6 +55,7 @@ const items = computed(() => [
         /></RouterLink>
       </Button>
     </div>
+    <ModelDecision v-if="model.status === 'done'" :comparison="metrics.comparison" />
     <div v-if="model.status === 'done' && found !== null" class="mt-4 rounded-lg bg-muted p-3 text-ui">
       평가 질문 {{ fmt(model.eval_count) }}개 중 <b>{{ fmt(found) }}개</b>에서 정답을 상위 10개 안에 찾았습니다.
       {{ comparison }}

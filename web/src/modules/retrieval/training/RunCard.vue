@@ -6,6 +6,7 @@
     아래 줄   계획 → 메모리 확인 → 베이스 재기(처음 한 번) → 학습 #n → 결과 정리 (지금 칸 강조)
 -->
 <script setup lang="ts">
+import ModelDecision from '@/modules/retrieval/training/ModelDecision.vue'
 import {
   ArrowRight,
   Boxes,
@@ -131,7 +132,7 @@ const stages = computed(() => {
         </div>
         <div>
           <div class="flex items-center gap-1.5 text-ui text-muted-foreground">
-            <Boxes class="size-3.5" />전체 버전 최고
+            <Boxes class="size-3.5" />검증된 대표 모델
           </div>
           <div class="text-kpi font-semibold tracking-[-0.02em]">{{ scoreText(best?.score) }}</div>
           <div v-if="best" class="text-meta text-muted-foreground">
@@ -168,6 +169,9 @@ const stages = computed(() => {
       </div>
     </div>
 
+    <div v-if="!running && model?.status === 'done'" class="px-4 pb-3">
+      <ModelDecision :comparison="model.metrics.comparison" />
+    </div>
     <div v-if="running" class="border-t" data-flow-line>
       <div class="flex flex-wrap items-center gap-y-2 px-[18px] py-3">
         <template v-for="(stage, index) in stages" :key="stage.key">

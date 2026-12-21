@@ -34,6 +34,7 @@ import { TRAINING_PLAN_STEPS, trainingHelperApi } from '@/modules/retrieval/trai
 import { trainingClock, useTraining } from '@/modules/retrieval/training/useTraining'
 import { scoreText } from '@/modules/retrieval/training/words'
 import type { DatasetRead } from '@/modules/retrieval/types'
+import { provideWorkspace } from '@/modules/retrieval/workspace'
 
 interface DatasetTab {
   key: string
@@ -44,7 +45,7 @@ interface DatasetTab {
 
 // 학습 · 모델 모드의 탭. 탭 안의 다른 화면(버전 페이지)은 alsoRoutes
 interface ModeTab {
-  key: 'run' | 'versions' | 'try' | 'eval'
+  key: 'run' | 'preview' | 'versions' | 'try' | 'eval'
   name: string
   routeName: string
   alsoRoutes?: string[]
@@ -57,14 +58,10 @@ const TABS: DatasetTab[] = [
   { key: 'work', name: '수정 및 검토', routeName: 'retrieval-work' },
   { key: 'activity', name: '작업 이력', routeName: 'retrieval-activity' },
   { key: 'diagnosis', name: '진단', routeName: 'retrieval-diagnosis' },
-  {
-    key: 'data',
-    name: '데이터',
-    routeName: 'retrieval-data',
-    count: (dataset) => dataset.query_count + dataset.document_count,
-  },
+  { key: 'data', name: '데이터', routeName: 'retrieval-data' },
+  { key: 'knowledge', name: '지식 정리', routeName: 'retrieval-knowledge' },
   { key: 'suggestions', name: '수정 제안', routeName: 'retrieval-suggestions' },
-  { key: 'corpus', name: '문서 관리', routeName: 'retrieval-corpus' },
+  { key: 'corpus', name: '원문 · 문서 관리', routeName: 'retrieval-corpus' },
   { key: 'splits', name: '분할', routeName: 'retrieval-splits', count: (dataset) => dataset.split_count },
   { key: 'trash', name: '휴지통', routeName: 'retrieval-trash', count: (dataset) => dataset.trash_count },
   { key: 'imports', name: '가져온 기록', routeName: 'retrieval-imports' },
@@ -72,8 +69,9 @@ const TABS: DatasetTab[] = [
 
 const TRAINING_TABS: ModeTab[] = [{ key: 'run', name: '진행', routeName: 'retrieval-training' }]
 const MODEL_TABS: ModeTab[] = [
+  { key: 'preview', name: '검색 시험', routeName: 'retrieval-models-preview' },
   { key: 'versions', name: '버전', routeName: 'retrieval-models', alsoRoutes: ['retrieval-model'] },
-  { key: 'try', name: '써 보기', routeName: 'retrieval-models-try' },
+  { key: 'try', name: '학습 모델 써 보기', routeName: 'retrieval-models-try' },
   { key: 'eval', name: '평가', routeName: 'retrieval-models-eval' },
 ]
 const MODE_TABS: Record<
@@ -150,6 +148,7 @@ const loadedHere = computed(() => loadedItems.value.filter((item) => item.datase
 const evalCount = computed(() => training.state.value?.plan.eval_queries ?? null)
 const modeCounts = computed<Record<ModeTab['key'], number | null>>(() => ({
   run: null,
+  preview: null,
   versions: training.state.value ? training.state.value.models.length : null,
   try: loadedHere.value.length || null,
   eval: null,
@@ -223,6 +222,10 @@ async function refreshDataset(): Promise<void> {
 }
 
 provideDatasetRefresh(refreshDataset)
+const memory = provideWorkspace(datasetId)
+watch(() => route.fullPath, (path) => {
+  if (route.name === 'retrieval-data' || route.name === 'retrieval-corpus') memory.returnTo = path
+}, { immediate: true })
 provide(RETRIEVAL_GUIDE, {
   training: training.state,
   openExport(format) {
@@ -282,6 +285,7 @@ function openExportDialog() {
           :busy="trainingClock(training.state.value, now)"
           :pending="openSuggestions"
           has-map
+          remember-list
           :documents-first="!!dataset.document_count && !dataset.query_count"
           @export="openExportDialog"
         >
@@ -433,7 +437,7 @@ function openExportDialog() {
         <component :is="Component" :dataset="dataset" />
       </RouterView>
     </div>
-    <div id="dataset-side" class="sticky top-[52px] z-20 self-start" />
+    <div id="dataset-side" class="sticky top-[52px] z-20 self-start max-sm:z-45" />
     <!-- 사람이 열고 닫으면 창이 부드럽게 붙고 떨어진다(system/helper/helperMotion.ts) -->
     <Transition :css="false" @enter="helperEnter" @leave="helperLeave">
       <HelperPanel

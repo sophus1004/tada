@@ -25,6 +25,7 @@
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
+from uuid import UUID
 
 from pgvector.sqlalchemy import HALFVEC
 from sqlalchemy import (
@@ -223,6 +224,7 @@ EXPORT_FORMAT_MAX_LENGTH = 32
 class LlmProvider(StrEnum):
     """LLM 공급자. 부르는 방식(헤더 · 주소)이 공급자마다 다르다."""
 
+    CHATGPT = "chatgpt"
     OPENAI = "openai"
     VLLM = "vllm"
     ANTHROPIC = "anthropic"
@@ -533,8 +535,11 @@ class Connection(Base):
     # 모델 이름. 비어 있으면 서버가 고른다(판정 모델은 자동 고르기).
     model: Mapped[str | None] = mapped_column(Text)
 
-    # LLM 공급자 (openai · vllm · anthropic · google · xai). LLM이 아니면 null
+    # LLM 공급자 (chatgpt · openai · vllm · anthropic · google · xai). LLM이 아니면 null
     provider: Mapped[str | None] = mapped_column(Text)
+
+    # ChatGPT 로그인 등록의 로컬 식별자. 토큰은 이 테이블에 저장하지 않는다.
+    chatgpt_profile: Mapped[UUID | None] = mapped_column(unique=True)
 
     # 서버 API 키. 없으면 null. 이 PC의 DB에만 두고, API 응답과 로그에는 앞뒤 몇 글자만 보인다.
     api_key: Mapped[str | None] = mapped_column(Text)

@@ -14,6 +14,7 @@
 //   모델 모드 (meta.mode = 'models'): 학습한 결과(버전)를 보고 쓰고 지운다.
 //   #/retrieval/<id>/models           버전 탭(이 데이터의 리더보드: nDCG@10 · Recall@10 · MRR@10 · 베이스 줄)
 //   #/retrieval/<id>/models/<번호>    버전 페이지(지표 · 정답 순위 · 묶음별 · 평가 결과 · 학습 · 파일)
+//   #/retrieval/<id>/models/preview   검색 시험(본문 찾기 · 기본 임베딩 · 질문 직접 나누기)
 //   #/retrieval/<id>/models/try       써 보기 탭(버전을 로드해 질의 하나로 문서를 찾음, ?model=)
 // 번호가 숫자가 아니면 '없는 화면'으로 간다.
 import type { RouteRecordRaw } from 'vue-router'
@@ -29,6 +30,7 @@ const ModelPage = () => import('@/modules/retrieval/pages/ModelPage.vue')
 const ModelsTab = () => import('@/modules/retrieval/pages/ModelsTab.vue')
 const ModelsEvalTab = () => import('@/modules/retrieval/pages/ModelsEvalTab.vue')
 const ModelsTryTab = () => import('@/modules/retrieval/pages/ModelsTryTab.vue')
+const SearchPreviewTab = () => import('@/modules/retrieval/pages/SearchPreviewTab.vue')
 const SuggestionsTab = () => import('@/modules/retrieval/pages/SuggestionsTab.vue')
 const TrainingRunTab = () => import('@/modules/retrieval/pages/TrainingRunTab.vue')
 const TrashTab = () => import('@/modules/retrieval/pages/TrashTab.vue')
@@ -82,6 +84,7 @@ export const routes: RouteRecordRaw[] = [
       { path: '', name: 'retrieval-dataset', redirect: { name: 'retrieval-diagnosis' } },
       { path: 'diagnosis', name: 'retrieval-diagnosis', component: DiagnosisTab },
       { path: 'data', name: 'retrieval-data', component: DataTab },
+      { path: 'knowledge', name: 'retrieval-knowledge', component: () => import('@/modules/retrieval/pages/KnowledgeTab.vue') },
       { path: 'suggestions', name: 'retrieval-suggestions', component: SuggestionsTab },
       { path: 'corpus', name: 'retrieval-corpus', component: CorpusTab },
       { path: 'splits', name: 'retrieval-splits', component: SplitsTab },
@@ -89,6 +92,7 @@ export const routes: RouteRecordRaw[] = [
       { path: 'imports', name: 'retrieval-imports', component: ImportsTab },
       { path: 'training', name: 'retrieval-training', component: TrainingRunTab, meta: TRAINING },
       { path: 'models', name: 'retrieval-models', component: ModelsTab, meta: MODELS },
+      { path: 'models/preview', name: 'retrieval-models-preview', component: SearchPreviewTab, meta: MODELS },
       { path: 'models/try', name: 'retrieval-models-try', component: ModelsTryTab, meta: MODELS },
       { path: 'models/eval', name: 'retrieval-models-eval', component: ModelsEvalTab, meta: MODELS },
       { path: 'models/:number(\\d+)', name: 'retrieval-model', component: ModelPage, meta: MODELS },

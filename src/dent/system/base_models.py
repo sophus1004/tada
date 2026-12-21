@@ -208,8 +208,16 @@ BGE_M3 = DefaultBase(
     weight_bytes=2_271_145_830,
 )
 
+# 재순위화는 단일 점수 출력 가중치와 XLM-R 쌍 입력 형식에 의존한다.
+BGE_RERANKER = DefaultBase(
+    name="BAAI/bge-reranker-v2-m3",
+    revision="953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    shape=("xlm-roberta", 24, 1024, 8192),
+    weight_bytes=2_271_071_852,
+)
+
 # 커밋을 고정한 베이스 모델(나머지는 받을 때의 지금 커밋)
-PINNED_REVISIONS = {base.name: base.revision for base in (KCBERT_LARGE, BGE_M3)}
+PINNED_REVISIONS = {base.name: base.revision for base in (KCBERT_LARGE, BGE_M3, BGE_RERANKER)}
 
 
 # ---------- 목록 ----------

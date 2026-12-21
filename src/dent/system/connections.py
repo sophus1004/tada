@@ -93,6 +93,8 @@ def new_connection(
     is_chat = role is ConnectionRole.LLM
     if is_chat and provider is None:
         raise InvalidInputError(LLM_PROVIDER_REQUIRED_MESSAGE)
+    if provider is LlmProvider.CHATGPT:
+        raise InvalidInputError("ChatGPT 구독은 시스템 모델에서 로그인한 뒤 연결해 주세요.")
     cleaned_name = (name or "").strip() or cleaned_model or ROLE_NAMES[role]
     return Connection(
         role=role.value,
@@ -260,6 +262,8 @@ async def update_connection(
     """등록한 연결을 고친다. 없으면 NotFoundError, 값이 틀리면 InvalidInputError.
     키를 비웠으면 저장된 키를 그대로 둔다(같은 공급자 · 주소일 때만)."""
     saved = await get_saved_connection(db, connection_id=connection_id)
+    if saved.provider == LlmProvider.CHATGPT:
+        raise InvalidInputError("ChatGPT 모델은 구독 설정에서 바꿔 주세요.")
     checked = new_connection(
         role=ConnectionRole(saved.role),
         base_url=base_url,
@@ -282,6 +286,12 @@ async def delete_connection(db: AsyncSession, *, connection_id: int) -> None:
     """등록한 연결을 지운다. 없으면 NotFoundError. 기본으로 골라 둔 줄이면 기본 고르기도 지운다(다음 규칙으로 정해짐)."""
     saved = await get_saved_connection(db, connection_id=connection_id)
     defaults = await _stored_defaults(db)
+    if saved.provider == LlmProvider.CHATGPT:
+        rows = await saved_connections(db, role=ConnectionRole.LLM)
+        if len(rows) > 1 and (await default_keys(db))[ConnectionRole.LLM] == saved.id:
+            raise InvalidInputError(
+                "기본 연결을 먼저 직접 선택하세요. 다른 LLM으로 자동 전환하지 않습니다."
+            )
     if defaults.get(saved.role) == saved.id:
         defaults.pop(saved.role)
         await _store_defaults(db, defaults)

@@ -42,6 +42,7 @@ const retrieval: DentModule = {
   RecentCard,
   commands: [{ label: '검색 데이터셋 가져오기', icon: Plus, to: '/retrieval/new' }],
   jobKinds: {
+    knowledge: { name: 'AI 지식 정리', phases: { extract: '핵심 사실 찾기', relate: '관계 확인', compose: '업무별 안내 구성' } },
     // 가져오기는 끝나면(실패해도) 원본을 지우므로 다시 할 수 없다. 새로 가져온다.
     // 줄을 다 넣으면 반복 구간을 살피고 학습 글을 만든다(scan과 같은 단계).
     import: { name: '가져오기', phases: SCAN_PHASE_NAMES },

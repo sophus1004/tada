@@ -26,7 +26,7 @@
 import itertools
 import json
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import httpx
@@ -50,6 +50,7 @@ from dent.modules.retrieval.models import (
     JudgmentSource,
     Query,
     Shape,
+    SourceOccurrence,
 )
 from dent.modules.retrieval.schemas import FieldMappingCreate
 from dent.modules.retrieval.service import DOCUMENT_ACTIVE, DOCUMENT_SPLIT, QUERY_ACTIVE
@@ -106,6 +107,7 @@ class DocText:
     text: str
     title: str
     doc_key: str | None
+    source_field: str = ""
 
     # 머리말 칸 값 · 원문 칸 값 · 원문 속성 {칸 이름: 값} · 남는 열 (문서만 모양)
     header: str = ""
@@ -322,13 +324,13 @@ def parse_row(row: sources.SourceRow, *, mapping: FieldMappingCreate) -> ParsedR
             negative = _document(values.get(column), title="", doc_key=None)
             # 빈 오답 칸은 건너뛴다(줄은 넣는다).
             if not isinstance(negative, str):
-                parsed.judged.append((negative, 0))
+                parsed.judged.append((replace(negative, source_field=column), 0))
     return parsed
 
 
 async def delete_inserted(db: AsyncSession, *, dataset_id: int, import_id: int) -> None:
     """이 가져오기가 넣은 판정 · 질의 · 문서를 지운다. 커밋은 부른 쪽이 한다."""
-    for model in (Judgment, Query, Document):
+    for model in (SourceOccurrence, Judgment, Query, Document):
         await db.execute(
             delete(model)
             .where(model.dataset_id == dataset_id, model.import_id == import_id)
@@ -478,6 +480,7 @@ async def _insert_batch(
 ) -> None:
     """한 묶음을 질의 · 문서 · 판정으로 넣고 가져오기 기록의 수를 늘린다. 커밋은 부른 쪽이 한다."""
     parsed_rows: list[ParsedRow] = []
+    positions: list[tuple[sources.SourceRow, DocText]] = []
     skipped: list[dict[str, Any]] = []
     for row in batch:
         parsed = parse_row(row, mapping=mapping)
@@ -485,6 +488,8 @@ async def _insert_batch(
             skipped.append({"line": row.line, "reason": parsed})
         else:
             parsed_rows.append(parsed)
+            documents = [parsed.document] if parsed.document else [doc for doc, _ in parsed.judged]
+            positions.extend((row, doc) for doc in documents)
 
     # 1) 문서: 처음 보는 것만 넣는다(문서만은 학습 글, 나머지는 본문으로 가린다).
     by_input = mapping.shape == Shape.DOCUMENTS
@@ -505,6 +510,37 @@ async def _insert_batch(
         )
         document_ids.update(inserted.tuples().all())
         counts.documents_added += len(new_documents)
+
+    # 중복 판정 전에 모은 위치를 병합된 문서에 각각 연결한다. 추가 가져오기도 같은 경로다.
+    if positions:
+        column = (
+            mapping.text
+            if by_input
+            else mapping.document
+            if mapping.shape == Shape.SCORED
+            else mapping.positive
+        )
+        await db.execute(
+            insert(SourceOccurrence),
+            [
+                {
+                    "dataset_id": import_row.dataset_id,
+                    "document_id": document_ids[_merge_key(doc, by_input=by_input)],
+                    "import_id": import_row.id,
+                    "line": row.line,
+                    "field": doc.source_field or column,
+                    "info": {
+                        "key": doc.doc_key,
+                        "attributes": doc.attributes,
+                        "group": doc.group_key,
+                        "title": doc.title,
+                        "split": row.split_name,
+                        "hash": make_text_hash(doc.text),
+                    },
+                }
+                for row, doc in positions
+            ],
+        )
 
     # 2) 질의: 처음 보는 글만 넣는다.
     new_queries: dict[str, ParsedRow] = {}

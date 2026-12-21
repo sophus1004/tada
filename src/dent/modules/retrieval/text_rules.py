@@ -384,13 +384,42 @@ def chunk_text(
     겹친 몫까지 max_tokens 안에 들도록 본문 자리를 그만큼 줄여 담는다.
     토큰은 count로 센다(학습할 모델의 토크나이저, 없으면 글자 수 어림).
     """
+    return [
+        chunk
+        for section, lines in _sections(lines_of(text))
+        for chunk in pack_section(
+            lines, section=section, max_tokens=max_tokens, overlap=overlap, count=count
+        )
+    ]
+
+
+def pack_section(
+    lines: list[str], *, section: str, max_tokens: int, overlap: int, count: Callable[[str], int]
+) -> list[Chunk]:
+    """구획 또는 주제 안에서만 앞 청크를 겹친다."""
     overlap = max(0, min(overlap, max_tokens // 2))
-    budget = max_tokens - overlap
-    chunks: list[Chunk] = []
+    packed = _pack(lines, max_tokens=max_tokens - overlap, section=section, count=count)
+    return _overlap(packed, overlap=overlap, count=count) if overlap else packed
+
+
+@dataclass(frozen=True)
+class TopicUnit:
+    text: str
+    section: str
+    first: bool
+
+
+def topic_units(text: str) -> list[TopicUnit]:
+    """제목을 첫 문장과 붙이고, 나중에 문장 사이 공백과 줄바꿈을 복원할 수 있게 한다."""
+    units = []
     for section, lines in _sections(lines_of(text)):
-        packed = _pack(lines, max_tokens=budget, section=section, count=count)
-        chunks += _overlap(packed, overlap=overlap, count=count) if overlap else packed
-    return chunks
+        body = "\n".join(lines)
+        offsets = [s.start for s in segments(body)]
+        if section and len(offsets) > 1 and not _LINE_END_PUNCTUATION.search(lines[0]):
+            offsets.pop(1)
+        for i, (start, end) in enumerate(itertools.pairwise([*offsets, len(body)])):
+            units.append(TopicUnit(body[start:end], section, i == 0))
+    return units
 
 
 def _sections(lines: list[str]) -> list[tuple[str, list[str]]]:

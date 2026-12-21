@@ -547,6 +547,11 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
             used = 0
         peak["bytes"] = max(peak["bytes"], used)
 
+    from dent import fact_lora
+
+    lora = spec.get("method") == "fact_lora_v1"
+    layers = {}
+
     def load_model(folder: Path, *, for_training: bool) -> Any:
         kwargs: dict[str, Any] = {}
         if device == "mps":
@@ -556,6 +561,8 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
             kwargs["dtype"] = torch.float32 if device == "cpu" else torch.float16
         model = AutoModel.from_pretrained(folder, local_files_only=True, **kwargs)
         if for_training:
+            if lora:
+                layers.update(fact_lora.attach(model))
             for parameter in model.embeddings.parameters():
                 parameter.requires_grad = False
             if spec.get("checkpointing", True):
@@ -678,7 +685,30 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
             )
         return picks
 
+    def multi_loss(model, rows):
+        chosen = []
+        excluded = []
+        targets = []
+        for i in rows:
+            row = train_rows[i]
+            weights = {int(k): v for k, v in row["grades"].items()}
+            positives = sorted(weights)
+            if len(positives) > fact_lora.MAX_POSITIVES:
+                positives = random.sample(positives, fact_lora.MAX_POSITIVES)
+            chosen.extend(positives)
+            chosen.extend(sample_negatives(row))
+            excluded.append(excluded_documents(row))
+            targets.append(weights)
+        passages = list(dict.fromkeys(chosen))
+        queries = forward(model, [train_tokens[i] for i in rows])
+        docs = forward(model, [doc_tokens[i] for i in passages])
+        return fact_lora.loss(queries @ docs.T / temperature, passages, targets, excluded)
+
     def save(model: Any, target: Path) -> None:
+        if lora:
+            fact_lora.save(model, target, layers, base.name)
+            tokenizer.save_pretrained(target)
+            return
         # 반 정밀도로 남겨 파일을 절반으로 줄인다(분류 버전과 같음).
         half = {key: value.detach().to(torch.float16) for key, value in model.state_dict().items()}
         model.save_pretrained(target, state_dict=half)
@@ -697,7 +727,12 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
             train_tokens=train_tokens,
             doc_tokens=doc_tokens,
             batch_size=batch_size,
-            negatives=negatives,
+            negatives=negatives
+            + (
+                min(fact_lora.MAX_POSITIVES, max(len(r["pos"]) for r in train_rows)) - 1
+                if lora
+                else 0
+            ),
             lr=float(spec["lr"]),
             note_memory=note_memory,
             peak=peak,
@@ -813,7 +848,12 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
         random.shuffle(order)
         loss_sum = 0.0
         for start in range(0, len(order), batch_size):
-            loss = batch_loss(model, picks_of(order[start : start + batch_size]))
+            batch_indices = order[start : start + batch_size]
+            loss = (
+                multi_loss(model, batch_indices)
+                if lora
+                else batch_loss(model, picks_of(batch_indices))
+            )
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -832,6 +872,7 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
             best_score, best_epoch = (score if score is not None else best_score), epoch
             save(model, target)
     del model, scheduler, optimizer, trainable
+    layers.clear()
     clear_cache()
 
     # 먼저 저장하고 검색 서버와 같은 방식으로 다시 읽는다. 정규화한 문서 벡터는
@@ -847,6 +888,7 @@ def train_embedding(spec: dict[str, Any], *, out_dir: Path) -> dict[str, Any]:
     (target / VECTOR_IDS_FILE).write_text(json.dumps(ids), encoding="utf-8")
     version = {
         "task": TASK_EMBEDDING,
+        "method": spec.get("method", "standard"),
         "pooling": pooling,
         "query_max_len": query_max_len,
         "doc_max_len": doc_max_len,

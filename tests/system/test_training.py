@@ -321,6 +321,7 @@ def test_embedding_keeps_latest_checkpoint_and_compares_scores_only_on_like_data
             number=n,
             settings={"task": training.TASK_EMBEDDING},
             folder=f"model-{n}",
+            metrics={"comparison": {"verified": True}},
             status=TrainingStatus.DONE,
             data_key=key,
             score=score,
@@ -335,8 +336,8 @@ def test_embedding_keeps_latest_checkpoint_and_compares_scores_only_on_like_data
     newest = version(5, 0.91, "new")
     models = [newest, *old, first]
     assert training.best_of(models) is first
-    assert training.files_to_keep(models, count=1) == [newest]
-    assert training.files_to_keep(models, count=2) == [newest, first]
+    assert training.files_to_keep(models, count=1) == [first]
+    assert training.files_to_keep(models, count=2) == [first, newest]
 
     newest.eval_count = 30
     assert training.best_of(models) is newest

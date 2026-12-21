@@ -24,6 +24,7 @@ const props = defineProps<{
   busy?: string | null
   pending?: number | null
   documentsFirst?: boolean
+  rememberList?: boolean
   hasMap?: boolean
   manual?: boolean
 }>()
@@ -39,11 +40,13 @@ watch(base, () => {
 watch(
   () => route.fullPath,
   (path) => {
-    if (route.path.startsWith(base.value + '/')) previous.value[section.value] = path
+    if (!route.path.startsWith(base.value + '/')) return
+    previous.value[section.value] = path
+    if (props.rememberList && tab.value === 'data' && route.query.view !== 'map') previous.value.list = path
   },
   { immediate: true },
 )
-const dataPath = computed(() => base.value + '/data' + (props.documentsFirst ? '?view=documents' : ''))
+const dataPath = computed(() => previous.value.list || base.value + '/data' + (props.documentsFirst ? '?view=documents' : ''))
 const groups = computed(() => [
   { key: 'diagnosis', name: '진단', to: base.value + '/diagnosis' },
   { key: 'data', name: '데이터', to: previous.value.data || dataPath.value },

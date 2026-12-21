@@ -11,7 +11,14 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from dent.modules.retrieval import comparing as comparing_service
-from dent.modules.retrieval import edits, helper_changes
+from dent.modules.retrieval import (
+    edits,
+    fact_queries,
+    helper_changes,
+    knowledge,
+    knowledge_review,
+    topic_split,
+)
 from dent.modules.retrieval import evaluating as evaluating_service
 from dent.modules.retrieval import examples as examples_service
 from dent.modules.retrieval import exporting as exporting_service
@@ -22,6 +29,7 @@ from dent.modules.retrieval import mining as mining_service
 from dent.modules.retrieval import model_evals as model_evals_service
 from dent.modules.retrieval import origins as origins_service
 from dent.modules.retrieval import overview as overview_service
+from dent.modules.retrieval import preview as preview_service
 from dent.modules.retrieval import records as records_service
 from dent.modules.retrieval import repeats as repeats_service
 from dent.modules.retrieval import semantic as semantic_service
@@ -46,6 +54,7 @@ from dent.modules.retrieval.schemas import (
     DocumentBulkUpdate,
     DocumentDetailRead,
     DocumentLayersRead,
+    DocumentOriginalRead,
     DocumentPageRead,
     DocumentProblem,
     DocumentRead,
@@ -118,12 +127,15 @@ from dent.modules.retrieval.schemas import (
     SearchAnswerRead,
     SearchCreate,
     SearchHitRead,
+    SearchPreviewCreate,
+    SearchPreviewRead,
     SettingsRead,
     SettingsUpdate,
     SplitPieceRead,
     StatusFilter,
     SuggestionPageRead,
     SuggestionRead,
+    TopicBoundaries,
     TrainedModelRead,
     TrainingCreate,
     TrainingPlanQuery,
@@ -131,13 +143,14 @@ from dent.modules.retrieval.schemas import (
     TrainingSettingsRead,
     TrainingStateRead,
 )
-from dent.system import base_models
+from dent.system import base_models, connections, llm
 from dent.system import helper as system_helper
 from dent.system import model_evals as evals_service
 from dent.system import training as system_training
 from dent.system.config import get_settings
 from dent.system.db import get_db
-from dent.system.models import TrainedModel
+from dent.system.exceptions import InvalidInputError
+from dent.system.models import ConnectionRole, TrainedModel
 from dent.system.schemas import (
     BaseModelRead,
     DeviceFitRead,
@@ -260,6 +273,103 @@ async def create_import(data: ImportCreate, db: Db) -> ImportRead:
 async def get_overview(dataset_id: int, db: Db) -> OverviewRead:
     """진단: 흐름 · 단계별 검사 · 기준 검색 점수 · 분포."""
     return await overview_service.get_overview(db, dataset_id=dataset_id)
+
+
+@router.get("/datasets/{dataset_id}/search/options")
+async def search_options(dataset_id: int, db: Db) -> dict:
+    """전송 전 모델과 선택할 수 있는 검토본을 확인한다."""
+    return await preview_service.options(db, dataset_id=dataset_id)
+
+
+@router.post("/datasets/{dataset_id}/search/preview")
+async def preview_search(dataset_id: int, data: SearchPreviewCreate, db: Db) -> SearchPreviewRead:
+    """학습 전 검색: 지금 문서를 글자나 임베딩으로 찾아 원문 번호와 함께 돌려준다."""
+    return await preview_service.search(db, dataset_id=dataset_id, data=data)
+
+
+# ---------- 원문 지식 정리 ----------
+
+
+@router.get("/datasets/{dataset_id}/knowledge/{run_id}/questions/plan")
+async def fact_questions_plan(dataset_id: int, run_id: int, db: Db) -> dict:
+    return await fact_queries.plan(db, dataset_id, run_id)
+
+
+@router.post("/datasets/{dataset_id}/knowledge/{run_id}/questions/generate")
+async def fact_questions_generate(
+    dataset_id: int, run_id: int, db: Db, data: fact_queries.Generate
+) -> dict:
+    return await fact_queries.generate(db, dataset_id, run_id, data)
+
+
+@router.post("/datasets/{dataset_id}/knowledge/{run_id}/questions/apply")
+async def fact_questions_apply(
+    dataset_id: int, run_id: int, db: Db, data: fact_queries.Apply
+) -> dict:
+    return await fact_queries.apply(db, dataset_id, run_id, data)
+
+
+@router.post("/datasets/{dataset_id}/knowledge/{run_id}/questions/evaluation")
+async def fact_questions_evaluation(
+    dataset_id: int, run_id: int, db: Db, data: fact_queries.Answer
+) -> dict:
+    return await fact_queries.apply(db, dataset_id, run_id, data)
+
+
+@router.post("/datasets/{dataset_id}/knowledge/{run_id}/questions/discard")
+async def fact_questions_discard(
+    dataset_id: int, run_id: int, db: Db, data: fact_queries.Discard
+) -> dict:
+    return await fact_queries.discard(db, dataset_id, run_id, data)
+
+
+@router.post("/datasets/{dataset_id}/knowledge/plan")
+async def knowledge_plan(dataset_id: int, data: knowledge.Scope, db: Db) -> dict:
+    """사용자가 전송 범위와 요청 상한을 확인한다. 여기서는 모델을 호출하지 않는다."""
+    plan, _, _ = await knowledge.prepare(db, dataset_id, data)
+    return plan
+
+
+@router.post("/datasets/{dataset_id}/knowledge/preview", status_code=202)
+async def knowledge_preview(dataset_id: int, data: knowledge.Start, db: Db) -> dict:
+    return {"id": await knowledge.start(db, dataset_id, data)}
+
+
+@router.get("/datasets/{dataset_id}/knowledge")
+async def knowledge_runs(dataset_id: int, db: Db) -> list[dict]:
+    return await knowledge_review.list_runs(db, dataset_id)
+
+
+@router.post("/datasets/{dataset_id}/knowledge/{run_id}/cancel")
+async def stop_knowledge(dataset_id: int, run_id: int, db: Db) -> dict:
+    return await knowledge.stop(db, dataset_id, run_id)
+
+
+@router.get("/datasets/{dataset_id}/knowledge/{run_id}")
+async def knowledge_items(
+    dataset_id: int,
+    run_id: int,
+    db: Db,
+    kind: Literal["fact", "topic"] = "fact",
+    state: Literal[
+        "all", "draft", "approved", "rejected", "held", "stale", "blocked", "conflict"
+    ] = "all",
+    q: Annotated[str, Query(max_length=200)] = "",
+    offset: Annotated[int, Query(ge=0)] = 0,
+    number: int | None = None,
+) -> dict:
+    run = await knowledge_review.get_run(db, dataset_id, run_id)
+    return await knowledge_review.browse(
+        db, run, kind=kind, state=state, q=q.strip(), offset=offset, number=number
+    )
+
+
+@router.post("/datasets/{dataset_id}/knowledge/{run_id}/decisions")
+async def knowledge_decision(
+    dataset_id: int, run_id: int, data: knowledge_review.Decision, db: Db
+) -> dict:
+    run = await knowledge_review.get_run(db, dataset_id, run_id, lock=True)
+    return await knowledge_review.decide(db, run, data)
 
 
 # ---------- 질의 ----------
@@ -514,6 +624,7 @@ async def get_document(document_id: int, db: Db) -> DocumentDetailRead:
     detail = await records_service.get_document_detail(db, document_id=document_id)
     layers = detail.layers
     return DocumentDetailRead(
+        semantic_requests=topic_split.request_count(detail.row.document.text),
         document=_document_read(detail.row),
         uses=[_judged_query_read(item) for item in detail.uses],
         nearby=[_judged_query_read(item) for item in detail.nearby],
@@ -528,6 +639,34 @@ async def get_document(document_id: int, db: Db) -> DocumentDetailRead:
         )
         if layers
         else None,
+    )
+
+
+@router.get("/documents/{document_id}/original")
+async def get_document_original(document_id: int, db: Db) -> DocumentOriginalRead:
+    """조각과 나누기 전 원문을 함께 읽는다. 앞뒤 이동에는 코퍼스 문서만 쓴다."""
+    document = await records_service.get_document(db, document_id=document_id)
+    page = await origins_service.original_page(db, document=document)
+    root = page.root
+    positions = await origins_service.import_positions(db, root.dataset_id, {root.id})
+    return DocumentOriginalRead(
+        root_id=root.id,
+        positions=origins_service.describe_positions(positions[root.id], root.text),
+        title=root.title,
+        doc_key=root.doc_key,
+        group_key=root.group_key,
+        attributes=root.attributes,
+        header=root.header,
+        text=root.text,
+        document_id=document.id,
+        row_version=document.row_version,
+        section=document.section,
+        passage=document.text if document.id != root.id else None,
+        is_trashed=document.trashed_at is not None,
+        order=page.order,
+        parts=page.parts,
+        previous_id=page.previous_id,
+        next_id=page.next_id,
     )
 
 
@@ -640,8 +779,28 @@ async def empty_trash(
 async def preview_document_split(document_id: int, db: Db) -> DocumentSplitPreviewRead:
     """저장하기 전, 나눠질 문서 조각과 정답 배치를 확인한다."""
     plan = await edits.prepare_split(db, document_id=document_id)
+    return _split_preview(plan)
+
+
+@router.post("/documents/{document_id}/split/semantic-preview")
+async def preview_semantic_split(document_id: int, db: Db) -> DocumentSplitPreviewRead:
+    """기본 LLM에 경계 번호만 요청한다. 적용 단계에서는 다시 요청하지 않는다."""
+    connection = await connections.get_connection(db, role=ConnectionRole.LLM)
+    if not connection or not connection.model:
+        raise InvalidInputError(helper_service.LLM_NOT_CONNECTED_MESSAGE)
+
+    async def ask(messages: list[llm.ChatMessage]) -> str:
+        return await llm.complete(
+            connection, messages=messages, max_tokens=topic_split.REPLY_TOKENS
+        )
+
+    return _split_preview(await edits.prepare_split(db, document_id=document_id, ask=ask))
+
+
+def _split_preview(plan: edits.DocumentSplit) -> DocumentSplitPreviewRead:
     positives = Counter(index for row, index in plan.assignments if row.grade >= 1)
     return DocumentSplitPreviewRead(
+        starts=plan.starts,
         preview_key=plan.fingerprint,
         limit=plan.limit,
         overlap=plan.overlap,
@@ -649,7 +808,9 @@ async def preview_document_split(document_id: int, db: Db) -> DocumentSplitPrevi
         pieces=[
             SplitPieceRead(
                 section=chunk.section,
-                snippet=chunk.text[: records_service.SNIPPET_LENGTH],
+                snippet=chunk.text
+                if plan.starts is not None
+                else chunk.text[: records_service.SNIPPET_LENGTH],
                 tokens=chunk.tokens,
                 positives=positives[i],
             )
@@ -659,10 +820,12 @@ async def preview_document_split(document_id: int, db: Db) -> DocumentSplitPrevi
 
 
 @router.post("/documents/{document_id}/split")
-async def split_document(document_id: int, db: Db, preview_key: str | None = None) -> ChangedRead:
+async def split_document(
+    document_id: int, db: Db, preview_key: str | None = None, data: TopicBoundaries | None = None
+) -> ChangedRead:
     """문서 나누기: 원문을 가리고 청크를 더한다. changed는 만든 청크 수. 길지 않으면 422."""
     pieces = await records_service.split_document(
-        db, document_id=document_id, preview_key=preview_key
+        db, document_id=document_id, preview_key=preview_key, starts=data.starts if data else None
     )
     return ChangedRead(changed=pieces)
 
@@ -1025,7 +1188,12 @@ async def get_training(dataset_id: int, db: Db) -> TrainingStateRead:
         best=best.number if best is not None else None,
         run=HelperRunRead.model_validate(run) if run is not None else None,
         progress=TrainingProgressRead(**progress) if progress is not None else None,
-        bases=[BaseScoreRead.model_validate(item) for item in bases],
+        bases=[
+            BaseScoreRead.model_validate(item).model_copy(
+                update={"metrics": {k: v for k, v in item.metrics.items() if k != "per_query"}}
+            )
+            for item in bases
+        ],
         data_changed=best is not None and best.data_key != plan.data_key,
     )
 
@@ -1059,6 +1227,7 @@ async def start_training(dataset_id: int, data: TrainingCreate, db: Db) -> Helpe
         base=data.base,
         keep_files=data.keep_files,
         chosen_splits=data.splits,
+        method=data.method,
     )
     return HelperRunRead.model_validate(run)
 
@@ -1216,6 +1385,7 @@ def _training_plan_read(plan: training_service.TrainingPlan) -> TrainingPlanRead
         bases=[_base_model_read(model) for model in plan.bases],
         missing_packages=plan.missing_packages,
         train_queries=plan.train_queries,
+        fact_queries=plan.fact_queries,
         dev_queries=plan.dev_queries,
         eval_queries=plan.eval_queries,
         documents=plan.documents,
@@ -1235,6 +1405,7 @@ def _training_plan_read(plan: training_service.TrainingPlan) -> TrainingPlanRead
         ranges={key: list(values) for key, values in training_service.SETTING_RANGES.items()},
         longest_query=plan.longest_query,
         longest_doc=plan.longest_doc,
+        length_check=plan.length_check,
         tokens_by=plan.tokens_by,
         devices=[DeviceFitRead(**vars(row)) for row in plan.devices],
         has_base_score=plan.has_base_score,

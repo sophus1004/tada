@@ -16,7 +16,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from dent.modules.retrieval import lengths, repeats
+from dent.modules.retrieval import lengths, repeats, topic_split
 from dent.modules.retrieval import service as retrieval_service
 from dent.modules.retrieval.models import (
     DEFAULT_CHUNK_OVERLAP,
@@ -45,6 +45,7 @@ from dent.modules.retrieval.text_rules import (
     clean_text,
     has_broken_text,
     lexical_overlap,
+    topic_units,
 )
 from dent.system import datasets as datasets_service
 from dent.system.exceptions import ConflictError, InvalidInputError, NotFoundError
@@ -189,15 +190,23 @@ def rewrite_query(query: Query, text: str, *, log: ChangeLog) -> None:
 
 
 def _chunks_of(
-    document: Document, *, limit: int, overlap: int, count: lengths.TokenCounter
+    document: Document,
+    *,
+    limit: int,
+    overlap: int,
+    count: lengths.TokenCounter,
+    starts: list[int] | None = None,
 ) -> list[Chunk]:
     """문서를 나눌 때의 청크들. 나누기와 어림이 같은 규칙 · 같은 토큰 세기를 쓴다."""
     # 학습 글에는 제목 · 머리말 칸 · 구획 경로가 앞에 붙으므로 그만큼 본문 자리를 줄인다.
     prefix = HEADER_SEPARATOR.join(part for part in (document.title, document.header) if part)
     reserve = count(prefix) + SECTION_RESERVE_TOKENS
-    return chunk_text(
-        document.text, max_tokens=max(limit - reserve, limit // 2), overlap=overlap, count=count
-    )
+    budget = max(limit - reserve, limit // 2)
+    if starts is not None:
+        return topic_split.chunks(
+            topic_units(document.text), starts, max_tokens=budget, overlap=overlap, count=count
+        )
+    return chunk_text(document.text, max_tokens=budget, overlap=overlap, count=count)
 
 
 @dataclass(frozen=True)
@@ -209,10 +218,11 @@ class SplitSample:
 
     # 청크 하나의 토큰 수
     tokens_per_chunk: float
+    semantic_requests_per_document: float = 0.0
 
 
 async def split_sample(
-    db: AsyncSession, *, dataset_id: int, limit: int, overlap: int
+    db: AsyncSession, *, dataset_id: int, limit: int, overlap: int, include_topics: bool = False
 ) -> SplitSample:
     """limit을 넘는 문서를 실제 규칙으로 나눠 본 평균(최대 SPLIT_ESTIMATE_SAMPLE개)."""
     documents = list(
@@ -233,6 +243,10 @@ async def split_sample(
     return SplitSample(
         chunks_per_document=sum(len(found) or 1 for found in chunks) / len(documents),
         tokens_per_chunk=sum(chunk.tokens for chunk in pieces) / len(pieces),
+        semantic_requests_per_document=sum(topic_split.request_count(d.text) for d in documents)
+        / len(documents)
+        if include_topics
+        else 0.0,
     )
 
 
@@ -246,13 +260,25 @@ class DocumentSplit:
     overlap: int
     tokenizer: str | None
     assignments: list[tuple[Judgment, int]]
+    starts: list[int] | None
 
     @property
     def fingerprint(self) -> str:
         destinations = sorted((row.query_id, row.grade, index) for row, index in self.assignments)
         parts = [(piece.tokens, piece.section, piece.text) for piece in self.chunks]
         return make_text_hash(
-            repr((self.document.row_version, self.limit, self.overlap, parts, destinations))
+            repr(
+                (
+                    self.document.id,
+                    self.document.row_version,
+                    self.limit,
+                    self.overlap,
+                    self.tokenizer,
+                    self.starts,
+                    parts,
+                    destinations,
+                )
+            )
         )
 
 
@@ -262,6 +288,8 @@ async def prepare_split(
     document_id: int,
     max_tokens: int | None = None,
     for_update: bool = False,
+    ask: topic_split.Ask | None = None,
+    starts: list[int] | None = None,
 ) -> DocumentSplit:
     """실제 구획·길이 설정과 정답 근거에 따라 나눌 조각과 판정 위치를 구한다."""
     document = await db.get(
@@ -275,8 +303,14 @@ async def prepare_split(
     limit = max_tokens or (settings.doc_max_tokens if settings else DEFAULT_DOC_MAX_TOKENS)
     overlap = settings.chunk_overlap if settings else DEFAULT_CHUNK_OVERLAP
     counting = await lengths.counting(db, dataset_id=document.dataset_id)
-    chunks = _chunks_of(document, limit=limit, overlap=overlap, count=counting.count)
-    if document.token_count <= limit or len(chunks) < 2:
+    if document.trashed_at is not None:
+        raise InvalidInputError("휴지통에서 문서를 복원한 뒤 나눠 주세요.")
+    if ask is not None:
+        starts = await topic_split.suggest(topic_units(document.text), ask)
+    chunks = _chunks_of(document, limit=limit, overlap=overlap, count=counting.count, starts=starts)
+    if starts is not None and len(chunks) < 2:
+        raise InvalidInputError("별도의 주제 경계를 찾지 못해 원문을 유지합니다.")
+    if starts is None and (document.token_count <= limit or len(chunks) < 2):
         raise InvalidInputError(NOT_LONG_MESSAGE)
     judgments = (
         await db.execute(
@@ -290,7 +324,7 @@ async def prepare_split(
         (judgment, best_chunk(texts, query=query_text, answer=answer))
         for judgment, query_text, answer in judgments
     ]
-    return DocumentSplit(document, chunks, limit, overlap, counting.model, assignments)
+    return DocumentSplit(document, chunks, limit, overlap, counting.model, assignments, starts)
 
 
 async def split_document(
@@ -300,9 +334,14 @@ async def split_document(
     max_tokens: int | None = None,
     log: ChangeLog | None = None,
     preview_key: str | None = None,
+    starts: list[int] | None = None,
 ) -> list[int]:
     """원문은 가리고 청크 문서를 더한다. 원문의 판정은 되돌릴 때 쓴다."""
-    plan = await prepare_split(db, document_id=document_id, max_tokens=max_tokens, for_update=True)
+    if starts is not None and not preview_key:
+        raise InvalidInputError("의미 기준 나누기는 먼저 미리 보기를 확인해 주세요.")
+    plan = await prepare_split(
+        db, document_id=document_id, max_tokens=max_tokens, for_update=True, starts=starts
+    )
     if preview_key is not None and plan.fingerprint != preview_key:
         raise ConflictError("문서나 나누기 조건이 바뀌었습니다. 미리 보기를 다시 확인해 주세요.")
     document = plan.document
@@ -367,7 +406,11 @@ async def unsplit_document(db: AsyncSession, *, document_id: int) -> int:
 
 
 async def split_long_documents(
-    db: AsyncSession, *, dataset_id: int, log: ChangeLog | None
+    db: AsyncSession,
+    *,
+    dataset_id: int,
+    log: ChangeLog | None,
+    ask: topic_split.Ask | None = None,
 ) -> tuple[int, int]:
     """최대 토큰을 넘는 문서를 모두 나눈다. (나눈 문서 수, 만든 청크 수)."""
     settings = await retrieval_service.find_settings(db, dataset_id=dataset_id)
@@ -379,6 +422,20 @@ async def split_long_documents(
             .order_by(Document.id)
         )
     )
+    if ask:
+        # 도우미의 LLM 사용량은 요청마다 커밋된다. 모두 끝난 뒤에만 문서를 잠그고 일괄 적용한다.
+        plans = []
+        for document_id in ids:
+            plan = await prepare_split(db, document_id=document_id, max_tokens=limit, ask=ask)
+            plans.append((document_id, plan.fingerprint, plan.starts))
+        created = 0
+        async with db.begin_nested():
+            for document_id, fingerprint, starts in plans:
+                pieces = await split_document(
+                    db, document_id=document_id, preview_key=fingerprint, starts=starts, log=log
+                )
+                created += len(pieces)
+        return len(plans), created
     split_count = 0
     piece_count = 0
     for document_id in ids:

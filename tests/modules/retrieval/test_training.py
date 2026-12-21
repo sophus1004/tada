@@ -547,7 +547,10 @@ async def test_training_api_reads_state_results_detail_and_groups(client, db_ses
     # 확인
     assert state.status_code == status.HTTP_200_OK
     body = state.json()
-    assert body["best"] == 1
+    assert body["best"] is None  # 세 질문으로는 자동 채택하지 않는다.
+    assert body["models"][0]["metrics"]["comparison"]["paired"] == 3
+    assert body["models"][0]["metrics"]["comparison"]["verified"] is False
+    assert "per_query" not in body["bases"][0]["metrics"]
     assert body["bases"][0]["base_model"] == "BAAI/bge-m3"
     assert body["models"][0]["metrics"]["board"][0]["name"] == "nDCG@10"
     assert results.json()["counts"] == {"all": 3, "not_first": 1, "miss": 1}

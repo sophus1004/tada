@@ -166,9 +166,12 @@ async def link_queries(
     _link_text(grouped, documents, text_hashes)
     for query_id in sorted(documents):
         for doc in documents[query_id]:
-            found = {group_of.get(doc, doc)}
-            if doc in origin_of:
-                found.add(origin_of[doc])
+            # 조각을 다시 나눠도 최상위 원문을 공유하는 서로 다른 가지가 분할을 넘지 않게 한다.
+            found = {doc}
+            while doc in origin_of and origin_of[doc] not in found:
+                doc = origin_of[doc]
+                found.add(doc)
+            found.update(group_of.get(d, d) for d in tuple(found))
             for origin in found:
                 grouped.union(first_of.setdefault(origin, query_id), query_id)
     await _link_near(db, dataset_id=dataset_id, grouped=grouped)

@@ -1,6 +1,6 @@
 <!--
   데이터셋 설정 창. 데이터셋 머리의 [⋯] → [설정]으로 연다.
-    학습할 모델   비우면 연결된 임베딩 모델 (오답 찾기 · 기준 검색이 이 모델로 돈다)
+    임베딩 모델   비우면 연결된 임베딩 모델 (오답 찾기 · 기준 검색이 이 모델로 돈다)
     길이          질의 최대 토큰 · 문서 최대 토큰 (긴 문서 · 짧은 · 긴 질의 검사와 나누기 기준)
     학습 글       구획 제목 붙이기 (나눈 청크의 머리말에 구획 경로)
     오답          질의마다 오답 수 (group = 오답 + 1) · 오답 풀 · 찾을 순위 범위 · 거짓 오답 경계(정답 유사도의 배)
@@ -18,6 +18,7 @@ import { Button } from '@/system/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/system/ui/dialog'
 import { Input } from '@/system/ui/input'
 
+import EmbeddingModelSelect from '@/modules/retrieval/EmbeddingModelSelect.vue'
 import { scanNegatives, updateSettings } from '@/modules/retrieval/api'
 import type { NegativeScanCellRead, NegativeScanRead, SettingsRead } from '@/modules/retrieval/types'
 
@@ -147,14 +148,14 @@ const ROW = 'grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-4 gap-y-1'
       <DialogHeader class="flex-row items-center gap-2 border-b px-5 py-3.5 pr-12 text-left">
         <Settings2 class="size-4 text-muted-foreground" />
         <DialogTitle class="text-title font-semibold">설정</DialogTitle>
-        <DialogDescription class="sr-only">학습할 모델 · 길이 · 학습 글 · 오답 · 질의 만들기</DialogDescription>
+        <DialogDescription class="sr-only">임베딩 모델 · 길이 · 학습 글 · 오답 · 질의 만들기</DialogDescription>
       </DialogHeader>
 
       <form class="space-y-3.5 px-5 py-4 text-ui" @submit.prevent="save">
-        <label :class="ROW">
-          <span class="font-[550]">학습할 모델</span>
-          <Input v-model="form.target_model" placeholder="연결된 임베딩" class="font-mono" data-field="target-model" />
-        </label>
+        <div :class="ROW">
+          <span class="self-start pt-1.5 font-[550]">임베딩 모델</span>
+          <EmbeddingModelSelect v-model="form.target_model" field="target-model" :disabled="saving" />
+        </div>
         <div :class="ROW">
           <span class="font-[550]">최대 토큰</span>
           <span class="flex items-center gap-2">

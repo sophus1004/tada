@@ -12,6 +12,7 @@
 -->
 <script setup lang="ts">
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -43,6 +44,7 @@ import {
   listOrigins,
 } from '@/modules/retrieval/api'
 import DocumentPanel from '@/modules/retrieval/data/DocumentPanel.vue'
+import OriginalReader from '@/modules/retrieval/data/OriginalReader.vue'
 import { ANSWER_SHAPE_NAMES, ANSWER_SHAPES } from '@/modules/retrieval/data/filters'
 import QueryPanel from '@/modules/retrieval/data/QueryPanel.vue'
 import { useDatasetRefresh } from '@/modules/retrieval/datasetRefresh'
@@ -273,6 +275,8 @@ async function loadGraph(): Promise<void> {
 
 const graphMode = computed(() => (pick.value?.kind === 'query' ? 'query' : 'origin'))
 const pickedOrigin = computed(() => graph.value?.origins.find((origin) => origin.selected) ?? null)
+const readerOpen = ref(false)
+const firstPiece = computed(() => graph.value?.chunks.find((chunk) => chunk.origin === pickedOrigin.value?.id)?.document.id)
 
 function pickOrigin(id: number): void {
   change({ pick: { kind: 'origin', id } })
@@ -498,6 +502,10 @@ const ROW_CLASS = 'block w-full border-b px-4 py-2.5 text-left transition-colors
             <span class="text-meta text-muted-foreground"
               >{{ originByText(pickedOrigin) }} · 조각 {{ fmt(pickedOrigin.parts) }}</span
             >
+            <Button v-if="firstPiece" variant="outline" size="sm" data-action="read-origin" @click="readerOpen = true">
+              <BookOpen />원문 읽기
+            </Button>
+            <OriginalReader v-model:open="readerOpen" :document-id="firstPiece ?? null" />
             <span
               v-for="(value, name) in pickedOrigin.attributes"
               :key="name"

@@ -12,6 +12,7 @@ import { ChevronDown, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
 import { setDefaultConnection } from '@/system/api'
+import ChatGPTPlan from '@/system/connections/ChatGPTPlan.vue'
 import ConnectionForm from '@/system/connections/ConnectionForm.vue'
 import {
   checkLine,
@@ -123,6 +124,7 @@ function onDeleted(): void {
       </Button>
     </div>
 
+    <ChatGPTPlan v-if="info.llm && rows" :rows="rows" @changed="emit('changed')" />
     <div v-if="failure" class="border-b px-4 py-2 text-ui text-danger-ink">{{ failure }}</div>
 
     <div v-if="!rows" class="px-4 py-3 text-ui text-muted-foreground">불러오는 중</div>
@@ -138,9 +140,8 @@ function onDeleted(): void {
       />
       <li v-for="row in saved" :key="row.id ?? 0" :data-connection="row.id">
         <div
-          class="cursor-pointer transition-colors hover:bg-muted/50"
-          :class="[ROW_GRID, { 'bg-muted/40': openKey === row.id }]"
-          @click="toggle(row.id ?? 0)"
+          :class="[ROW_GRID, { 'bg-muted/40': openKey === row.id, 'cursor-pointer transition-colors hover:bg-muted/50': row.provider !== 'chatgpt' }]"
+          @click="row.provider !== 'chatgpt' && toggle(row.id ?? 0)"
         >
           <StarButton :on="row.is_default" :disabled="row.is_default || isStarring" @pick="star(row.id)" />
           <span class="flex min-w-0 items-center gap-2">
@@ -161,6 +162,7 @@ function onDeleted(): void {
           <span class="truncate font-mono text-meta text-muted-foreground" :title="detail(row)">{{ detail(row) }}</span>
           <span class="flex justify-end pr-1">
             <ChevronDown
+              v-if="row.provider !== 'chatgpt'"
               class="size-4 text-subtle-foreground transition-transform"
               :class="{ 'rotate-180': openKey === row.id }"
             />
@@ -189,3 +191,17 @@ function onDeleted(): void {
     </ul>
   </section>
 </template>
+
+<style scoped>
+/* 좁은 카드에서도 모델명과 연결 상태를 위에, 키 입력과 작업 버튼을 아래에 둔다. */
+@container (width < 35rem) {
+  section :deep(.connection-row) {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+  section :deep(.connection-row > :nth-child(5)) {
+    grid-column: span 2;
+  }
+}
+</style>

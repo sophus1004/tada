@@ -1,6 +1,6 @@
 // 데이터 탭의 보기 · 거르기 · 쪽 · 연 줄. 모두 주소 뒤 ?에 둔다
 // (?view=&q=&problem=&source=&split=&answer=&use=&status=&page=&open=). 새로고침 · 뒤로 가기에도 같은 화면이 나온다.
-// 기본값(질의 보기, 첫 쪽, 상태 전체)은 주소에 쓰지 않는다.
+// 문서만 있는 데이터셋에서도 질의 보기를 고를 수 있도록 보기는 명시한다.
 import {
   CircleSlash,
   Copy,
@@ -211,7 +211,7 @@ function readOpen(value: string | null, view: DataView): OpenItem | null {
 /** 데이터 탭 값 → 주소. 기본값은 빼고 쓴다. */
 export function writeDataQuery(data: DataQuery): LocationQueryRaw {
   const query: LocationQueryRaw = {}
-  if (data.view !== DEFAULT_VIEW) query.view = data.view
+  query.view = data.view
   if (data.q) query.q = data.q
   if (data.problem) query.problem = data.problem
   if (data.source && data.view !== 'documents') query.source = data.source

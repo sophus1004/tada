@@ -38,9 +38,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from dent.modules.retrieval import service as retrieval_service
-from dent.modules.retrieval.models import POSITIVE_MIN_GRADE, Document, Judgment, Query
+from dent.modules.retrieval.models import (
+    POSITIVE_MIN_GRADE,
+    Document,
+    Judgment,
+    Query,
+    SourceOccurrence,
+)
 from dent.modules.retrieval.service import DOCUMENT_ACTIVE, QUERY_INCLUDED
+from dent.system.db import any_id
 from dent.system.exceptions import NotFoundError
+from dent.system.models import Import
+from dent.system.text import make_text_hash
 
 # 문서 패널에 보이는 같은 원문의 조각 · 같은 글의 수 (원문 칸 원문은 조각이 수백일 수 있다)
 LAYER_SHOWN = 50
@@ -123,6 +132,17 @@ class DocumentLayers:
     origin_by: str
     siblings: list[Document]
     same_body: list[Document]
+
+
+@dataclass(frozen=True)
+class OriginalPage:
+    """나누기 전의 문서와 같은 원문 안에서 고른 조각의 위치."""
+
+    root: Document
+    order: int | None
+    parts: int
+    previous_id: int | None
+    next_id: int | None
 
 
 @dataclass(frozen=True)
@@ -323,6 +343,66 @@ def compute_layers(rows: Sequence[LayerRow]) -> Layers:
     )
 
 
+async def import_positions(
+    db: AsyncSession, dataset_id: int, ids: set[int]
+) -> dict[int, list[tuple[SourceOccurrence, str]]]:
+    """문서로 합쳐지기 전의 파일과 행을 원문별로 찾는다."""
+    sources = defaultdict(list)
+    for source, name in await db.execute(
+        select(SourceOccurrence, Import.source_name)
+        .join(Import, SourceOccurrence.import_id == Import.id)
+        .where(
+            SourceOccurrence.dataset_id == dataset_id,
+            Import.dataset_id == dataset_id,
+            SourceOccurrence.document_id == any_id(ids),
+        )
+        .order_by(SourceOccurrence.id)
+    ):
+        sources[source.document_id].append((source, name))
+    return sources
+
+
+def describe_positions(positions: list[tuple[SourceOccurrence, str]], text: str) -> list[dict]:
+    """현재 본문 또는 인용한 버전이 가져온 본문과 같은지 명시한다."""
+    text_hash = make_text_hash(text)
+    return [
+        {
+            "import_id": src.import_id,
+            "name": name,
+            "line": src.line,
+            "field": src.field,
+            "title": src.info["title"],
+            "group": src.info["group"],
+            "key": src.info["key"],
+            "split": src.info["split"],
+            "attributes": src.info["attributes"],
+            "matches": src.info["hash"] == text_hash,
+        }
+        for src, name in positions
+    ]
+
+
+async def original_page(db: AsyncSession, *, document: Document) -> OriginalPage:
+    """본문은 실제 부모를 따라가고, 앞뒤 이동은 원문 칸을 포함한 전체 차례를 따른다."""
+    root_id = await _root_of(db, document=document)
+    root = await db.get(Document, root_id)
+    if root is None or root.dataset_id != document.dataset_id:
+        raise NotFoundError(ORIGIN_NOT_FOUND_MESSAGE)
+    key = await _origin_key(db, document=root)
+    layers, _rows = await _layers_of(db, dataset_id=root.dataset_id, key=key)
+    # 열쇠 하나에 든 코퍼스 문서만 있다. 가린 원문에서 열면 첫 조각부터 볼 수 있다.
+    members = next(iter(layers.members.values()), [])
+    order = layers.order.get(document.id)
+    start = order + 1 if order is not None else 0
+    return OriginalPage(
+        root=root,
+        order=order,
+        parts=len(members),
+        previous_id=members[order - 1] if order is not None and order > 0 else None,
+        next_id=members[start] if start < len(members) else None,
+    )
+
+
 async def document_layers(db: AsyncSession, *, document: Document) -> DocumentLayers | None:
     """문서 패널의 세 층. 코퍼스 문서가 아니면(휴지통 · 나누기로 대신함) None."""
     if document.trashed_at is not None or document.replaced_at is not None:
@@ -451,6 +531,15 @@ def answer_shapes(dataset_id: int) -> Select[tuple[int, str, int, int]]:
 
 
 # ---------- 코퍼스 탭 ----------
+
+
+async def origin_numbers(
+    db: AsyncSession, *, dataset_id: int, ids: Iterable[int]
+) -> dict[int, int]:
+    """검색된 코퍼스 문서들의 원문 번호를 한 번에 읽는다."""
+    corpus = _corpus(dataset_id)
+    rows = await db.execute(select(corpus.c.id, corpus.c.origin).where(corpus.c.id.in_(ids)))
+    return {row.id: row.origin for row in rows}
 
 
 async def origin_summary(db: AsyncSession, *, dataset_id: int) -> OriginSummary:

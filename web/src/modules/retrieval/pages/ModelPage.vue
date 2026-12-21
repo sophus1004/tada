@@ -12,6 +12,7 @@
   두 칸 · 학습/파일 나란히는 놓인 칸이 52rem 넘을 때(@container). 기록까지 지우면 순위 표로 돌아간다.
 -->
 <script setup lang="ts">
+import ModelDecision from '@/modules/retrieval/training/ModelDecision.vue'
 import {
   ArrowLeft,
   ChartLine,
@@ -151,6 +152,7 @@ function numberOf(key: string): number | null {
 const settingsLine = computed(() => {
   const lr = numberOf('lr')
   return [
+    settings.value.method === 'fact_lora_v1' ? '다중 정답 LoRA' : null,
     lr !== null ? `학습률 ${settingText('lr', lr)}` : null,
     numberOf('epochs') !== null
       ? `에폭 ${numberOf('epochs')}${bestEpoch.value ? `(가장 좋은 ${bestEpoch.value})` : ''}`
@@ -177,7 +179,7 @@ const settingRows = computed(() => {
   return [
     {
       name: '학습',
-      value: `전체 층 · 대조 학습 · 온도 ${numberOf('temperature') ?? '—'} · 풀링 ${metrics.value.pooling ?? '—'}`,
+      value: `${settings.value.method === 'fact_lora_v1' ? '다중 정답 LoRA' : '전체 층'} · 대조 학습 · 온도 ${numberOf('temperature') ?? '—'} · 풀링 ${metrics.value.pooling ?? '—'}`,
       manual: false,
     },
     { name: '학습률', value: text('lr'), manual: isManual('lr') },
@@ -345,6 +347,7 @@ async function removeChosen(): Promise<void> {
             </Button>
           </span>
         </div>
+        <ModelDecision v-if="model?.status === 'done'" :comparison="metrics.comparison" />
         <div
           v-if="model?.status === 'done'"
           class="mt-4 grid grid-cols-2 gap-x-8 gap-y-3 @min-[40rem]:grid-cols-4"

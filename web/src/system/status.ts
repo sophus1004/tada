@@ -156,6 +156,7 @@ function modelRow(info: ModelInfoRead): ModelRow {
 // 출처 태그: 내장 · LLM 공급자 이름 · 그 밖은 없음(값에 주소가 보인다)
 function sourceOf(info: ModelInfoRead): string {
   if (info.embedded !== null) return '내장'
+  if (info.provider === 'chatgpt') return 'ChatGPT 구독'
   return LLM_PROVIDERS.find((provider) => provider.value === info.provider)?.name ?? ''
 }
 

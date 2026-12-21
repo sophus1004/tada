@@ -150,6 +150,22 @@ async def check_llm(
     facts: models(이름 순) · latency_ms · model
     """
     provider = provider_of(connection)
+    if provider is LlmProvider.CHATGPT:
+        from dent.system import chatgpt_auth, chatgpt_plan
+
+        if connection.chatgpt_profile is None:
+            return ConnectionCheck(ok=False, detail=chatgpt_auth.RELOGIN)
+        try:
+            async with httpx.AsyncClient(timeout=CHECK_TIMEOUT_S, transport=transport) as client:
+                models = await chatgpt_plan.catalog(client, connection.chatgpt_profile)
+        except ExternalServiceError as error:
+            return ConnectionCheck(ok=False, detail=error.message)
+        ok = connection.model in models
+        return ConnectionCheck(
+            ok=ok,
+            detail=models.get(connection.model, MODEL_MISSING),
+            facts={"models": list(models), "model": connection.model},
+        )
     needs_key = provider not in KEYLESS_PROVIDERS
     if needs_key and not connection.api_key:
         return ConnectionCheck(ok=False, detail=KEY_REQUIRED)
@@ -214,6 +230,14 @@ async def chat(
     busy_waited = 0.0
     try:
         async with httpx.AsyncClient(timeout=timeout, transport=transport) as client:
+            if provider is LlmProvider.CHATGPT:
+                from dent.system import chatgpt_plan
+
+                if not connection.chatgpt_profile:
+                    raise ExternalServiceError("ChatGPT 로그인이 필요합니다.")
+                return await chatgpt_plan.chat(
+                    client, connection.chatgpt_profile, connection.model, messages, tools
+                )
             while True:
                 try:
                     if provider is LlmProvider.ANTHROPIC:
@@ -425,7 +449,7 @@ def _error_code(response: httpx.Response) -> str | None:
     """OpenAI 모양 오류 본문({"error": {"code", "type"}})의 code(없으면 type). 읽지 못하면 None."""
     try:
         detail = response.json().get("error") or {}
-    except ValueError:
+    except (AttributeError, ValueError):
         return None
     if not isinstance(detail, dict):
         return None

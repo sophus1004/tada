@@ -8,6 +8,8 @@ import argparse
 import asyncio
 import logging
 import sys
+from contextlib import ExitStack
+from socket import AF_INET, SO_REUSEADDR, SOCK_STREAM, SOL_SOCKET, socket
 
 import uvicorn
 
@@ -15,6 +17,7 @@ from dent.system.checks import check_database, check_storage
 from dent.system.config import LOOPBACK_HOST, Settings, get_settings
 from dent.system.db import dispose_engine, init_engine
 from dent.system.exceptions import StartupError
+from dent.system.lan import LanAccess, addresses
 from dent.system.logging import report_startup_error, setup_logging
 
 logger = logging.getLogger("dent.server")
@@ -44,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     logger.info(
         "확인을 마쳤습니다. http://%s:%d 에서 요청을 받기 시작합니다.", LOOPBACK_HOST, settings.port
     )
+    if settings.lan_network and not args.reload:
+        _serve_with_lan(settings)
+        return 0
     # log_config=None: uvicorn이 로그 설정을 덮어쓰지 않게 해서, 오류도 같은 모양으로 남긴다.
     uvicorn.run(
         "dent.main:app",
@@ -56,6 +62,40 @@ def main(argv: list[str] | None = None) -> int:
         timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S,
     )
     return 0
+
+
+def _serve_with_lan(settings: Settings) -> None:
+    """실제 연결된 공유기 주소와 루프백에만 같은 웹 앱을 연다."""
+    from dent.main import app
+
+    with ExitStack() as stack:
+        sockets = []
+        for host in [LOOPBACK_HOST, *addresses(settings)]:
+            listener = stack.enter_context(socket(AF_INET, SOCK_STREAM))
+            if sys.platform != "win32":
+                listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+            try:
+                listener.bind((host, settings.port))
+            except OSError:
+                if host == LOOPBACK_HOST:
+                    raise
+                logger.warning("공유기 주소 %s에 연결할 수 없습니다.", host)
+                continue
+            sockets.append(listener)
+        allowed = {s.getsockname()[0] for s in sockets[1:]}
+        if not allowed:
+            logger.warning("설정에 맞는 공유기 주소가 없어 이 PC에서만 접속할 수 있습니다.")
+        config = uvicorn.Config(
+            LanAccess(app, settings, allowed),
+            host=LOOPBACK_HOST,
+            port=settings.port,
+            proxy_headers=False,
+            log_config=None,
+            log_level="warning",
+            access_log=False,
+            timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S,
+        )
+        uvicorn.Server(config).run(sockets=sockets)
 
 
 async def _check_database(settings: Settings) -> None:

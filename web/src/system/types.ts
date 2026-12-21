@@ -271,7 +271,7 @@ export interface WorkersRead {
 export type ConnectionRole = 'embedding' | 'decision_model' | 'llm'
 
 // LLM 공급자. 부르는 방식(키 헤더 · 주소)이 공급자마다 다르다.
-export type LlmProvider = 'openai' | 'vllm' | 'anthropic' | 'google' | 'xai'
+export type LlmProvider = 'chatgpt' | 'openai' | 'vllm' | 'anthropic' | 'google' | 'xai'
 
 // PUT /api/v1/connections/{id} 의 요청
 export interface ConnectionUpdate {

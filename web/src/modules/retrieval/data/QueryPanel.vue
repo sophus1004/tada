@@ -24,12 +24,13 @@ import {
   FileQuestion,
   LoaderCircle,
   Pencil,
+  Search,
   Trash2,
   TriangleAlert,
   X,
 } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import { getImport } from '@/system/api'
 import { dateTimeText, fmt, showValue } from '@/system/format'
@@ -264,10 +265,11 @@ function similarityText(value: number | null): string {
 
 <template>
   <aside
-    class="flex h-[calc(100vh-52px)] w-[440px] flex-col border-l bg-card shadow-(--shadow-panel) duration-200 animate-in fade-in-0 slide-in-from-right-4 max-xl:fixed max-xl:top-[52px] max-xl:right-0 max-xl:bottom-0 max-xl:z-30 max-xl:h-auto max-xl:w-[380px]"
+    class="flex h-[calc(100vh-52px)] w-[440px] max-w-full flex-col border-l bg-card shadow-(--shadow-panel) duration-200 animate-in fade-in-0 slide-in-from-right-4 max-xl:fixed max-xl:top-[52px] max-xl:right-0 max-xl:bottom-0 max-xl:z-30 max-xl:h-auto max-xl:w-[380px]"
     aria-label="질의 상세"
     data-panel="query"
   >
+    <slot />
     <div class="flex h-12 shrink-0 items-center gap-2 border-b px-4">
       <span class="text-body font-semibold">질의</span>
       <span class="font-mono text-ui text-subtle-foreground">#{{ queryId }}</span>
@@ -330,7 +332,15 @@ function similarityText(value: number | null): string {
             </Button>
           </div>
         </template>
-        <p v-else class="rounded-lg border px-3 py-2.5 text-body whitespace-pre-wrap">{{ query.text }}</p>
+        <template v-else>
+          <p class="rounded-lg border px-3 py-2.5 text-body whitespace-pre-wrap">{{ query.text }}</p>
+          <Button v-if="!query.is_trashed" class="mt-2" variant="outline" size="sm" as-child>
+            <RouterLink
+              :to="{ name: 'retrieval-models-preview', params: { datasetId: query.dataset_id }, query: { query: query.id } }"
+              data-action="preview-query"
+            ><Search />이 질문으로 검색 시험</RouterLink>
+          </Button>
+        </template>
       </section>
 
       <dl class="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2 text-ui">

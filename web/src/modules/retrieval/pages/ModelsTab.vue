@@ -241,8 +241,11 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
       data-models-empty
     >
       <h2 class="text-[19px] font-bold text-foreground">아직 학습한 모델이 없습니다</h2>
-      <p>첫 학습을 마치면 버전별 점수를 비교하고 직접 시험할 수 있습니다.</p>
-      <Button size="lg" as-child>
+      <p>지금 문서로 검색을 시험할 수 있습니다. 학습을 마치면 여기에 버전별 점수가 표시됩니다.</p>
+      <Button v-if="dataset.document_count" size="lg" as-child>
+        <RouterLink :to="{ name: 'retrieval-models-preview', params: { datasetId: dataset.id } }">검색 시험</RouterLink>
+      </Button>
+      <Button variant="outline" size="lg" as-child>
         <RouterLink :to="{ name: 'retrieval-training', params: { datasetId: dataset.id } }"
           ><GraduationCap />학습 계획 열기</RouterLink
         >

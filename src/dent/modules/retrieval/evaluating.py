@@ -479,6 +479,7 @@ async def run_eval(
 
     hits: list[list[tuple[int, float]]] = []
     documents = 0
+    queries_cut = 0
     for start in range(0, len(queries), SEARCH_BATCH):
         batch = queries[start : start + SEARCH_BATCH]
         found = await serving.search(
@@ -489,6 +490,7 @@ async def run_eval(
             top=SEARCH_TOP,
             transport=transport,
         )
+        queries_cut += sum(row.cut > 0 for row in found.rows)
         documents = found.documents
         hits.extend(row.hits for row in found.rows)
         await jobs.set_progress(db, job_id=job_id, done=len(hits), total=len(queries))
@@ -575,6 +577,8 @@ async def run_eval(
             "all_found_at_10": round(all_found / evaluated, 4) if evaluated else 0.0,
             "first": metrics["rank_buckets"]["1"],
             "unscored": len(queries) - evaluated,
+            "queries_cut": queries_cut,
+            "length_check": (model.metrics or {}).get("length_check"),
             "answers": sum(len(query.answers) for query in queries),
             "missing_answers": missing_answers,
             "documents": documents,

@@ -5,7 +5,7 @@ import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { openConnectionSettings } from '@/system/connections/connections'
-import { isConnected } from '@/system/readiness'
+import { isConnected, readiness } from '@/system/readiness'
 import { useDatasetJobs } from '@/system/datasetJobs'
 import CheckGroup from '@/system/diagnosis/CheckGroup.vue'
 import { helperChanged } from '@/system/helper/helperSignals'
@@ -18,7 +18,7 @@ import { Skeleton } from '@/system/ui/skeleton'
 
 import { getOverview, mine, remine } from '@/modules/retrieval/api'
 import { RETRIEVAL_GUIDE } from '@/modules/retrieval/datasetRefresh'
-import { GOALS, miningCounts, type Goal } from '@/modules/retrieval/diagnosis/guidance'
+import { miningCounts, recommendedGoal, savedGoal, type Goal } from '@/modules/retrieval/diagnosis/guidance'
 import BinCard from '@/modules/retrieval/diagnosis/BinCard.vue'
 import { CHECK_WORDS, toCheck } from '@/modules/retrieval/diagnosis/checks'
 import StatusCard from '@/modules/retrieval/diagnosis/StatusCard.vue'
@@ -48,18 +48,24 @@ const router = useRouter()
 
 const datasetId = computed(() => Number(route.params.datasetId))
 const guide = inject(RETRIEVAL_GUIDE)!
-const goal = ref<Goal>('training')
+const choice = ref<Goal | null>(null)
+const overview = ref<OverviewRead | null>(null)
+const recommendation = computed(() => recommendedGoal({
+  shape: props.dataset.shape,
+  query_count: overview.value?.query_count ?? props.dataset.query_count,
+  negative_count: overview.value?.negative_count ?? props.dataset.negative_count,
+}))
+const goal = computed(() => choice.value ?? recommendation.value)
 const preference = computed(() => `dent.retrieval.goal.${datasetId.value}`)
 watch(preference, (key) => {
-  goal.value = 'training'
+  choice.value = null
   try {
-    const saved = localStorage.getItem(key)
-    if (saved && Object.hasOwn(GOALS, saved)) goal.value = saved as Goal
+    choice.value = savedGoal(localStorage.getItem(key))
   } catch { /* 저장소를 사용할 수 없으면 현재 탭에서만 기억한다. */ }
 }, { immediate: true })
 
 function chooseGoal(value: Goal) {
-  goal.value = value
+  choice.value = value
   try {
     localStorage.setItem(preference.value, value)
   } catch { /* 저장할 수 없어도 선택은 유지한다. */ }
@@ -67,7 +73,6 @@ function chooseGoal(value: Goal) {
 }
 
 const analysis = useAnalysis(datasetId)
-const overview = ref<OverviewRead | null>(null)
 const loadError = ref<string | null>(null)
 let controller: AbortController | null = null
 
@@ -183,7 +188,9 @@ function openAnswerShape(answer: string): void {
 }
 
 const firstRankTotal = computed(() => overview.value?.first_rank.reduce((sum, bin) => sum + bin.count, 0) ?? 0)
-const targetModel = computed(() => props.dataset.settings?.target_model ?? analysis.state.value?.model ?? null)
+const targetModel = computed(() =>
+  props.dataset.settings?.target_model ?? readiness.value?.models.find((model) => model.role === 'embedding')?.model ?? null,
+)
 </script>
 
 <template>
@@ -227,6 +234,7 @@ const targetModel = computed(() => props.dataset.settings?.target_model ?? analy
         :analysis="analysis"
         :selected="selected"
         :goal="goal"
+        :recommendation="recommendation"
         @choose="chooseGoal"
         @select="selectStage"
       />
@@ -307,7 +315,7 @@ const targetModel = computed(() => props.dataset.settings?.target_model ?? analy
             <span class="whitespace-nowrap">진단 <b class="font-semibold text-foreground">{{ clockText(overview.computed_at) }}</b></span>
             <template v-if="selected === 3 && targetModel">
               <span class="text-border-strong">·</span>
-              <span class="whitespace-nowrap">학습할 모델 <b class="font-semibold text-foreground">{{ shortModelName(targetModel) }}</b></span>
+              <span class="whitespace-nowrap">임베딩 모델 <b class="font-semibold text-foreground">{{ shortModelName(targetModel) }}</b></span>
             </template>
           </template>
         </CheckGroup>

@@ -927,3 +927,31 @@ async def test_rewritten_context_query_gets_helper_source_and_undo_restores(clie
     assert source == "helper"
     assert undo.status_code == status.HTTP_200_OK
     assert (restored.text, restored.source) == ("이 조항에서 정한 연차휴가 일수는?", "original")
+
+
+async def test_semantic_chunk_requires_explicit_permission(client, db_session):
+    dataset_id = await _dataset(db_session)
+    await _connect_llm(db_session)
+    original_transport = fake_llm()
+    calls = []
+
+    def reply(request):
+        body = json.loads(request.content)
+        if "주제별로 묶는다" in body["messages"][0]["content"]:
+            calls.append(body)
+            return _message('{"starts":[5]}' if len(calls) == 1 else '{"starts":[]}')
+        return original_transport.handle_request(request)
+
+    transport = httpx.MockTransport(reply)
+    run = (await client.post(f"{API}/datasets/{dataset_id}/helper")).json()
+    key = run["id"]
+    await _run_latest_job(db_session, key, transport)
+    first = await helper_service.get_run(db_session, run_id=key)
+    assert first.permission["semantic_model"] == "test-chat" and not calls
+    endpoint = f"{API}/helper/{key}/permission"
+    data = {"approve": True, "action": "semantic_chunk"}
+    assert (await client.post(endpoint, json=data)).status_code == 200
+    await _run_latest_job(db_session, key, transport)
+    second = await helper_service.get_run(db_session, run_id=key)
+    assert calls and second.permission["step"] == "generate"
+    assert (await client.post(endpoint, json=data)).status_code == 422

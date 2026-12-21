@@ -1,0 +1,103 @@
+{
+  "01-train.csv": {
+    "name": "해솔시 01 · 검색 학습과 평가",
+    "mapping": {
+      "shape": "triplet",
+      "query": "query",
+      "positive": "positive",
+      "negatives": [
+        "negative_1",
+        "negative_2",
+        "negative_3",
+        "negative_4",
+        "negative_5",
+        "negative_6",
+        "negative_7"
+      ],
+      "header_columns": [],
+      "attribute_columns": [],
+      "split": "split"
+    },
+    "rows": 144
+  },
+  "02-documents.csv": {
+    "name": "해솔시 02 · 문서 정리와 AI 질의 생성",
+    "mapping": {
+      "shape": "documents",
+      "text": "text",
+      "negatives": [],
+      "title": "title",
+      "doc_key": "doc_id",
+      "header_columns": [
+        "area"
+      ],
+      "group_column": "origin",
+      "attribute_columns": [
+        "area",
+        "publisher",
+        "edition"
+      ]
+    },
+    "rows": 48
+  },
+  "03-pairs.csv": {
+    "name": "해솔시 03 · 오답 찾기와 의미 분석",
+    "mapping": {
+      "shape": "pair",
+      "query": "query",
+      "positive": "positive",
+      "negatives": [],
+      "header_columns": [],
+      "group_column": "origin",
+      "attribute_columns": [
+        "topic"
+      ],
+      "split": "split"
+    },
+    "rows": 48
+  },
+  "04-reading.csv": {
+    "name": "해솔시 04 · 지문 나누기와 답 근거",
+    "mapping": {
+      "shape": "mrc",
+      "query": "question",
+      "positive": "context",
+      "negatives": [],
+      "answer": "answer",
+      "title": "title",
+      "header_columns": [],
+      "group_column": "origin",
+      "attribute_columns": [],
+      "split": "split"
+    },
+    "rows": 36
+  },
+  "05-review.csv": {
+    "name": "해솔시 05 · 판정 오류와 분할 누수",
+    "mapping": {
+      "shape": "scored",
+      "query": "query",
+      "negatives": [],
+      "document": "document",
+      "score": "score",
+      "header_columns": [],
+      "group_column": "origin",
+      "attribute_columns": [],
+      "split": "split"
+    },
+    "rows": 75
+  },
+  "06-unseen.csv": {
+    "name": "해솔시 06 · 새 주제 평가 전용",
+    "mapping": {
+      "shape": "pair",
+      "query": "query",
+      "positive": "positive",
+      "attribute_columns": [
+        "topic"
+      ],
+      "split": "split"
+    },
+    "rows": 24
+  }
+}

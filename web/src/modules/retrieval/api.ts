@@ -25,6 +25,7 @@ import type {
   DocumentBulkUpdate,
   DocumentDetailRead,
   DocumentListQuery,
+  DocumentOriginalRead,
   DocumentPageRead,
   DocumentSplitPreviewRead,
   DocumentUpdate,
@@ -59,6 +60,9 @@ import type {
   ResultGroupRead,
   ResultPageRead,
   SearchAnswerRead,
+  SearchPreviewCreate,
+  SearchOptions,
+  SearchPreviewRead,
   SettingsRead,
   SettingsUpdate,
   SuggestionListQuery,
@@ -71,6 +75,15 @@ import type {
 } from '@/modules/retrieval/types'
 
 const BASE = '/api/v1/retrieval'
+
+export function searchOptions(datasetId: number, signal: AbortSignal): Promise<SearchOptions> {
+  return request('GET', `${BASE}/datasets/${datasetId}/search/options`, { signal })
+}
+
+/** 현재 문서에서만 검색한다. 질문은 주소나 저장된 학습 질의에 넣지 않는다. */
+export function previewSearch(datasetId: number, body: SearchPreviewCreate, signal: AbortSignal): Promise<SearchPreviewRead> {
+  return request('POST', `${BASE}/datasets/${datasetId}/search/preview`, { body, signal })
+}
 
 // ---------- 데이터셋 · 설정 ----------
 
@@ -225,6 +238,11 @@ export function getDocument(documentId: number, signal?: AbortSignal): Promise<D
   return request('GET', `${BASE}/documents/${documentId}`, { signal })
 }
 
+/** 저장된 원문 전체와 선택한 조각, 앞뒤 조각의 위치. */
+export function getDocumentOriginal(documentId: number, signal?: AbortSignal): Promise<DocumentOriginalRead> {
+  return request('GET', `${BASE}/documents/${documentId}/original`, { signal })
+}
+
 /** 문서 고치기. row_version이 다르면 409. */
 export function updateDocument(documentId: number, data: DocumentUpdate): Promise<DocumentDetailRead> {
   return request('PATCH', `${BASE}/documents/${documentId}`, { body: data })
@@ -236,12 +254,17 @@ export function bulkUpdateDocuments(datasetId: number, data: DocumentBulkUpdate)
 }
 
 /** 문서 하나를 청크로 나눈다(원문은 가리고 청크를 더한다). changed는 만든 청크 수. 길지 않으면 422. */
-export function splitDocument(documentId: number, previewKey: string): Promise<ChangedRead> {
-  return request('POST', `${BASE}/documents/${documentId}/split`, { query: { preview_key: previewKey } })
+export function splitDocument(documentId: number, preview: DocumentSplitPreviewRead): Promise<ChangedRead> {
+  return request('POST', `${BASE}/documents/${documentId}/split`, {
+    query: { preview_key: preview.preview_key },
+    body: preview.starts ? { starts: preview.starts } : undefined,
+  })
 }
 
-export function previewDocumentSplit(documentId: number, signal?: AbortSignal): Promise<DocumentSplitPreviewRead> {
-  return request('GET', `${BASE}/documents/${documentId}/split/preview`, { signal })
+export function previewDocumentSplit(documentId: number, semantic: boolean, signal?: AbortSignal): Promise<DocumentSplitPreviewRead> {
+  const path = `${BASE}/documents/${documentId}/split`
+  if (semantic) return request('POST', `${path}/semantic-preview`, { signal })
+  return request('GET', `${path}/preview`, { signal })
 }
 
 /** 나누기 되돌리기: 청크를 지우고 원문을 되살린다. changed는 지운 청크 수. */

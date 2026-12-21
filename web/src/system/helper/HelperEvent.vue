@@ -382,9 +382,16 @@ const CELL = 'border-b px-2.5 py-1.5 align-middle group-last:border-b-0'
         <SlidersHorizontal class="size-3" />설정
       </button>
     </div>
-    <div v-if="asking" class="flex gap-1.5 px-3 pt-1 pb-3">
+    <p v-if="asking && text('semantic_model')" class="mx-3 my-2 text-ui text-muted-foreground" data-semantic-notice>
+      <b class="text-foreground">LLM 의미 기준</b>은 긴 문서를 {{ text('semantic_model') }}에 보내 주제가 바뀌는 곳에서 나눕니다.
+      같은 주제 안에서만 겹칩니다. 예상 요청 약 {{ text('semantic_requests') }}회 · 구독 사용량이나 API 요금이 발생할 수 있습니다.
+    </p>
+    <div v-if="asking" class="flex flex-wrap gap-1.5 px-3 pt-1 pb-3">
       <Button type="button" size="sm" :disabled="busy" data-action="helper-approve" @click="emit('answer', true)">
-        <Check />허락하고 시작
+        <Check />{{ text('semantic_model') ? '구조로 나누기' : '허락하고 시작' }}
+      </Button>
+      <Button v-if="text('semantic_model')" type="button" variant="outline" size="sm" :disabled="busy" data-action="helper-semantic" @click="emit('answer', true, 'semantic_chunk')">
+        <Scissors />LLM 의미로 나누기
       </Button>
       <Button type="button" variant="quiet" size="sm" :disabled="busy" data-action="helper-decline" @click="emit('answer', false)">
         건너뛰기

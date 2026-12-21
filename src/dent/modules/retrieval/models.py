@@ -26,6 +26,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Identity,
     Index,
     Integer,
@@ -317,6 +318,7 @@ class Document(Base):
     __tablename__ = "retrieval_documents"
     __table_args__ = (
         # 정답과 같은 오답 찾기는 본문 해시로, 같은 문서 찾기(중복 · 가져올 때 합치기)는 학습 글 해시로 한다.
+        UniqueConstraint("dataset_id", "id"),
         Index("ix_retrieval_documents_same_text", "dataset_id", "text_hash"),
         Index("ix_retrieval_documents_same_input", "dataset_id", "input_hash"),
         Index("ix_retrieval_documents_dataset_id_import_id", "dataset_id", "import_id"),
@@ -1059,3 +1061,141 @@ class ModelEvalResult(Base):
     recall: Mapped[float] = mapped_column(REAL)
     # 위 10 문서 [[문서 번호, 점수], …] (점수가 높은 것부터)
     top: Mapped[list[Any]] = mapped_column(JSONB, server_default=EMPTY_JSON_ARRAY)
+
+
+class SourceOccurrence(Base):
+    """가져올 때 같은 문서로 합쳐진 원래 줄도 모두 보존한다."""
+
+    __tablename__ = "retrieval_occurrences"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "document_id"],
+            ["retrieval_documents.dataset_id", "retrieval_documents.id"],
+            ondelete="CASCADE",
+        ),
+        Index("ix_occurrence_source", "dataset_id", "document_id"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(BigInteger)
+    document_id: Mapped[int] = mapped_column(BigInteger)
+    import_id: Mapped[int] = mapped_column(
+        ForeignKey("system_imports.id", ondelete="CASCADE"), index=True
+    )
+    line: Mapped[int] = mapped_column(BigInteger)
+    field: Mapped[str] = mapped_column(Text)
+    info: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class DocumentRevision(Base):
+    """원문이 바뀌어도 이전 인용 구간을 확인할 수 있는 시점별 기록."""
+
+    __tablename__ = "retrieval_revisions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "document_id"],
+            ["retrieval_documents.dataset_id", "retrieval_documents.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("dataset_id", "id"),
+        Index("ix_revision_source", "dataset_id", "document_id", "id"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(BigInteger)
+    document_id: Mapped[int] = mapped_column(BigInteger)
+    version: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
+    migrated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class KnowledgeRun(Base):
+    """실행 하나가 독립된 검토본이다. 다른 실행의 결정을 바꾸지 않는다."""
+
+    __tablename__ = "retrieval_knowledge_runs"
+    __table_args__ = (UniqueConstraint("dataset_id", "id"),)
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("system_datasets.id", ondelete="CASCADE"))
+    job_id: Mapped[int | None] = mapped_column(
+        ForeignKey("system_jobs.id", ondelete="SET NULL"), unique=True
+    )
+    plan: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    calls: Mapped[int] = mapped_column(Integer, server_default="0")
+    tokens: Mapped[int] = mapped_column(BigInteger, server_default="0")
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+    history: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=EMPTY_JSON_ARRAY)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    completed: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class KnowledgeItem(Base):
+    """핵심 사실 또는 구성 사실 번호를 순서대로 담은 업무별 안내."""
+
+    __tablename__ = "retrieval_knowledge_items"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "run_id"],
+            ["retrieval_knowledge_runs.dataset_id", "retrieval_knowledge_runs.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("run_id", "number"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(BigInteger)
+    run_id: Mapped[int] = mapped_column(BigInteger)
+    number: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(Text)
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    state: Mapped[str] = mapped_column(Text, server_default="draft")
+
+
+class KnowledgeProof(Base):
+    """근거는 원문 버전과 유니코드 문자 범위로만 저장한다."""
+
+    __tablename__ = "retrieval_proofs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "item_id"],
+            ["retrieval_knowledge_items.dataset_id", "retrieval_knowledge_items.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "revision_id"],
+            ["retrieval_revisions.dataset_id", "retrieval_revisions.id"],
+            ondelete="CASCADE",
+        ),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(BigInteger)
+    item_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    revision_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    leaf_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    start: Mapped[int] = mapped_column(Integer)
+    end: Mapped[int] = mapped_column(Integer)
+    invalidated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class FactQuestion(Base):
+    """검토 중인 질문과 채택한 질문의 근거. 문서 본문은 복사하지 않는다."""
+
+    __tablename__ = "retrieval_fact_questions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "run_id"],
+            ["retrieval_knowledge_runs.dataset_id", "retrieval_knowledge_runs.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("run_id", "text_hash"),
+        Index("ix_retrieval_fact_questions_dataset_id", "dataset_id"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(BigInteger)
+    run_id: Mapped[int] = mapped_column(BigInteger)
+    number: Mapped[int] = mapped_column(Integer)
+    evidence_key: Mapped[str] = mapped_column(String(64))
+    text: Mapped[str] = mapped_column(Text)
+    text_hash: Mapped[str] = mapped_column(String(TEXT_HASH_LENGTH))
+    model: Mapped[str | None] = mapped_column(Text)
+    query_id: Mapped[int | None] = mapped_column(
+        ForeignKey("retrieval_queries.id", ondelete="CASCADE"), unique=True
+    )

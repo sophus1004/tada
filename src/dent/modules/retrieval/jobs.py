@@ -17,6 +17,7 @@ from dent.modules.retrieval import (
     exporting,
     helper,
     importing,
+    knowledge,
     mining,
     model_evals,
     repeats,
@@ -163,6 +164,7 @@ async def run_helper_job(
                 run_id=run_id,
                 resume=str(resume) if resume else None,
                 approved=bool(job.params.get("approved", False)),
+                semantic_model=job.params.get("semantic_model"),
                 continue_from=str(continue_from) if continue_from else None,
                 fix=[str(key) for key in job.params["fix"]] if "fix" in job.params else None,
                 round_no=int(job.params.get("round", 0)),
@@ -539,6 +541,7 @@ EVAL_RUN_JOB = (retrieval_service.MODULE_NAME, evaluating.EVAL_RUN_JOB_KIND)
 
 # (모듈 이름, 작업 종류)별 처리 함수. 작업 실행기의 HANDLERS에 그대로 더해진다.
 HANDLERS: dict[tuple[str, str], JobHandler] = {
+    (retrieval_service.MODULE_NAME, knowledge.KIND): knowledge.run_job,
     IMPORT_JOB: run_import_job,
     ANALYSIS_JOB: run_analysis_job,
     HELPER_JOB: run_helper_job,

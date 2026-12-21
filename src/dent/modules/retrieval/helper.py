@@ -40,6 +40,7 @@ from dent.modules.retrieval import (
     problems,
     repeats,
     semantic,
+    topic_split,
 )
 from dent.modules.retrieval import overview as overview_service
 from dent.modules.retrieval import service as retrieval_service
@@ -117,11 +118,13 @@ NO_CHUNK_FIRST_MESSAGE = "먼저 나눌 긴 문서가 없는 허락입니다."
 
 # 질의 만들기 허락 카드의 [먼저 나누기]: 건너뛴 문서 나누기를 허락받은 것으로 먼저 돈다
 ACTION_CHUNK_FIRST = "chunk_first"
+ACTION_SEMANTIC = "semantic_chunk"
 
 # 허락에 답한 알림의 앞말: (허락, 동작) → 글
 ANSWER_WORDS: dict[tuple[bool, str | None], str] = {
     (True, None): "허락 · ",
     (False, None): "건너뜀 · ",
+    (True, ACTION_SEMANTIC): "LLM 의미 기준 허락 · ",
     (True, ACTION_CHUNK_FIRST): "먼저 나누기 · ",
 }
 UNDO_WHILE_RUNNING_MESSAGE = "도우미가 일하는 중에는 되돌릴 수 없습니다. 멈춘 뒤 되돌려 주세요."
@@ -375,6 +378,10 @@ async def answer_permission(
     if run.status != HelperRunStatus.ASKING or not run.permission:
         raise ConflictError(NOT_ASKING_MESSAGE)
     step_key = str(run.permission.get("step"))
+    if action == ACTION_SEMANTIC and (
+        step_key != "chunk" or not approve or not run.permission.get("semantic_model")
+    ):
+        raise InvalidInputError("문서 나누기 단계에서만 의미 기준을 허락할 수 있습니다.")
     if action == ACTION_CHUNK_FIRST:
         alert = run.permission.get("alert") or {}
         if alert.get("action") != ACTION_CHUNK_FIRST:
@@ -385,7 +392,14 @@ async def answer_permission(
         db,
         module=retrieval_service.MODULE_NAME,
         kind=HELPER_JOB_KIND,
-        params={"run_id": run_id, "resume": step_key, "approved": approve},
+        params={
+            "run_id": run_id,
+            "resume": step_key,
+            "approved": approve,
+            "semantic_model": run.permission.get("semantic_model")
+            if action == ACTION_SEMANTIC
+            else None,
+        },
         dataset_id=run.dataset_id,
     )
     await helper_service.add_event(
@@ -547,6 +561,7 @@ class Helper(Agent):
         *,
         resume: str | None,
         approved: bool,
+        semantic_chunk: bool = False,
         continue_from: str | None = None,
         fix: list[str] | None = None,
         round_no: int = 0,
@@ -582,7 +597,7 @@ class Helper(Agent):
                 if blocking(earlier):
                     await self.block(step.key, earlier)
                     return
-                await self._do_permitted(step)
+                await self._do_permitted(step, semantic_chunk=semantic_chunk)
             else:
                 self.update_step(step.key, status=STEP_SKIPPED, plan=PLAN_DECLINED)
                 await self.save_steps()
@@ -903,7 +918,11 @@ class Helper(Agent):
             long_count = before.value
             # 구획(번호 단위)으로 나뉘는 문서는 길이로만 세면 크게 틀려서, 실제 규칙으로 나눠 본 평균으로 센다.
             sample = await edits.split_sample(
-                self.db, dataset_id=self.dataset_id, limit=limit, overlap=overlap
+                self.db,
+                dataset_id=self.dataset_id,
+                limit=limit,
+                overlap=overlap,
+                include_topics=True,
             )
             long_documents = int(
                 await self.db.scalar(
@@ -916,13 +935,14 @@ class Helper(Agent):
                 or 0
             )
             pieces = round(sample.chunks_per_document * long_documents)
+            semantic_requests = round(sample.semantic_requests_per_document * long_documents)
             await self.say(
                 f"긴 문서를 나눌까?\n{limit}토큰을 넘는 문서 {long_count:,}개가 학습 때 뒤가 잘린다."
             )
             facts = [
                 ["대상", f"{limit}토큰 넘는 문서 {long_count:,}"],
                 [
-                    "자르기",
+                    "구조 기준",
                     (
                         f"구획(제목 줄 · 번호 단위) → 줄 → 문장 · 최대 {limit}토큰 · "
                         f"오버랩 {_overlap_word(overlap)}"
@@ -995,6 +1015,9 @@ class Helper(Agent):
             "checks": checks,
             "settings": summary,
         }
+        if step.key == "chunk":
+            permission["semantic_model"] = self.llm_connection.model
+            permission["semantic_requests"] = semantic_requests
         if alert is not None:
             permission["alert"] = alert
         await self.emit(HelperEventKind.PERMISSION, permission)
@@ -1054,7 +1077,7 @@ class Helper(Agent):
             },
         )
 
-    async def _do_permitted(self, step: StepDef) -> None:
+    async def _do_permitted(self, step: StepDef, *, semantic_chunk: bool = False) -> None:
         """허락받은 일: 문서 나누기 또는 질의 만들기."""
         self.update_step(step.key, status=STEP_RUNNING)
         await self.save_steps()
@@ -1063,14 +1086,28 @@ class Helper(Agent):
         state = StepState(def_=step)
         log = edits.ChangeLog()
         if step.key == "chunk":
-            split_count, piece_count = await edits.split_long_documents(
-                self.db, dataset_id=self.dataset_id, log=log
-            )
+
+            async def ask(messages: list[ChatMessage]) -> str:
+                await self.check_stop()
+                reply = await self.chat(messages, [], max_tokens=topic_split.REPLY_TOKENS)
+                await self.check_stop()
+                state.facts["llm"] += reply.input_tokens + reply.output_tokens
+                return reply.content
+
+            try:
+                split_count, piece_count = await edits.split_long_documents(
+                    self.db,
+                    dataset_id=self.dataset_id,
+                    log=log,
+                    ask=ask if semantic_chunk else None,
+                )
+            except (InvalidInputError, ConflictError) as error:
+                raise ExternalServiceError(error.message) from error
             await self.db.flush()
             await self._record(
                 state,
                 log,
-                action="문서 나누기",
+                action="LLM 의미로 나누기" if semantic_chunk else "문서 나누기",
                 tool=f"문서 {split_count:,} → 청크 {piece_count:,}",
                 samples=[],
             )
@@ -1875,6 +1912,7 @@ async def run_helper(
     run_id: int,
     resume: str | None = None,
     approved: bool = False,
+    semantic_model: str | None = None,
     continue_from: str | None = None,
     fix: list[str] | None = None,
     round_no: int = 0,
@@ -1898,6 +1936,10 @@ async def run_helper(
         llm_connection = await connections.get_connection(db, role=ConnectionRole.LLM)
         if llm_connection is None or llm_connection.model is None:
             raise ExternalServiceError(LLM_NOT_CONNECTED_MESSAGE)
+        if semantic_model and semantic_model != llm_connection.model:
+            raise ExternalServiceError(
+                "허락 후 기본 LLM이 바뀌었습니다. 모델을 확인하고 다시 시작하세요."
+            )
         decision_model_connection = await connections.get_connection(
             db, role=ConnectionRole.DECISION_MODEL
         )
@@ -1913,6 +1955,7 @@ async def run_helper(
         await helper.run(
             resume=resume,
             approved=approved,
+            semantic_chunk=bool(semantic_model),
             continue_from=continue_from,
             fix=fix,
             round_no=round_no,

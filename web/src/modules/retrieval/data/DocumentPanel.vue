@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import {
   ArchiveRestore,
+  BookOpen,
   Check,
   ChevronDown,
   ChevronUp,
@@ -26,6 +27,7 @@ import {
   LoaderCircle,
   Pencil,
   Scissors,
+  Sparkles,
   Trash2,
   TriangleAlert,
   Undo2,
@@ -35,6 +37,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { dateTimeText, fmt } from '@/system/format'
 import { ApiError, errorMessage, isAbortError } from '@/system/http'
+import { readiness } from '@/system/readiness'
 import { pushToast } from '@/system/toasts'
 import { Button } from '@/system/ui/button'
 import { Skeleton } from '@/system/ui/skeleton'
@@ -42,6 +45,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/system/ui/tooltip'
 
 import { getDocument, previewDocumentSplit, setJudgment, splitDocument, unsplitDocument, updateDocument } from '@/modules/retrieval/api'
 import Marks from '@/modules/retrieval/data/Marks.vue'
+import OriginalReader from '@/modules/retrieval/data/OriginalReader.vue'
 import GradeChip from '@/modules/retrieval/GradeChip.vue'
 import type { DocumentDetailRead, DocumentSplitPreviewRead, JudgedQueryRead } from '@/modules/retrieval/types'
 
@@ -72,9 +76,11 @@ const missing = ref(false)
 const busy = ref<string | number | null>(null)
 const actionError = ref<string | null>(null)
 const editing = ref(false)
+const readerOpen = ref(false)
 const draft = ref('')
 const preview = ref<DocumentSplitPreviewRead | null>(null)
 const previewError = ref<string | null>(null)
+const llm = computed(() => readiness.value?.models.find((row) => row.role === 'llm'))
 let controller: AbortController | null = null
 
 const document = computed(() => detail.value?.document ?? null)
@@ -106,6 +112,7 @@ async function load(): Promise<void> {
   detail.value = null
   missing.value = false
   editing.value = false
+  readerOpen.value = false
   preview.value = null
   previewError.value = null
   actionError.value = null
@@ -178,12 +185,12 @@ function toggleTrash(): void {
   void run('trash', () => updateDocument(current.id, { trashed: !current.is_trashed, row_version: current.row_version }))
 }
 
-async function previewSplit(): Promise<void> {
+async function previewSplit(semantic = false): Promise<void> {
   const id = props.documentId
-  busy.value = 'preview'
+  busy.value = semantic ? 'semantic-preview' : 'preview'
   previewError.value = null
   try {
-    const result = await previewDocumentSplit(id, controller?.signal)
+    const result = await previewDocumentSplit(id, semantic, controller?.signal)
     if (id === props.documentId) preview.value = result
   } catch (error) {
     if (id === props.documentId && !isAbortError(error)) previewError.value = errorMessage(error)
@@ -198,7 +205,7 @@ async function split(): Promise<void> {
   busy.value = 'split'
   actionError.value = null
   try {
-    const result = await splitDocument(current.id, preview.value.preview_key)
+    const result = await splitDocument(current.id, preview.value)
     if (current.id === props.documentId) preview.value = null
     emit('changed', current.id)
     pushToast({ tone: 'done', title: '나누기', detail: `청크 ${fmt(result.changed)}`, actions: [] })
@@ -237,13 +244,17 @@ function markPositive(item: JudgedQueryRead): void {
 
 <template>
   <aside
-    class="flex h-[calc(100vh-52px)] w-[440px] flex-col border-l bg-card shadow-(--shadow-panel) duration-200 animate-in fade-in-0 slide-in-from-right-4 max-xl:fixed max-xl:top-[52px] max-xl:right-0 max-xl:bottom-0 max-xl:z-30 max-xl:h-auto max-xl:w-[380px]"
+    class="flex h-[calc(100vh-52px)] w-[440px] max-w-full flex-col border-l bg-card shadow-(--shadow-panel) duration-200 animate-in fade-in-0 slide-in-from-right-4 max-xl:fixed max-xl:top-[52px] max-xl:right-0 max-xl:bottom-0 max-xl:z-30 max-xl:h-auto max-xl:w-[380px]"
     aria-label="문서 상세"
     data-panel="document"
   >
+    <slot />
     <div class="flex h-12 shrink-0 items-center gap-2 border-b px-4">
       <span class="text-body font-semibold">문서</span>
-      <span class="font-mono text-ui text-subtle-foreground">#{{ documentId }}</span>
+      <span class="min-w-0 truncate font-mono text-ui text-subtle-foreground">#{{ documentId }}</span>
+      <Button v-if="document" type="button" variant="outline" size="sm" class="shrink-0" data-action="read-original" @click="readerOpen = true">
+        <BookOpen />원문 읽기
+      </Button>
       <div class="ml-auto flex items-center gap-0.5">
         <Tooltip>
           <TooltipTrigger as-child>
@@ -282,6 +293,11 @@ function markPositive(item: JudgedQueryRead): void {
     </div>
 
     <div v-else class="flex-1 space-y-5 overflow-y-auto p-4">
+      <RouterLink v-if="!document.is_replaced && !document.is_trashed && !editing"
+        class="inline-block text-ui font-medium text-primary hover:underline"
+        :to="{ name: 'retrieval-knowledge', params: { datasetId: document.dataset_id }, query: { document: documentId } }">
+        이 문서에서 핵심 사실 찾기
+      </RouterLink>
       <section>
         <div :class="FIELD_LABEL_CLASS">
           <span class="min-w-0 truncate">{{ document.title || '본문' }}</span>
@@ -289,9 +305,12 @@ function markPositive(item: JudgedQueryRead): void {
             {{ fmt(document.token_count) }}토큰
           </span>
         </div>
-        <div v-if="isLong && !document.is_replaced && !document.is_trashed && !editing" class="mb-2 rounded-lg border border-primary/30 bg-accent/40 p-3 text-ui">
+        <div v-if="(isLong || detail?.semantic_requests) && !document.is_replaced && !document.is_trashed && !editing" class="mb-2 text-ui" :class="(isLong || preview) && 'rounded-lg border border-primary/30 bg-accent/40 p-3'">
           <template v-if="preview">
-            <div class="font-semibold" data-confirm="split">문서 1개 → {{ fmt(preview.pieces.length) }}개로 나누기</div>
+            <div class="font-semibold" data-confirm="split">{{ preview.starts ? 'LLM 의미 기준' : '구조 기준' }} · 문서 1개 → {{ fmt(preview.pieces.length) }}개</div>
+            <p v-if="preview.starts" class="mt-1 text-meta text-muted-foreground">
+              주제 전환 {{ fmt(preview.starts.length) }}곳 · 적용할 때는 LLM을 다시 호출하지 않습니다.
+            </p>
             <p class="mt-1 text-muted-foreground">
               기준 {{ fmt(preview.limit) }}토큰 · 겹침 {{ fmt(preview.overlap) }}토큰 · {{ preview.tokenizer || '글자 수로 추정' }}
             </p>
@@ -303,7 +322,7 @@ function markPositive(item: JudgedQueryRead): void {
                   <span class="text-meta text-muted-foreground">{{ fmt(piece.tokens) }}토큰</span>
                   <span v-if="piece.positives" class="text-success-ink">정답 {{ fmt(piece.positives) }}건</span>
                 </div>
-                <p class="line-clamp-2 text-muted-foreground">{{ piece.snippet }}</p>
+                <p class="text-muted-foreground" :class="preview.starts ? 'whitespace-pre-wrap break-words' : 'line-clamp-2'">{{ piece.snippet }}</p>
               </li>
             </ol>
             <div class="flex justify-end gap-1.5">
@@ -314,11 +333,24 @@ function markPositive(item: JudgedQueryRead): void {
             </div>
           </template>
           <template v-else>
-            <p>문서 길이가 {{ fmt(maxTokens) }}토큰을 넘어 뒷부분이 잘릴 수 있습니다.<template v-if="cutAt"> 아래 표시는 예상 위치입니다.</template></p>
+            <p v-if="isLong">문서 길이가 {{ fmt(maxTokens) }}토큰을 넘어 뒷부분이 잘릴 수 있습니다.<template v-if="cutAt"> 아래 표시는 예상 위치입니다.</template></p>
             <p v-if="previewError" role="alert" class="text-danger-ink">{{ previewError }}</p>
-            <Button type="button" variant="outline" size="sm" class="mt-2" :disabled="busy !== null" data-action="open-split" @click="previewSplit">
-              <LoaderCircle v-if="busy === 'preview'" class="animate-spin" /><Scissors v-else />나누기 미리보기
+            <Button v-if="isLong" type="button" variant="outline" size="sm" class="mt-2" :disabled="busy !== null" data-action="open-split" @click="previewSplit()">
+              <LoaderCircle v-if="busy === 'preview'" class="animate-spin" /><Scissors v-else />구조 기준 미리보기
             </Button>
+            <details v-if="detail?.semantic_requests" :key="document.id" class="mt-2" data-semantic-split>
+              <summary class="cursor-pointer font-semibold text-primary">LLM으로 주제별 나누기</summary>
+              <p class="my-1.5 text-muted-foreground">
+                주제가 바뀌는 곳에서 나누고 긴 구간은 최대 {{ fmt(maxTokens) }}토큰에 맞춥니다. 다른 주제끼리는 겹치지 않습니다.
+              </p>
+              <template v-if="llm?.state === 'ok'">
+                <p class="mb-2 break-words text-meta">미리 보기를 누르면 본문을 {{ llm.model || llm.name }}에 보냅니다. 예상 요청 {{ fmt(detail.semantic_requests) }}회 · 구독 사용량이나 API 요금이 발생할 수 있습니다.</p>
+                <Button type="button" variant="outline" size="sm" :disabled="busy !== null" data-action="semantic-preview" @click="previewSplit(true)">
+                  <LoaderCircle v-if="busy === 'semantic-preview'" class="animate-spin" /><Sparkles v-else />의미 기준 미리보기
+                </Button>
+              </template>
+              <RouterLink v-else class="text-primary underline" to="/settings/models">시스템 모델에서 LLM 연결 확인</RouterLink>
+            </details>
           </template>
         </div>
         <template v-if="editing">
@@ -572,5 +604,6 @@ function markPositive(item: JudgedQueryRead): void {
       <span class="inline-flex items-center gap-1"><span class="kbd">J</span><span class="kbd">K</span>이동</span>
       <span class="inline-flex items-center gap-1"><span class="kbd">Esc</span>닫기</span>
     </div>
+    <OriginalReader v-model:open="readerOpen" :document-id="documentId" :expected-version="document?.row_version" />
   </aside>
 </template>

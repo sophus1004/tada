@@ -3,15 +3,17 @@
 import { computed } from 'vue'
 
 import { fmt } from '@/system/format'
+import { relevantStage, type Goal } from '@/modules/retrieval/diagnosis/guidance'
 import type { FlowRead } from '@/modules/retrieval/types'
 
-const props = defineProps<{ flow: FlowRead; selected: number }>()
+const props = defineProps<{ flow: FlowRead; selected: number; goal: Goal }>()
 defineEmits<{ select: [stage: number] }>()
 
 const names: Record<number, string> = { 1: '문서', 2: '질문과 정답', 3: '비슷한 오답' }
 const stages = computed(() => props.flow.stages.map((stage) => ({
   ...stage,
   label: names[stage.no] ?? stage.name,
+  optional: !relevantStage(props.goal, stage.no),
   note: stage.open_count
     ? `확인할 검사 ${stage.open_count}개`
     : stage.state === 'wait' ? '데이터 대기' : stage.state === 'done' ? '검사 통과' : '검사 보기',
@@ -31,7 +33,10 @@ const stages = computed(() => props.flow.stages.map((stage) => ({
       @click="$emit('select', stage.no)"
     >
       <span class="font-semibold">{{ stage.no }}. {{ stage.label }} {{ fmt(stage.count) }}개</span>
-      <span class="ml-auto text-meta" :class="stage.open_count ? 'text-warning-ink' : 'text-muted-foreground'">{{ stage.note }}</span>
+      <span v-if="stage.optional" class="ml-auto text-meta text-muted-foreground">
+        선택 검사<template v-if="stage.open_count"> · {{ stage.open_count }}개 확인</template>
+      </span>
+      <span v-else class="ml-auto text-meta" :class="stage.open_count ? 'text-warning-ink' : 'text-muted-foreground'">{{ stage.note }}</span>
     </button>
   </div>
 </template>

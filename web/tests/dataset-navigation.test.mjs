@@ -8,7 +8,7 @@ for (const [section, tabs] of Object.entries({
   data: ['data', 'corpus', 'splits', 'trash', 'imports'],
   work: ['work', 'review', 'suggestions'],
   training: ['training'],
-  models: ['models', 'model', 'models-try', 'models-eval'],
+  models: ['models', 'model', 'models-preview', 'models-try', 'models-eval'],
   activity: ['activity'],
 })) {
   test('기존 상세 경로의 상위 메뉴 · ' + section, () => {

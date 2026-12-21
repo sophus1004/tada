@@ -630,6 +630,13 @@ async def run_eval(
                 result, {target.key: len(target.rows) for target in prepared}
             )
             for target in prepared:
+                target.facts["length_check"] = training.length_check(
+                    [row.text for row in target.rows],
+                    [text for _, text in target.documents],
+                    folder,
+                    query_max_len,
+                    doc_max_len,
+                )
                 await _save_target(
                     db,
                     eval_id=eval_id,
@@ -848,6 +855,14 @@ def _facts(facts: dict[str, Any], *, queries: int, created: Any) -> list[ModelEv
         ModelEvalValueRead(name="질의", value=f"{queries:,}"),
         ModelEvalValueRead(name="문서", value=f"{int(facts.get('documents') or 0):,}"),
     ]
+    if check := facts.get("length_check"):
+        method = "추정" if check["estimated"] else "검사"
+        for name, key in (("질문", "query"), ("문서", "document")):
+            cut = check["queries_cut" if key == "query" else "documents_cut"]
+            value = f"{cut:,}개 잘림 · 한도 {check[key + '_limit']:,}토큰"
+            if cut:
+                value += f" · 전체를 읽으려면 {check[key + '_needed']:,}토큰 이상 또는 분할"
+            found.append(ModelEvalValueRead(name=f"{name} 길이 {method}", value=value))
     if facts.get("dropped"):
         found.append(ModelEvalValueRead(name="뺀 AI 질의", value=f"{int(facts['dropped']):,}"))
     if facts.get("leaked"):

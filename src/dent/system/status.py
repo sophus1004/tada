@@ -416,6 +416,14 @@ async def _remembered_status(
     transport: httpx.AsyncBaseTransport | None,
 ) -> ConnectionCheck:
     """1분 안에 같은 연결 값으로 확인한 결과가 있으면 그것, 없거나 recheck면 새로 확인해 기억한다."""
+    if connection.chatgpt_profile is not None:
+        from dent.system import chatgpt_auth
+        from dent.system.exceptions import ExternalServiceError
+
+        try:
+            chatgpt_auth.read(connection.chatgpt_profile).require()
+        except ExternalServiceError as error:
+            return ConnectionCheck(ok=False, detail=error.message)
     key = (connection.role, _target_of(connection))
     now = time.monotonic()
     cached = _connection_cache.get(key)
@@ -431,7 +439,13 @@ async def _remembered_status(
 
 def _target_of(connection: Connection) -> tuple[str | None, ...]:
     """확인 결과를 기억할 때 함께 적는 연결 값. 이 가운데 하나라도 바뀌면 새로 확인한다."""
-    return (connection.base_url, connection.model, connection.provider, connection.api_key)
+    return (
+        connection.base_url,
+        connection.model,
+        connection.provider,
+        connection.api_key,
+        str(connection.chatgpt_profile),
+    )
 
 
 def forget_connection_status(role: ConnectionRole | None = None) -> None:

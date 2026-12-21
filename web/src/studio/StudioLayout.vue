@@ -16,7 +16,7 @@ import { fileSize } from '@/system/format'
 import DentLogo from '@/system/layout/DentLogo.vue'
 import StudioLogo from '@/system/layout/StudioLogo.vue'
 import { loadedCount, loadedMemory, startLoadedPolling } from '@/system/models/loaded'
-import { checkedOnce, isConnected } from '@/system/readiness'
+import { checkedOnce, isConnected, readiness } from '@/system/readiness'
 
 // 길잡이 칸: 이름 · 갈 주소 · 이 칸이 켜지는 화면들
 const TABS = [
@@ -30,6 +30,7 @@ const TABS = [
 const route = useRoute()
 const activeTab = computed(() => TABS.find((tab) => tab.names.includes(String(route.name)))?.label ?? null)
 // 워크플로우는 LLM이 만들므로 LLM 연결이 있어야 만들 수 있다.
+const usingChatGPT = computed(() => readiness.value?.models.some(m => m.role === 'llm' && m.provider === 'chatgpt'))
 const isLlmOn = computed(() => isConnected('llm'))
 
 onMounted(startLoadedPolling)
@@ -73,8 +74,9 @@ onMounted(startLoadedPolling)
             class="size-1.5 rounded-full"
             :class="isLlmOn ? 'bg-success' : 'ring-[1.5px] ring-(--studio-bar-muted) ring-inset'"
           />
-          LLM {{ isLlmOn ? '연결됨' : '미연결' }}<ArrowUpRight class="size-3" />
+          {{ usingChatGPT ? 'ChatGPT 구독' : 'LLM' }} {{ isLlmOn ? '연결됨' : '미연결' }}<ArrowUpRight class="size-3" />
         </button>
+        <a v-if="usingChatGPT" href="https://chatgpt.com/settings/usage" class="text-meta" target="_blank" rel="noreferrer">사용량 관리 ↗</a>
         <a
           :href="DENT_URL"
           target="_blank"

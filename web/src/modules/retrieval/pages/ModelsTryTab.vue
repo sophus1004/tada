@@ -8,6 +8,7 @@
   [평가셋에서]는 그 버전의 평가 결과(GET …/results)에서 질의 하나를 무작위로 꺼낸다.
 -->
 <script setup lang="ts">
+import ModelDecision from '@/modules/retrieval/training/ModelDecision.vue'
 import { FlaskConical, LoaderCircle, Search, Shuffle } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -121,6 +122,9 @@ function firstPositive(answer: SearchAnswerRead): number | null {
 
     <div v-if="state && usable.length === 0" class="card p-6 text-center text-ui text-muted-foreground">
       사용 가능한 모델 파일이 없습니다.
+      <RouterLink class="ml-2 font-semibold text-primary hover:underline" :to="{ name: 'retrieval-models-preview', params: { datasetId } }">
+        학습 없이 검색 시험
+      </RouterLink>
       <RouterLink
         class="ml-2 font-semibold text-primary hover:underline"
         :to="{ name: 'retrieval-training', params: { datasetId } }"
@@ -147,6 +151,7 @@ function firstPositive(answer: SearchAnswerRead): number | null {
                 {{ shortBase(model.base_model) }} #{{ model.number }} · nDCG@10 {{ scoreText(model.score) }}
               </option>
             </NativeSelect>
+            <ModelDecision v-if="pickedModel" :comparison="pickedModel.metrics.comparison" />
             <LoadBar
               v-if="pickedModel"
               :dataset-id="datasetId"
@@ -156,6 +161,10 @@ function firstPositive(answer: SearchAnswerRead): number | null {
               done
               hide-try
             />
+            <RouterLink v-if="isReady" class="text-ui font-medium text-primary hover:underline"
+              :to="{name:'retrieval-models-preview', params:{datasetId}, query:{trained:picked}}">
+              이 버전으로 원문과 핵심 사실 검색 →
+            </RouterLink>
           </div>
         </section>
 

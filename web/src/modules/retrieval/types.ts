@@ -101,7 +101,7 @@ export interface ImportCreate extends SourceCreate {
 
 export interface SettingsRead {
   shape: Shape
-  // 학습할 모델. null이면 연결된 임베딩 모델
+  // 뜻 분석과 오답 찾기에 쓸 모델명. null이면 기본 임베딩 모델
   target_model: string | null
   query_max_tokens: number
   doc_max_tokens: number
@@ -390,6 +390,7 @@ export interface RankedDocumentRead {
 }
 
 export interface DocumentSplitPreviewRead {
+  starts: number[] | null
   preview_key: string
   limit: number
   overlap: number
@@ -555,7 +556,42 @@ export interface OriginGraphRead {
   query: AnswerQueryRead | null
 }
 
+export interface SourcePositionRead {
+  import_id: number
+  name: string
+  line: number
+  field: string
+  key: string | null
+  split: string | null
+  title: string
+  group: string | null
+  attributes: Record<string, string>
+  matches: boolean
+}
+
+// 원문 읽기에서 표시할 실제 본문과 같은 묶음의 앞뒤 조각
+export interface DocumentOriginalRead {
+  root_id: number
+  positions: SourcePositionRead[]
+  title: string
+  doc_key: string | null
+  group_key: string | null
+  attributes: Record<string, string>
+  header: string
+  text: string
+  document_id: number
+  row_version: number
+  section: string
+  passage: string | null
+  is_trashed: boolean
+  order: number | null
+  parts: number
+  previous_id: number | null
+  next_id: number | null
+}
+
 export interface DocumentDetailRead {
+  semantic_requests: number
   document: DocumentRead
   uses: JudgedQueryRead[]
   nearby: JudgedQueryRead[]
@@ -823,6 +859,7 @@ export interface TrainingPlanRead {
   missing_packages: string[]
   // 학습 · 검증 · 평가 질의 · 문서 수 · 평가 묶음이라 학습에서 뺀 AI가 만든 질의 수
   train_queries: number
+  fact_queries: number
   dev_queries: number
   eval_queries: number
   documents: number
@@ -845,6 +882,7 @@ export interface TrainingPlanRead {
   // 가장 긴 질의 · 문서 토큰과 잰 방법(tokenizer · chars)
   longest_query: number
   longest_doc: number
+  length_check: { queries_cut: number; documents_cut: number; estimated: boolean }
   tokens_by: 'tokenizer' | 'chars'
   devices: DeviceFitRead[]
   // 베이스 점수가 이미 있는지 · 베이스 재기 어림(장치 종류마다 초) · 지금 데이터 지문
@@ -858,6 +896,7 @@ export interface TrainingPlanRead {
 
 // 학습 시작 입력(한 번 학습)
 export interface TrainingCreate {
+  method?: 'standard' | 'fact_lora_v1'
   device: string
   settings?: Partial<Record<TrainingSettingKey, number>> | null
   base?: string | null
@@ -871,6 +910,7 @@ export type RankBuckets = Record<string, number>
 
 // 검색 버전의 잰 것 (metrics)
 export interface TrainedMetrics {
+  comparison?: { verified: boolean; reasons: string[]; paired: number; lower: number | null; wins: number; losses: number }
   ndcg_at_10?: number
   recall_at_10?: number
   mrr_at_10?: number
@@ -1010,6 +1050,104 @@ export interface SearchHitRead {
   score: number
   text: string
   grade: number | null
+}
+
+export interface SearchPreviewCreate {
+  text: string
+  parts: string[]
+  mode: 'literal' | 'semantic' | 'hybrid'
+  top: number
+  trained_version?: number
+  auto_split?: boolean
+  organize?: boolean
+  rerank?: boolean
+  agent_key?: string
+  run_id?: number
+  version?: number
+  query_id?: number
+  query_version?: number
+}
+
+export interface SearchOptions {
+  reranker?: { name: string; ready: boolean; window: number }
+  trained: {number: number; model: string}[]
+  runs: { id: number; version: number; approved: number; created_at: string }[]
+  agent: { key: string; host: string; model: string; provider: string } | null
+}
+
+export interface SearchPassage {
+  root_id: number
+  root_version: number
+  document_id: number
+  title: string
+  quote: string
+  start: number
+  end: number
+  fact: number
+  revision: number
+}
+
+export interface SearchEvidence extends SearchPassage {
+  part: number
+  fact_score: number
+  passage_score: number
+  score: number
+  alternatives: SearchPassage[]
+}
+
+export interface SearchPreviewHitRead {
+  previous_rank?: number | null
+  rerank_score?: number | null
+  rank: number
+  document_id: number
+  origin: number
+  title: string
+  section: string
+  text: string
+  score: number | null
+  parts: number[]
+  row_version: number
+  evidence: SearchEvidence[]
+  conflicts: SearchPassage[]
+  original_rank: number | null
+  fact_rank: number | null
+  paired_with?: number | null
+  period?: string
+  related?: { document_id: number; row_version: number; title: string }[]
+  editions?: { document_id: number; row_version: number; title: string }[]
+  judgment: number | null
+}
+
+export interface SearchPreviewRead extends Pick<SearchPreviewCreate, 'text' | 'mode' | 'parts'> {
+  model: string | null
+  documents: number
+  ms: number
+  organized?: boolean
+  before_rerank?: SearchPreviewHitRead[]
+  rerank?: {
+    status: 'applied' | 'unavailable' | 'failed' | 'skipped'
+    model: string
+    ms: number
+    candidates: number
+    truncated: number
+  } | null
+  hits: SearchPreviewHitRead[]
+  baseline: SearchPreviewHitRead[]
+  unsplit: SearchPreviewHitRead[]
+  split_originals: SearchPreviewHitRead[]
+  snapshot: string
+  positives: number | null
+  warnings: string[]
+  split: {
+    method: 'original' | 'manual' | 'agent'
+    status: 'original' | 'split' | 'failed' | 'partial' | 'unavailable' | 'overflow'
+    model: string | null
+    tokens: number
+    ms: number
+    failed_parts: number[]
+    restored?: number[]
+  }
+  index: { available: boolean; run_id: number; version: number; facts: number; passages: number; excluded: number; fingerprint: string; cached: boolean } | null
 }
 
 export interface SearchAnswerRead {

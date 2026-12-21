@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from dent.modules.retrieval import fact_queries, splitting
 from dent.modules.retrieval import service as retrieval_service
-from dent.modules.retrieval import splitting
 from dent.modules.retrieval.models import POSITIVE_MIN_GRADE, Document, Judgment, Query, QuerySource
 from dent.system import splits
 from dent.system import training as training_service
@@ -52,6 +52,7 @@ class TrainingData:
     # 학습 · 평가 데이터 지문(질의 · 판정 · 분할 · 문서 글)
     data_key: str
     corpus_key: str
+    fact_queries: int = 0
 
 
 async def split_counts(
@@ -127,22 +128,31 @@ async def training_data(
         members.setdefault(root, set()).add(document_id)
     grades: dict[int, dict[int, int]] = {}
     negatives: dict[int, list[int]] = {}
-    for query_id, document_id, grade in await db.execute(
-        select(Judgment.query_id, Judgment.document_id, Judgment.grade)
+    conflicts = set()
+    for query_id, document_id, grade, conflict in await db.execute(
+        select(Judgment.query_id, Judgment.document_id, Judgment.grade, Judgment.conflict)
         .where(Judgment.dataset_id == dataset_id)
         .order_by(Judgment.query_id, Judgment.document_id)
     ):
         if query_id not in texts or document_id not in index_of:
             continue
+        if conflict:
+            conflicts.add(query_id)
         if grade >= POSITIVE_MIN_GRADE:
             grades.setdefault(query_id, {})[document_id] = int(grade)
         else:
             negatives.setdefault(query_id, []).append(document_id)
 
+    omitted, avoid, generated = await fact_queries.training_guard(
+        db, dataset_id, split, grades, conflicts, loaded
+    )
+    for qid in omitted:
+        grades.pop(qid, None)
+
     def row_of(query_id: int, *, with_group: bool) -> QueryRow:
         positives = grades.get(query_id, {})
-        skip: set[int] = set(positives)
-        for document_id in positives:
+        skip: set[int] = set(positives) | avoid.get(query_id, set())
+        for document_id in list(skip):
             skip |= members.get(group_of.get(document_id, document_id), set())
         # 검증 · 평가는 정답의 중복 묶음(같은 글 · 근접 중복)도 정답으로 센다(내보내는 BEIR 평가 파일의 기본과 같음):
         # 판정하지 않은 같은 글이 정답보다 위에 오면 놓침으로 세지 않게. 학습은 판정한 정답만 쓴다(묶음은 오답에서 뺄 뿐).
@@ -204,12 +214,13 @@ async def training_data(
 
     return TrainingData(
         documents=documents,
+        fact_queries=sum(q.query_id in generated for q in train_rows),
         corpus_key=corpus_key,
         index_of=index_of,
         leak_groups=len(leaks),
         train=train_rows,
         dev=dev_rows,
         eval=eval_rows,
-        dropped=len(split.dropped),
+        dropped=len(split.dropped) + len(omitted & wanted),
         data_key=training_service.fingerprint(parts()),
     )

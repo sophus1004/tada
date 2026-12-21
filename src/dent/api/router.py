@@ -8,6 +8,7 @@ from fastapi import APIRouter
 
 from dent.api import (
     base_models,
+    chatgpt,
     connections,
     datasets,
     exports,
@@ -36,6 +37,7 @@ api_router.include_router(imports.router)
 api_router.include_router(jobs.router)
 api_router.include_router(workers.router)
 api_router.include_router(connections.router)
+api_router.include_router(chatgpt.router)
 api_router.include_router(helper.router)
 api_router.include_router(exports.router)
 api_router.include_router(model_catalog.router)

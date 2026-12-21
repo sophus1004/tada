@@ -10,6 +10,7 @@
 
 from functools import lru_cache
 from importlib.metadata import version
+from ipaddress import IPv4Network
 from pathlib import Path
 
 from pydantic import Field, SecretStr, ValidationError, field_validator
@@ -61,8 +62,9 @@ class Settings(BaseSettings):
     # 파일 루트. 상대 경로면 프로젝트 루트 기준이다.
     storage_dir: Path = Path("storage")
 
-    # 화면과 API를 여는 주소. 127.0.0.1만 허용한다.
+    # 런처와 내부 프로세스는 항상 루프백으로 연결한다.
     host: str = LOOPBACK_HOST
+    lan_network: IPv4Network | None = None
 
     # 화면과 API를 여는 포트.
     port: int = Field(default=DEFAULT_PORT, ge=1, le=65535)
@@ -73,7 +75,17 @@ class Settings(BaseSettings):
     # 로그 수준.
     log_level: str = "INFO"
 
-    @field_validator("database_url", "test_database_url", mode="before")
+    @field_validator("lan_network")
+    @classmethod
+    def private_lan(cls, value: IPv4Network | None) -> IPv4Network | None:
+        if value is not None and not any(
+            value.subnet_of(IPv4Network(net))
+            for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+        ):
+            raise ValueError("공유기의 사설 IPv4 대역을 입력하세요.")
+        return value
+
+    @field_validator("database_url", "test_database_url", "lan_network", mode="before")
     @classmethod
     def treat_blank_as_missing(cls, value: object) -> object:
         """빈 값(DATABASE_URL=)은 없는 것으로 본다. 비워 두면 내장 DB를 쓰라는 뜻이다."""
@@ -83,7 +95,7 @@ class Settings(BaseSettings):
     @field_validator("host")
     @classmethod
     def require_loopback(cls, value: str) -> str:
-        """주소는 127.0.0.1만 받는다. 다른 PC에서 들어오지 못하게 하려는 것이다."""
+        """외부 연결은 별도의 LAN_NETWORK 설정을 통해서만 연다."""
         is_loopback = value == LOOPBACK_HOST
         if not is_loopback:
             raise ValueError("127.0.0.1만 쓸 수 있습니다")
@@ -158,10 +170,11 @@ def describe_settings_error(error: ValidationError) -> str:
     invalid: list[str] = []
     for item in error.errors():
         name = str(item["loc"][0]).upper() if item["loc"] else "?"
+        if name == "LAN_NETWORK":
+            return "LAN_NETWORK에는 공유기의 사설 IPv4 대역을 입력하세요. 예) 192.168.50.0/24"
         if name == "HOST":
             return (
-                "HOST는 127.0.0.1만 쓸 수 있습니다. 로그인이 없는 프로그램이라 "
-                "다른 PC에서 들어오면 안 됩니다. .env에서 HOST를 지우세요."
+                "HOST는 127.0.0.1만 쓸 수 있습니다. 공유기에서 접속하려면 LAN_NETWORK를 설정하세요."
             )
         if item["type"] == "missing":
             missing.append(name)

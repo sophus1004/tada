@@ -360,6 +360,14 @@ def _score_order(models: Sequence[TrainedModel]) -> list[TrainedModel]:
     ]
 
 
+def _eligible(model: TrainedModel) -> bool:
+    # Unverified embedding versions remain available for manual review.
+    return (
+        task_of(model) != TASK_EMBEDDING
+        or (model.metrics or {}).get("comparison", {}).get("verified") is True
+    )
+
+
 def best_of(models: Sequence[TrainedModel]) -> TrainedModel | None:
     """가장 좋은 버전: 다 학습한 버전 가운데 평가셋 점수가 가장 높은 버전(같으면 새 버전). 데이터를 되돌린 버전은 뺀다.
 
@@ -371,6 +379,7 @@ def best_of(models: Sequence[TrainedModel]) -> TrainedModel | None:
         if model.status == TrainingStatus.DONE
         and model.score is not None
         and model.kept is not False
+        and _eligible(model)
     ]
     return _score_order(scored)[0] if scored else None
 
@@ -433,7 +442,7 @@ async def remember_keep_files(
 
 
 def files_to_keep(models: Sequence[TrainedModel], *, count: int) -> list[TrainedModel]:
-    """모델 파일을 남길 버전(남기는 차례대로). 검색은 최신 체크포인트 하나를 먼저 확보한다.
+    """모델 파일을 남길 버전(남기는 차례대로). 검색은 검증된 대표와 최신 체크포인트 순으로 확보한다.
 
     파일이 있고 다 학습한 버전만 센다. 되돌린 버전은 후순위다. 점수가 같으면 새 버전을 먼저 남긴다.
     """
@@ -448,6 +457,10 @@ def files_to_keep(models: Sequence[TrainedModel], *, count: int) -> list[Trained
         latest = max(active, key=lambda item: item.number)
         ordered.remove(latest)
         ordered.insert(0, latest)
+        verified = best_of(active)
+        if verified is not None:
+            ordered.remove(verified)
+            ordered.insert(0, verified)
     ordered.extend(_score_order([model for model in with_files if model.kept is False]))
     return ordered[:count]
 
