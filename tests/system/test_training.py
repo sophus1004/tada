@@ -121,7 +121,7 @@ FAKE_OK = """
 import json, sys
 from pathlib import Path
 spec_path = Path(sys.argv[1])
-spec = json.loads(spec_path.read_text())
+spec = json.loads(spec_path.read_text(encoding="utf-8"))
 print("loading weights...", flush=True)
 for step in range(1, 4):
     print(json.dumps({"phase": "fold 1/1", "done": step, "total": 3}), flush=True)
@@ -169,10 +169,15 @@ async def test_run_trainer_passes_progress_and_returns_result(tmp_path):
     # 확인
     assert result == {"rows": 2, "seconds": 1.0}
     assert [message["done"] for message in seen] == [1, 2, 3]
-    assert json.loads((tmp_path / training.SPEC_FILE_NAME).read_text()) == {"texts": ["가", "나"]}
+    assert json.loads((tmp_path / training.SPEC_FILE_NAME).read_text(encoding="utf-8")) == {
+        "texts": ["가", "나"]
+    }
 
 
-async def test_run_trainer_raises_the_trainer_reason_when_it_fails(tmp_path):
+async def test_run_trainer_raises_the_trainer_reason_when_it_fails(tmp_path, monkeypatch):
+    # 부모 프로세스의 기본 파이프 인코딩이 한글을 표현하지 못하는 경우를 재현한다.
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+
     # 준비
     async def ignore(_message: dict) -> None:
         return None

@@ -503,7 +503,13 @@ async def run_trainer(
     result_path = work_dir / RESULT_FILE_NAME
     result_path.unlink(missing_ok=True)
     spec_path.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
-    env = {**os.environ, "PYTHONUNBUFFERED": "1", "TOKENIZERS_PARALLELISM": "false"}
+    # 부모가 UTF-8로 읽는 진행 메시지와 오류를 Windows에서도 같은 인코딩으로 보낸다.
+    env = {
+        **os.environ,
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "TOKENIZERS_PARALLELISM": "false",
+    }
     process = await asyncio.create_subprocess_exec(
         *([*command, str(spec_path)] if command else trainer_command(spec_path)),
         stdout=asyncio.subprocess.PIPE,

@@ -21,7 +21,7 @@ FAKE_PREDICTOR = """
 import json, sys
 from pathlib import Path
 spec_path = Path(sys.argv[1])
-spec = json.loads(spec_path.read_text())
+spec = json.loads(spec_path.read_text(encoding="utf-8"))
 assert spec["mode"] == "predict"
 found = {}
 for number, target in enumerate(spec["targets"]):

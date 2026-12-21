@@ -104,7 +104,7 @@ def test_load_choices_is_empty_when_file_is_broken(tmp_path: Path):
     settings = _settings(tmp_path)
     path = settings.embedded_models_path / embedded_models.CHOICES_NAME
     path.parent.mkdir(parents=True)
-    path.write_text("{틀린 JSON")
+    path.write_text("{틀린 JSON", encoding="utf-8")
 
     # 확인
     assert embedded_models.load_choices(settings) == {}
@@ -422,6 +422,7 @@ def test_install_packages_stops_when_asked(tmp_path: Path, monkeypatch: pytest.M
 
 def test_install_packages_tells_last_line_when_install_fails(monkeypatch: pytest.MonkeyPatch):
     # 준비
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
     failing = [
         sys.executable,
         "-c",

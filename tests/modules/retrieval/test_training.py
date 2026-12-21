@@ -42,7 +42,7 @@ FAKE_TRAINER = """
 import json, os, sys
 from pathlib import Path
 spec_path = Path(sys.argv[1])
-spec = json.loads(spec_path.read_text())
+spec = json.loads(spec_path.read_text(encoding="utf-8"))
 mode = spec["mode"]
 log = Path(os.environ["TADA_FAKE_TRAINER_DIR"]) / "modes"
 log.open("a").write(f"{mode}:{spec['batch']} ")

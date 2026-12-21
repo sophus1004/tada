@@ -737,6 +737,7 @@ def install_packages(*, should_stop: Callable[[], bool]) -> None:
                 cwd=PROJECT_ROOT,
                 stdout=output,
                 stderr=subprocess.STDOUT,
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
             )
             while process.poll() is None:
                 if should_stop():

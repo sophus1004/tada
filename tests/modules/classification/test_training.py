@@ -61,7 +61,7 @@ FAKE_TRAINER = """
 import json, os, sys
 from pathlib import Path
 spec_path = Path(sys.argv[1])
-spec = json.loads(spec_path.read_text())
+spec = json.loads(spec_path.read_text(encoding="utf-8"))
 state = Path(os.environ["TADA_FAKE_TRAINER_DIR"])
 if spec.get("probe"):
     limit = int(os.environ.get("TADA_FAKE_PROBE_MAX_BATCH") or 0)
@@ -611,7 +611,7 @@ async def test_a_downloaded_base_model_sets_layers_length_limit_and_reaches_the_
         [model] = await system_training.list_models(db_session, dataset_id=made.dataset.id)
         assert model.base_model == "owner/tiny-bert"
         work = system_training.model_folder(get_settings(), dataset_id=made.dataset.id, number=1)
-        spec = json.loads((work / system_training.SPEC_FILE_NAME).read_text())
+        spec = json.loads((work / system_training.SPEC_FILE_NAME).read_text(encoding="utf-8"))
         assert spec["base"] == str(folder)
     finally:
         shutil.rmtree(folder.parent, ignore_errors=True)
@@ -648,7 +648,7 @@ async def test_manual_settings_reach_the_trainer_and_the_model_record(
     assert {key: model.settings[key] for key in manual} == manual
     assert model.settings["manual"] == list(manual)
     folder = system_training.model_folder(get_settings(), dataset_id=made.dataset.id, number=1)
-    spec = json.loads((folder / system_training.SPEC_FILE_NAME).read_text())
+    spec = json.loads((folder / system_training.SPEC_FILE_NAME).read_text(encoding="utf-8"))
     assert {key: spec[key] for key in manual} == manual
     assert set(spec["split"]) == {-1, 0, 1, 2}
 
@@ -679,7 +679,7 @@ async def test_chosen_split_roles_reach_the_trainer_and_the_model_record(
     assert model.settings["splits"] == {"eval": ["train"], "train": ["test"]}
     assert model.eval_count == eval_before
     folder = system_training.model_folder(get_settings(), dataset_id=made.dataset.id, number=1)
-    spec = json.loads((folder / system_training.SPEC_FILE_NAME).read_text())
+    spec = json.loads((folder / system_training.SPEC_FILE_NAME).read_text(encoding="utf-8"))
     assert spec["split"].count(-1) == eval_before
 
 
