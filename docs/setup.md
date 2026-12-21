@@ -1,6 +1,6 @@
 # TADA 설치와 운영
 
-[시작하기](../README.md#설치와-실행) · [실행과 종료](#실행과-종료) · [모델 연결](#모델-연결) · [내장 모델](#내장-모델) · [지원 환경](#지원-환경) · [설정](#설정) · [삭제](#삭제) · [개발](#개발)
+[시작하기](../README.md#설치와-실행) · [실행과 종료](#실행과-종료) · [업데이트](#업데이트) · [모델 연결](#모델-연결) · [내장 모델](#내장-모델) · [지원 환경](#지원-환경) · [설정](#설정) · [삭제](#삭제) · [개발](#개발)
 
 명령은 저장소 최상위 폴더에서 실행합니다. 처음 설치하는 경우 [README의 설치 순서](../README.md#설치와-실행)를 먼저 따라 하세요.
 
@@ -25,6 +25,35 @@
   `uv run tada status`가 실행기 번호마다 상태와 도는 작업을 보입니다.
 - 실행할 때 설정 · storage 폴더 · DB 연결 · pgvector · 테이블 버전을 차례로 확인하고, 안 되면 무엇을 하면 되는지 한 문장으로 알립니다.
   실행하지 못하면 까닭과 로그(`storage/logs/dent.log`)의 마지막 줄을 보여 줍니다. 내장 DB는 시작할 때 스키마를 갱신합니다. 외부 PostgreSQL은 [별도 갱신](#설정)이 필요합니다.
+
+## 업데이트
+
+먼저 `git status`로 로컬 변경을 확인하고 작업 중인 파일을 보관합니다. `uv run tada stop`으로 서버를 종료한 뒤 DB, 업로드한 파일과 학습 모델을 백업합니다. 기본 저장 위치는 `storage/`입니다.
+
+이전 이름인 DENT를 쓰고 있다면 기존 폴더에서 `uv run dent stop`으로 종료합니다. `origin`이 `sophus1004/dent`를 가리킬 때만 아래 명령으로 바꿉니다. 포크한 저장소의 주소는 그대로 둡니다.
+
+```bash
+git remote set-url origin https://github.com/sophus1004/tada.git
+```
+
+`main` 기준으로 업데이트하는 순서입니다. 모델을 쓸 때 별도로 설치한 패키지를 유지하려고 `--inexact`를 붙입니다.
+
+```bash
+git fetch origin
+git switch main
+git pull --ff-only origin main
+uv sync --locked --inexact
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
+```
+
+[외부 PostgreSQL](#설정)을 쓰는 경우 `uv run alembic upgrade head`로 스키마를 갱신합니다. 내장 DB는 시작할 때 자동으로 갱신합니다. 마지막으로 `uv run tada`를 실행합니다.
+
+### DENT와의 호환성
+
+- `uv run dent`도 계속 사용할 수 있습니다. 로컬 폴더의 이름은 바꾸지 않아도 됩니다. 직접 옮겼다면 가상환경과 설정 파일의 절대경로를 확인하세요.
+- Python 배포명은 `tada-data-agents`입니다. 개인 스크립트에서 `dent`를 가져왔다면 모듈 이름을 `tada`로 바꿔야 합니다.
+- DB 이름, 모델 파일 `dent.json`과 `dent-version.json`, 데이터 분할 기준과 브라우저 저장 키는 유지합니다. 이전 런처도 실행 중인 서버를 알아볼 수 있도록 `/healthz`의 `app` 값은 `dent`로 유지합니다.
 
 ## 같은 공유기의 다른 PC에서 열기
 
@@ -188,6 +217,19 @@ uv run alembic upgrade head
 - **모두:** `uv run tada stop`으로 종료하고 필요한 데이터를 백업합니다. 프로젝트 폴더를 삭제하면 그 안의 기본 저장 폴더도 사라집니다. 별도로 지정한 저장 폴더와 외부 DB는 프로젝트 폴더를 삭제해도 남습니다.
 
 ## 개발
+
+```mermaid
+flowchart LR
+  UI["작업 공간 · 스튜디오"] --> API["FastAPI"]
+  API --> DB[("PostgreSQL · pgvector")]
+  API --> Queue["작업 대기열"]
+  Queue --> Workers["작업 실행기"]
+  Workers --> DB
+  Workers --> Tools["에이전트 도구"]
+  Tools --> Local["내장 모델"]
+  Tools --> Remote["선택한 외부 AI"]
+  Workers --> Files["로컬 파일 · 학습 모델"]
+```
 
 ```bash
 uv run pytest                                        # 테스트 (TEST_DATABASE_URL이 없으면 임시 내장 DB를 실행해서 씁니다)
