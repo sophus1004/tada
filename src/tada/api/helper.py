@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from tada.system import helper as helper_service
 from tada.system.db import get_db
-from tada.system.schemas import HelperEventRead, HelperRunRead
+from tada.system.schemas import HelperEventRead, HelperProgress, HelperRunRead
 
 router = APIRouter(prefix="/helper", tags=["에이전트"])
 
@@ -18,6 +18,14 @@ Db = Annotated[AsyncSession, Depends(get_db)]
 
 # 사건을 한 번에 읽는 기본 수
 DEFAULT_EVENT_PAGE_SIZE = 200
+
+
+@router.get("/latest")
+async def latest_progress(
+    db: Db, dataset_id: Annotated[int | None, Query(gt=0)] = None
+) -> list[HelperProgress]:
+    """진행 중이거나 승인이 필요한 작업. 데이터셋을 지정하면 완료한 최신 작업도 포함한다."""
+    return await helper_service.latest_progress(db, dataset_id=dataset_id)
 
 
 @router.get("/runs/{run_id}")

@@ -25,6 +25,7 @@ from tada.system.models import (
     ConnectionRole,
     ExportStatus,
     HelperEventKind,
+    HelperRunKind,
     HelperRunStatus,
     ImportSource,
     ImportStatus,
@@ -582,6 +583,18 @@ class ConnectionRead(BaseModel):
 
 
 # ---------- LLM 에이전트 ----------
+
+
+class HelperProgress(BaseModel):
+    """목록에서 보여 줄 최신 실행. 원문, 승인 내용, 모델 정보는 상세 창에서만 읽는다."""
+
+    id: int
+    dataset_id: int
+    kind: HelperRunKind
+    status: HelperRunStatus
+    changed: int
+    held: int
+    created_at: datetime
 
 
 class HelperRunRead(BaseModel):

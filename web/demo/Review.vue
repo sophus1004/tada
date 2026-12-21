@@ -354,7 +354,7 @@ const reason = computed(
     <template v-else>
       <div class="line">
         <h2><Sparkles /> {{ kind === 'search' ? '문서에서 질문 만들기' : 'AI 수정 제안' }}</h2>
-        <span class="badge">AI 제안 · 데모</span>
+        <span class="badge">에이전트 제안 · 데모</span>
       </div>
       <p v-if="kind === 'search'">
         질문을 제안할 수 있는 문서 {{ r.ai.length }}건 · 문서 제목으로 예시 질문을 만듭니다. 승인한 질문은 합성 데이터로

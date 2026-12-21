@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, Files, Trash2 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { listJobs } from '@/system/api'
+import { agentLabel, useAgentProgress } from '@/system/helper/useAgentProgress'
 import { dateTimeText, fmt } from '@/system/format'
 import { findJobKind, jobKindName, progressText } from '@/system/jobKinds'
 import { useModules } from '@/system/module'
@@ -13,6 +14,7 @@ const props = defineProps<{ dataset: { id: number; trash_count: number } }>()
 const modules = useModules()
 const route = useRoute()
 const base = computed(() => route.path.slice(0, route.path.lastIndexOf('/')))
+const { runs, unavailable, openAgent } = useAgentProgress(() => props.dataset.id)
 const jobs = ref<JobPageRead | null>(null)
 const failed = ref(false)
 const query = computed(() => ({ dataset: props.dataset.id, hours: 2160 }))
@@ -57,6 +59,26 @@ watch(
         ><component :is="item.icon" class="size-4 text-primary" />{{ item.title }}<ChevronRight class="ml-auto size-4"
       /></RouterLink>
     </div>
+    <p v-if="unavailable" role="status" class="text-ui text-muted-foreground">
+      에이전트 기록을 불러오지 못했습니다. 자동으로 다시 확인합니다.
+    </p>
+    <section v-else-if="runs.length" class="card divide-y overflow-hidden">
+      <h2 class="p-5 text-[18px] font-bold">에이전트별 마지막 작업</h2>
+      <button
+        v-for="run in runs"
+        :key="run.id"
+        type="button"
+        class="flex w-full flex-wrap items-center gap-3 p-5 text-left text-ui hover:bg-muted/40"
+        @click="openAgent(base, run.kind)"
+      >
+        <strong :class="{ 'text-warning-ink': run.status === 'asking' }">{{ agentLabel(run) }}</strong>
+        <span class="text-muted-foreground">{{ dateTimeText(run.created_at) }} 시작</span>
+        <span v-if="run.kind === 'data'">변경 {{ fmt(run.changed) }}건 · 보류 {{ fmt(run.held) }}건</span>
+        <span class="ml-auto inline-flex items-center gap-1 font-semibold text-primary">
+          {{ run.status === 'asking' ? '승인 요청 확인' : '작업 내용 보기' }}<ArrowRight class="size-4" />
+        </span>
+      </button>
+    </section>
     <section class="card divide-y overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-3 p-5">
         <div>

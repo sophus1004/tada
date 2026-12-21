@@ -387,6 +387,16 @@ export interface HelperStep {
 }
 
 // GET /api/v1/helper/runs/{id}
+export interface AgentProgress {
+  id: number
+  dataset_id: number
+  kind: 'data' | 'training'
+  status: HelperRunStatus
+  changed: number
+  held: number
+  created_at: string
+}
+
 export interface HelperRunRead {
   id: number
   module: string

@@ -11,7 +11,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tada.system.exceptions import ConflictError, NotFoundError
@@ -22,6 +22,7 @@ from tada.system.models import (
     HelperRunKind,
     HelperRunStatus,
 )
+from tada.system.schemas import HelperProgress
 
 RUN_NOT_FOUND_MESSAGE = "에이전트 실행을 찾을 수 없습니다."
 NOT_RUNNING_MESSAGE = "도는 중인 에이전트가 아닙니다."
@@ -81,6 +82,27 @@ async def latest_run(
         .limit(1)
         .execution_options(populate_existing=True)
     )
+
+
+async def latest_progress(db: AsyncSession, *, dataset_id: int | None) -> list[HelperProgress]:
+    """목록에는 진행 중인 실행만, 작업 이력에는 해당 데이터셋의 종류별 마지막 실행을 보인다."""
+    # 지난 승인 요청을 다시 표시하지 않도록 최신 실행을 고른 뒤 상태를 거른다.
+    latest = select(func.max(HelperRun.id)).group_by(HelperRun.dataset_id, HelperRun.kind)
+    if dataset_id is not None:
+        latest = latest.where(HelperRun.dataset_id == dataset_id)
+    query = select(
+        HelperRun.id,
+        HelperRun.dataset_id,
+        HelperRun.kind,
+        HelperRun.status,
+        HelperRun.changed,
+        HelperRun.held,
+        HelperRun.created_at,
+    ).where(HelperRun.id.in_(latest))
+    if dataset_id is None:
+        query = query.where(HelperRun.status.in_([HelperRunStatus.RUNNING, HelperRunStatus.ASKING]))
+    rows = await db.execute(query.order_by(HelperRun.id.desc()))
+    return [HelperProgress.model_validate(row) for row in rows.mappings()]
 
 
 async def list_events(

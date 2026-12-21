@@ -112,7 +112,9 @@ function downloadReport(): void {
   const data = report.value
   if (!data) return
   const lines = [
-    `# ${data.title}`,
+    '# TADA 에이전트 작업 보고서',
+    '',
+    `## ${data.title}`,
     '',
     data.counts
       ? `- 종합: ${data.overall[0]} → ${data.overall[1]} (심각 ${data.counts[0].bad} → ${data.counts[1].bad} · 주의 ${data.counts[0].warn} → ${data.counts[1].warn})`
@@ -128,7 +130,7 @@ function downloadReport(): void {
   const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `tada-보고-${props.event.id}.md`
+  link.download = `tada-에이전트-작업-보고서-${props.event.id}.md`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -404,13 +406,15 @@ const CELL = 'border-b px-2.5 py-1.5 align-middle group-last:border-b-0'
     v-else-if="event.kind === 'report' && report"
     class="my-2.5 ml-6 overflow-hidden rounded-[10px] border bg-card"
     data-event="report"
+    role="group"
+    aria-label="에이전트 작업 보고서"
   >
     <div class="flex min-h-9 items-center gap-1.5 border-b bg-muted/45 py-1 pr-1.5 pl-3 text-body">
       <FileChartColumn class="size-4 text-primary" />
       <b class="font-semibold">{{ report.title }}</b>
       <span class="text-meta text-muted-foreground tabular-nums">{{ report.cost.time }}</span>
       <Button type="button" variant="quiet" size="sm" class="ml-auto" data-action="report-download" @click="downloadReport">
-        <Download />내려받기
+        <Download />보고서 저장
       </Button>
     </div>
     <dl class="m-0 grid grid-cols-[34px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 px-3 py-2.5 text-ui">

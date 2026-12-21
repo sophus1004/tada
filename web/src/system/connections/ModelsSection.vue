@@ -80,6 +80,18 @@ onUnmounted(() => clearTimeout(timer))
       <Button type="button" variant="outline" size="sm" @click="load">다시 불러오기</Button>
     </div>
 
+    <details class="card px-4 py-3 text-ui">
+      <summary class="cursor-pointer font-semibold">에이전트가 내 자료를 언제 사용하나요?</summary>
+      <p class="mt-2 leading-relaxed">
+        모델을 연결하면 작업 계획에서 사용할 수 있습니다. 데이터셋에서 실행을 시작하기 전에 자동으로 처리할 범위와
+        승인이 필요한 단계를 확인하세요. 승인 요청은 건너뛸 수 있습니다.
+      </p>
+      <p class="mt-2 leading-relaxed">
+        외부 모델을 사용하는 작업은 필요한 자료를 해당 서버로 전송합니다. ChatGPT 구독은 아래 LLM의 사용량 관리에서
+        한도와 크레딧 설정을 확인하세요. API 키로 연결했다면 제공사에서 비용을 확인하세요.
+      </p>
+    </details>
+
     <RoleCard
       v-for="info in ROLES"
       :key="info.role"

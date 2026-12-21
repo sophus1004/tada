@@ -14,7 +14,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import art from '../../../demo/layers.svg'
-import { setHelperOpen } from '@/system/helper/helperSignals'
+import { agentLabel, useAgentProgress } from '@/system/helper/useAgentProgress'
 import { listJobs } from '@/system/api'
 import { fmt, relativeTime } from '@/system/format'
 import { jobKindName } from '@/system/jobKinds'
@@ -60,13 +60,7 @@ const current = computed(() => last.value ?? datasets.value[0])
 const jobs = ref<JobRead[] | null>(null)
 const jobsFailed = ref(false)
 
-// 계획만 연다. 데이터 변경은 사용자가 시작한 뒤에만 실행한다.
-async function showAgentPlan() {
-  const dataset = current.value
-  if (!dataset || dataset.importing) return
-  const failure = await router.push(dataset.path + '/diagnosis')
-  if (!failure) setHelperOpen(true)
-}
+const { byDataset, unavailable, openAgent } = useAgentProgress()
 watch(
   home,
   (active, _, cleanup) => {
@@ -159,7 +153,7 @@ watch(
               >{{ last && !current.importing ? '이어서 열기' : current.action }}<ArrowRight
             /></RouterLink>
           </Button>
-          <Button v-if="!current.importing" variant="outline" size="lg" @click="showAgentPlan">
+          <Button v-if="!current.importing" variant="outline" size="lg" @click="openAgent(current.path)">
             <Sparkles />에이전트 작업 계획
           </Button>
           <Button v-if="!current.importing" variant="ghost" size="lg" as-child>
@@ -215,6 +209,9 @@ watch(
           </label>
         </div>
       </div>
+      <p v-if="unavailable" role="status" class="mb-2 text-ui text-muted-foreground">
+        에이전트 진행 상태를 불러오지 못했습니다. 자동으로 다시 확인합니다.
+      </p>
       <div class="card @container divide-y overflow-hidden rounded-xl">
         <div
           class="dataset-row hidden! bg-muted/40 text-ui font-medium text-muted-foreground @min-[48rem]:grid!"
@@ -240,9 +237,20 @@ watch(
           </div>
           <span class="text-muted-foreground">{{ d.module.name }}</span>
           <span class="text-muted-foreground">{{ d.size }}</span>
-          <span class="w-fit rounded-md bg-accent px-2 py-1 text-meta font-semibold text-accent-foreground">{{
-            d.hint
-          }}</span>
+          <div class="flex flex-wrap items-center gap-1 text-meta font-semibold">
+            <span class="rounded-md bg-accent px-2 py-1 text-accent-foreground">{{ d.hint }}</span>
+            <button
+              v-for="run in byDataset.get(d.id)"
+              :key="run.id"
+              type="button"
+              class="relative inline-flex items-center gap-1 rounded-md px-2 py-1 text-left break-keep hover:underline"
+              :class="run.status === 'asking' ? 'bg-warning/10 text-warning-ink' : 'bg-muted text-foreground'"
+              :aria-label="d.name + ' · ' + agentLabel(run) + ' 열기'"
+              @click="openAgent(d.path, run.kind)"
+            >
+              {{ agentLabel(run) }}<ChevronRight class="size-3 shrink-0" />
+            </button>
+          </div>
           <RouterLink
             :to="d.to"
             class="relative inline-flex items-center gap-1 text-ui font-semibold whitespace-nowrap text-primary hover:underline"

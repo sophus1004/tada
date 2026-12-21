@@ -118,7 +118,7 @@ const tools = computed(() => {
     ],
     [
       kind.value === 'search' ? 'queries' : 'suggestions',
-      kind.value === 'search' ? '질문 만들기' : 'AI 제안 검토',
+      kind.value === 'search' ? '질문 만들기' : '에이전트 제안 검토',
       '예시 제안 확인 후 승인',
       r.ai.length + '건',
     ],

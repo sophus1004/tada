@@ -20,6 +20,7 @@ import type {
   ExportRead,
   FilePreviewRead,
   HelperEventRead,
+  AgentProgress,
   HelperRunRead,
   HuggingFacePreviewRead,
   HuggingFacePreviewRequest,
@@ -178,6 +179,10 @@ export function setDefaultConnection(role: ConnectionRole, connectionId: number 
 }
 
 // ---------- LLM 에이전트 ----------
+
+export function listAgentProgress(datasetId?: number, signal?: AbortSignal): Promise<AgentProgress[]> {
+  return request('GET', BASE + '/helper/latest', { query: { dataset_id: datasetId }, signal })
+}
 
 /** 에이전트 실행 한 번의 상태 · 단계 줄 · 사용량. 없으면 404. */
 export function getHelperRun(runId: number, signal?: AbortSignal): Promise<HelperRunRead> {
