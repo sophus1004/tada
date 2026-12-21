@@ -17,7 +17,7 @@ export interface RequestOptions {
 }
 
 // 서버에 붙지 못했을 때(종료됨, 네트워크 끊김)의 문장
-const UNREACHABLE_MESSAGE = 'API 서버에 붙지 못했습니다. DENT가 실행 중인지 확인하세요.'
+const UNREACHABLE_MESSAGE = 'API 서버에 붙지 못했습니다. TADA가 실행 중인지 확인하세요.'
 
 // 입력값 검사(FastAPI 422)가 목록으로 올 때의 문장
 const INVALID_INPUT_MESSAGE = '입력값을 확인하세요.'
@@ -34,7 +34,7 @@ const MESSAGE_BY_STATUS: Record<number, string> = {
   // 바깥 서비스 문제(ExternalServiceError)는 늘 한국어 detail을 준다. detail 없는 502는
   // 개발 서버(pnpm dev)가 종료된 API로 넘기지 못한 것이다.
   502: UNREACHABLE_MESSAGE,
-  503: 'DENT가 아직 준비되지 않았습니다. 상태 화면을 확인하세요.',
+  503: 'TADA가 아직 준비되지 않았습니다. 상태 화면을 확인하세요.',
 }
 
 /** API가 실패했다는 것. message는 사용자에게 그대로 보여 줄 한국어 문장이다. */

@@ -1,6 +1,6 @@
 """이어진 묶음 테스트: 이어진 쌍은 한 묶음이고, 대표는 가장 작은 항목이다."""
 
-from dent.system.groups import Groups
+from tada.system.groups import Groups
 
 
 def test_groups_join_chained_pairs_under_smallest_item():

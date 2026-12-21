@@ -8,12 +8,12 @@ import json
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.generation import exporting
-from dent.modules.generation.exporting import BLOCKED_MESSAGE
-from dent.modules.generation.jobs import run_export_job
-from dent.modules.generation.models import Prompt
-from dent.system import exports as exports_service
-from dent.system import jobs
+from tada.modules.generation import exporting
+from tada.modules.generation.exporting import BLOCKED_MESSAGE
+from tada.modules.generation.jobs import run_export_job
+from tada.modules.generation.models import Prompt
+from tada.system import exports as exports_service
+from tada.system import jobs
 from tests.modules.generation.helpers import (
     CLEAN,
     conversation,

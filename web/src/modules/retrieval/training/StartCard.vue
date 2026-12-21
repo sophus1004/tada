@@ -1,5 +1,5 @@
 <!--
-  검색 학습 준비 카드 (학습 모드 · 진행 탭의 처음 · [새 학습]): 사람은 장치를 고르고, 설정은 학습 도우미에 맡기거나 직접 정한다.
+  검색 학습 준비 카드 (학습 모드 · 진행 탭의 처음 · [새 학습]): 사람은 장치를 고르고, 설정은 학습 에이전트에 맡기거나 직접 정한다.
     학습할 모델  [임베딩 | 리랭커]: 리랭커는 다음 단계(못 고름)
     데이터 고치기 [안 함 | 되풀이]: 되풀이 학습은 다음 단계(못 고름) · 한 번 학습
     베이스 모델  받은 모델 가운데 고름(이름만, 아래 줄에 모양 · 층 · 최대 길이 · 크기). 받은 모델이 없으면 '모델 없음'.
@@ -8,9 +8,9 @@
     데이터      분할마다 이번 학습의 자리 [학습 | 검증 | 평가 | 안 씀](system/splits/TrainingSplits, 처음은 분할 이름으로 짐작) →
                 학습 질의 · 검증 · 평가 질의 · 문서 · 오답 · 누수 · [분할](분할 탭). 합성 평가 · 뺀 AI 질의는 호박.
                 자리를 바꾸면 GET …/training/plan?splits=로 다시 재고, 시작할 때 '분할 번호:자리'로 보낸다.
-    장치        이 PC의 장치마다 맞음 · 필요 / 여유 메모리 · 모델 하나 어림. 학습 도우미가 권한 장치를 먼저 고른다.
+    장치        이 PC의 장치마다 맞음 · 필요 / 여유 메모리 · 모델 하나 어림. 학습 에이전트가 권한 장치를 먼저 고른다.
                 장치 표가 34rem보다 좁으면 필요 / 여유 칸을 뺀다.
-    설정        [자동 | 직접]. 자동은 학습 도우미의 값 한 줄(질의 · 문서 길이는 가장 긴 글로 정해 칸이 없음),
+    설정        [자동 | 직접]. 자동은 학습 에이전트의 값 한 줄(질의 · 문서 길이는 가장 긴 글로 정해 칸이 없음),
                 직접은 학습률(후보를 바로 고르거나 범위 안의 값을 적음) · 에폭 · 배치 · 오답 수(범위 안의 자연수, 밖이면 빨간 칸 · 시작 막음).
                 직접 정한 값이 바뀌면 GET …/training/plan으로 다시 재 장치마다 메모리 · 시간 어림을 바꾼다. 자동 값과 다른 칸만 보낸다.
     체크포인트  끝날 때 체크포인트를 남길 버전 수(이 데이터셋에 정한 수로 채움)
@@ -72,7 +72,7 @@ const FIXES: SegmentedOption<string>[] = [
   { value: 'loop', label: '되풀이', disabled: true, todo: 'retrieval-train-loop' },
 ]
 
-// 설정: 학습 도우미에 맡김 · 직접 정함
+// 설정: 학습 에이전트에 맡김 · 직접 정함
 type SettingsWay = 'auto' | 'manual'
 const WAYS: SegmentedOption<SettingsWay>[] = [
   { value: 'auto', label: '자동' },
@@ -95,7 +95,7 @@ const downloadOpen = ref(false)
 const refreshPlan = ref(0)
 const device = ref(firstDevice(props.plan.devices))
 const way = ref<SettingsWay>('auto')
-// 직접 정하는 값. 처음엔 학습 도우미의 값으로 채운다.
+// 직접 정하는 값. 처음엔 학습 에이전트의 값으로 채운다.
 const manual = ref<TrainingSettings>({ ...props.plan.auto })
 const replanned = ref<TrainingPlanRead | null>(null)
 const replanError = ref<string | null>(null)
@@ -107,7 +107,7 @@ const drafts = ref<Partial<Record<TrainingSettingKey, string>>>(
 const rateDraft = ref<string>('')
 
 const autoValues = computed<TrainingSettings>(() => shownPlan.value.device_auto[device.value] ?? shownPlan.value.auto)
-// 직접 정한 값 가운데 학습 도우미의 값과 다른 칸
+// 직접 정한 값 가운데 학습 에이전트의 값과 다른 칸
 const changed = computed<Partial<Record<TrainingSettingKey, number>>>(() => {
   if (way.value !== 'manual') return {}
   const picked: Partial<Record<TrainingSettingKey, number>> = {}
@@ -117,7 +117,7 @@ const changed = computed<Partial<Record<TrainingSettingKey, number>>>(() => {
   return picked
 })
 const changedCount = computed(() => Object.keys(changed.value).length)
-// 이번 학습의 설정: 학습 도우미의 값 위에 직접 정한 칸
+// 이번 학습의 설정: 학습 에이전트의 값 위에 직접 정한 칸
 const effective = computed<TrainingSettings>(() => ({ ...autoValues.value, ...changed.value }))
 
 // 분할마다 자리(분할 번호 → 자리, 분할 없는 질의는 0). 처음은 받은 계획의 자리(분할 이름으로 짐작)
@@ -211,7 +211,7 @@ function onDraft(key: TrainingSettingKey, text: string | number): void {
   if (value !== null) manual.value[key] = value
 }
 
-/** 학습률 후보: 화면이 보이는 값 + 학습 도우미의 값, 작은 것부터. */
+/** 학습률 후보: 화면이 보이는 값 + 학습 에이전트의 값, 작은 것부터. */
 const rateOptions = computed<SegmentedOption<number>[]>(() => {
   const values = [...new Set([...(props.plan.choices.lr ?? []), autoValues.value.lr])].sort((a, b) => a - b)
   return values.map((value) => ({ value, label: settingText('lr', value) }))
@@ -285,7 +285,7 @@ function onDownloaded(name: string): void {
   base.value = name
 }
 
-// 학습 도우미의 값이 바뀌면(장치를 바꿈 · 다시 읽음) 아직 직접 바꾸지 않은 칸은 따라간다.
+// 학습 에이전트의 값이 바뀌면(장치를 바꿈 · 다시 읽음) 아직 직접 바꾸지 않은 칸은 따라간다.
 watch(autoValues, (auto, before) => {
   for (const { key } of SETTING_FIELDS) {
     if (manual.value[key] === before[key]) manual.value[key] = auto[key]
@@ -611,7 +611,7 @@ function start(): void {
             <Segmented v-model="way" :options="WAYS" label="설정" />
             <span class="text-meta text-muted-foreground">
               {{
-                way === 'auto' ? '학습 도우미가 정함 · 데이터 길이 · 장치로' : `직접 ${changedCount}칸 · 나머지 자동`
+                way === 'auto' ? '학습 에이전트가 정함 · 데이터 길이 · 장치로' : `직접 ${changedCount}칸 · 나머지 자동`
               }}
             </span>
           </span>

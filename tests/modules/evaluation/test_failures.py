@@ -4,9 +4,9 @@ import json
 
 import httpx
 
-from dent.modules.evaluation import failures
-from dent.modules.evaluation.models import Question
-from dent.system.models import Connection
+from tada.modules.evaluation import failures
+from tada.modules.evaluation.models import Question
+from tada.system.models import Connection
 from tests.modules.evaluation.helpers import TOOLS, cancel_run, llm_message, lookup_run
 from tests.system.helpers import LLM_KEY, LLM_URL
 

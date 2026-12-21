@@ -2,9 +2,9 @@
 
 from fastapi import status
 
-from dent.system import datasets as datasets_service
-from dent.system import imports as imports_service
-from dent.system.models import ImportSource
+from tada.system import datasets as datasets_service
+from tada.system import imports as imports_service
+from tada.system.models import ImportSource
 
 API = "/api/v1/imports"
 

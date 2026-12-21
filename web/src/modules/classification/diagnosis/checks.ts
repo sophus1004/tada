@@ -83,7 +83,7 @@ export const CHECK_WORDS: Record<CheckKey, CheckWords> = {
 export { GRADE_ORDER, GRADES, gradeCounts, overallStatus } from '@/system/diagnosis/grades'
 export type { CheckView, CheckWords, LadderStep, OverallStatus } from '@/system/diagnosis/grades'
 
-// 같은 등급이면 DENT 안에서 바로 고칠 수 있는 것을 먼저 둔다. 라벨 균형은 데이터를 더 모아야 해서 뒤로.
+// 같은 등급이면 TADA 안에서 바로 고칠 수 있는 것을 먼저 둔다. 라벨 균형은 데이터를 더 모아야 해서 뒤로.
 const FIX_LATER: CheckKey[] = ['balance']
 
 // 분류의 검사 한 줄: 시스템 검사 줄에 분류의 검사 이름을 붙인 것

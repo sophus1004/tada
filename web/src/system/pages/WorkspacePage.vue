@@ -14,6 +14,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import art from '../../../demo/layers.svg'
+import { setHelperOpen } from '@/system/helper/helperSignals'
 import { listJobs } from '@/system/api'
 import { fmt, relativeTime } from '@/system/format'
 import { jobKindName } from '@/system/jobKinds'
@@ -58,6 +59,14 @@ const onData = computed(() => last.value && recent.value.split('?')[0] === last.
 const current = computed(() => last.value ?? datasets.value[0])
 const jobs = ref<JobRead[] | null>(null)
 const jobsFailed = ref(false)
+
+// 계획만 연다. 데이터 변경은 사용자가 시작한 뒤에만 실행한다.
+async function showAgentPlan() {
+  const dataset = current.value
+  if (!dataset || dataset.importing) return
+  const failure = await router.push(dataset.path + '/diagnosis')
+  if (!failure) setHelperOpen(true)
+}
 watch(
   home,
   (active, _, cleanup) => {
@@ -97,15 +106,25 @@ watch(
           : !readiness
             ? '서버 연결 확인'
             : isConnected('llm')
-              ? 'AI 도우미 연결됨'
+              ? '에이전트 연결됨'
               : 'AI 연결 설정'
       }}<ChevronRight class="size-3.5" />
     </RouterLink>
   </TopBar>
   <main class="page max-w-[1120px] space-y-6">
-    <div class="flex items-center justify-between gap-2">
-      <h1 class="text-[26px] font-bold tracking-tight">{{ home ? '작업 공간' : '데이터셋' }}</h1>
-      <Button size="lg" class="rounded-lg" @click="showNew = true"><Plus />새 작업</Button>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-[24px] font-bold tracking-tight break-keep">{{ home ? '작업 공간' : '데이터셋' }}</h1>
+        <p v-if="home && current && !last" class="mt-1 text-body text-muted-foreground">
+          AI에 가르칠 데이터, TADA에게 맡기세요. 작업 계획을 먼저 확인하고 직접 검토할 수도 있어요.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <Button v-if="home && current" variant="outline" class="rounded-lg" as-child>
+          <a href="/demo/" target="_blank" rel="noopener">예시로 체험하기</a>
+        </Button>
+        <Button size="lg" class="rounded-lg" @click="showNew = true"><Plus />새 작업</Button>
+      </div>
     </div>
     <div
       v-for="m in failed"
@@ -117,20 +136,21 @@ watch(
     </div>
     <section
       v-if="home && (current || (!loading && !failed.length))"
-      class="relative isolate flex min-h-48 items-center overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-r from-accent via-accent/60 to-primary/10 px-6 py-6 md:px-8"
+      class="relative isolate flex min-h-56 items-center overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-r from-accent via-accent/60 to-primary/10 px-6 py-6 md:px-8"
     >
       <div class="min-w-0 sm:w-[65%]">
         <div class="flex items-center gap-1.5 text-ui font-semibold text-accent-foreground">
-          <History class="size-4" />{{ last ? '이어서 작업' : current ? '최근 업데이트' : '첫 작업 시작' }}
+          <History v-if="current" class="size-4" /><Sparkles v-else class="size-4" />
+          {{ last ? '이어서 작업' : current ? '최근 업데이트' : 'TADA · Train AI with Data Agents' }}
         </div>
-        <h2 class="mt-2 truncate text-[23px] font-bold tracking-tight">
-          {{ current?.name ?? '어떤 데이터를 다룰까요?' }}
+        <h2 class="mt-2 text-[21px] font-bold tracking-tight break-keep sm:text-[24px]" :class="{ 'sm:truncate': current }">
+          {{ current?.name ?? 'AI에 가르칠 데이터, TADA에게 맡기세요.' }}
         </h2>
         <p class="mt-1 text-[14px] text-muted-foreground">
           {{
             current
               ? [current.module.name, current.size, current.hint].join(' · ')
-              : '파일 가져오기부터 진단, 수정과 검토까지 단계별로 진행하세요.'
+              : '에이전트가 중복과 오류를 찾아 정리를 돕습니다. 어떤 내용을 바꿀지 검토하고 학습한 모델의 성능도 비교해 보세요.'
           }}
         </p>
         <div v-if="current" class="mt-5 flex flex-wrap items-center gap-2">
@@ -139,13 +159,21 @@ watch(
               >{{ last && !current.importing ? '이어서 열기' : current.action }}<ArrowRight
             /></RouterLink>
           </Button>
-          <Button variant="ghost" size="lg" as-child>
+          <Button v-if="!current.importing" variant="outline" size="lg" @click="showAgentPlan">
+            <Sparkles />에이전트 작업 계획
+          </Button>
+          <Button v-if="!current.importing" variant="ghost" size="lg" as-child>
             <RouterLink :to="onData ? current.path + '/diagnosis' : current.dataPath">{{
               onData ? '진단 보기' : '데이터 열기'
             }}</RouterLink>
           </Button>
         </div>
-        <Button v-else size="lg" class="mt-5 rounded-lg" @click="showNew = true">데이터 가져오기<ArrowRight /></Button>
+        <div v-else class="mt-5 flex flex-wrap gap-2">
+          <Button size="lg" @click="showNew = true">내 데이터로 시작하기<ArrowRight /></Button>
+          <Button variant="outline" size="lg" as-child>
+            <a href="/demo/" target="_blank" rel="noopener">예시로 체험하기</a>
+          </Button>
+        </div>
       </div>
       <img
         :src="art"
@@ -286,7 +314,7 @@ watch(
     <DialogContent class="max-h-[90dvh] overflow-y-auto rounded-2xl bg-card">
       <DialogHeader class="text-left">
         <DialogTitle>어떤 데이터를 다룰까요?</DialogTitle>
-        <DialogDescription>유형을 선택하고 파일과 필드를 확인한 뒤 가져옵니다.</DialogDescription>
+        <DialogDescription>자료를 선택하고 가져올 내용을 확인하세요. 예시 데이터로 시작할 수도 있어요.</DialogDescription>
       </DialogHeader>
       <TaskChoices />
       <RouterLink

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from dent.system import neighbors
+from tada.system import neighbors
 
 
 def test_nearest_neighbors_orders_by_cosine_and_skips_self():

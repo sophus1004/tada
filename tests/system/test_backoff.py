@@ -5,7 +5,7 @@ from email.utils import format_datetime
 
 import httpx
 
-from dent.system import backoff
+from tada.system import backoff
 
 
 def _response(status_code: int, retry_after: str | None) -> httpx.Response:

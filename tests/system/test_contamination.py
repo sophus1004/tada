@@ -6,8 +6,8 @@ import json
 import httpx
 import numpy as np
 
-from dent.system import contamination
-from dent.system.models import Connection
+from tada.system import contamination
+from tada.system.models import Connection
 from tests.system.helpers import LLM_KEY, LLM_URL
 
 # 평가 문항들 (번호, 글)

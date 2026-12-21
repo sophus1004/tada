@@ -14,13 +14,13 @@ import httpx
 import pytest
 from fastapi import FastAPI, status
 
-from dent import model_server
-from dent.model_server import ModelApp, ModelState
-from dent.system import embedded_models
-from dent.system.config import Settings
-from dent.system.embedded_models import EmbeddedModel, Layout, ModelChoice, ModelFile, ServerPhase
-from dent.system.exceptions import ExternalServiceError
-from dent.system.models import ConnectionRole
+from tada import model_server
+from tada.model_server import ModelApp, ModelState
+from tada.system import embedded_models
+from tada.system.config import Settings
+from tada.system.embedded_models import EmbeddedModel, Layout, ModelChoice, ModelFile, ServerPhase
+from tada.system.exceptions import ExternalServiceError
+from tada.system.models import ConnectionRole
 
 CONTENT = b"weights"
 

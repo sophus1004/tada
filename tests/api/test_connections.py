@@ -7,10 +7,10 @@ import httpx
 import pytest
 from fastapi import status
 
-from dent.api import connections as connections_api
-from dent.api import health as health_api
-from dent.main import app
-from dent.system import embedding
+from tada.api import connections as connections_api
+from tada.api import health as health_api
+from tada.main import app
+from tada.system import embedding
 from tests.system.helpers import (
     DECISION_MODEL_URL,
     EMBEDDING_MODEL,

@@ -1,4 +1,4 @@
-// 분류 모듈 API의 입출력 모양. 백엔드(src/dent/modules/classification/schemas.py)와 이름·모양이 같다.
+// 분류 모듈 API의 입출력 모양. 백엔드(src/tada/modules/classification/schemas.py)와 이름·모양이 같다.
 // JSON 이름은 snake_case 그대로 쓴다. 시각은 ISO 문자열이다.
 // 올린 파일·허깅페이스 미리 보기·데이터셋 목록·가져오기 기록의 모양은 system/types.ts에 있다.
 import type { BaseModelRead, HelperRunRead, SourceCreate, TrainingSplitRead } from '@/system/types'
@@ -53,11 +53,11 @@ export interface DatasetSummaryRead {
 export interface DatasetRead extends DatasetSummaryRead {
   // 이름 순
   labels: LabelRead[]
-  // 도우미 실행 설정 (고친 적이 없으면 기본값)
+  // 에이전트 실행 설정 (고친 적이 없으면 기본값)
   settings: SettingsRead
 }
 
-// 분류 데이터셋의 도우미 실행 설정
+// 분류 데이터셋의 에이전트 실행 설정
 export interface SettingsRead {
   // 새 문장(라벨 균형)의 목표 배율: 가장 많은 라벨 ÷ 이 배율까지 채운다
   balance_target: number
@@ -68,7 +68,7 @@ export type SettingsUpdate = Partial<SettingsRead>
 
 // ---------- 필드 맞춤 ----------
 
-// 가져올 곳의 칸 이름을 DENT의 칸(문장·라벨)에 맞춘 추천. 못 찾으면 null.
+// 가져올 곳의 칸 이름을 TADA의 칸(문장·라벨)에 맞춘 추천. 못 찾으면 null.
 export interface SuggestedMapping {
   text: string | null
   label: string | null
@@ -112,7 +112,7 @@ export interface ImportCreate extends SourceCreate {
 
 // ---------- 레코드 ----------
 
-// 학습에서 뺀 이유: 직접 뺌, 중복 정리로 뺌, 도우미가 뺌
+// 학습에서 뺀 이유: 직접 뺌, 중복 정리로 뺌, 에이전트가 뺌
 export type ExcludeReason = 'manual' | 'duplicate' | 'helper'
 
 // 목록의 상태 거르기. active = 휴지통에 없는 것 전부
@@ -595,7 +595,7 @@ export interface NearDuplicateRead {
   similarity: number
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
 // GET /classification/datasets/{dataset_id}/helper
 export interface HelperStateRead {
@@ -617,7 +617,7 @@ export interface HelperUndoRead {
 // 파일 모양: 학습 jsonl · 학습 표(csv) · 라벨 목록(json)
 export type ExportFormat = 'train_jsonl' | 'train_table' | 'labels'
 
-// 문장의 출처: 원본 · 도우미가 만든 새 문장
+// 문장의 출처: 원본 · 에이전트가 만든 새 문장
 export type RecordSource = 'original' | 'synthetic'
 
 // POST /datasets/{id}/exports(/preview)
@@ -677,7 +677,7 @@ export type TrainingSettingKey = 'lr' | 'epochs' | 'batch' | 'folds'
 // 한 버전을 학습하는 설정 (학습하는 층 unfreeze는 늘 전체, 최대 길이 max_len은 가장 긴 문장으로 정해 고르지 않는다)
 export type TrainingSettings = Record<TrainingSettingKey, number> & { unfreeze: number; max_len: number }
 
-// POST /classification/datasets/{id}/training. settings는 직접 정한 칸만(없으면 학습 도우미가 모두 정함)
+// POST /classification/datasets/{id}/training. settings는 직접 정한 칸만(없으면 학습 에이전트가 모두 정함)
 export interface TrainingCreate {
   device: string
   mode: TrainingMode
@@ -705,7 +705,7 @@ export interface DeviceFitRead {
   recommended: boolean
 }
 
-// 학습 도우미의 계획
+// 학습 에이전트의 계획
 export interface TrainingPlanRead {
   base_model: string
   base_ready: boolean
@@ -716,11 +716,11 @@ export interface TrainingPlanRead {
   rows: number
   labels: number
   eval_rows: number
-  // 이번 학습의 설정 · 학습 도우미가 정한 값 · 직접 정한 칸
+  // 이번 학습의 설정 · 학습 에이전트가 정한 값 · 직접 정한 칸
   settings: TrainingSettings
   auto: TrainingSettings
   manual: TrainingSettingKey[]
-  // 장치마다 학습 도우미의 설정 (배치가 장치 종류에 따라 다르다)
+  // 장치마다 학습 에이전트의 설정 (배치가 장치 종류에 따라 다르다)
   device_auto: Record<string, TrainingSettings>
   // 설정 찾기(학습률)에 드는 시간이 버전 하나 어림의 몇 배인지. 학습률을 직접 정했으면 null
   search_share: number | null

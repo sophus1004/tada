@@ -6,8 +6,8 @@ from datetime import date
 
 import pytest
 
-from dent.system import tables
-from dent.system.exceptions import InvalidInputError
+from tada.system import tables
+from tada.system.exceptions import InvalidInputError
 from tests.system.helpers import parquet_bytes
 
 

@@ -58,8 +58,8 @@ export function nextStep(input: GuideInput): NextStep {
     const title = helper.steps.find((step) => step.status === 'running')?.title
     return {
       action: 'helper',
-      title: helper.stop_requested ? '도우미가 작업을 멈추고 있습니다.' : `${title ?? '도우미 작업'} 진행 중입니다.`,
-      button: '도우미 진행 보기',
+      title: helper.stop_requested ? '에이전트가 작업을 멈추고 있습니다.' : `${title ?? '에이전트 작업'} 진행 중입니다.`,
+      button: '에이전트 진행 보기',
     }
   }
   if (training?.run?.status === 'running') {
@@ -90,7 +90,7 @@ export function nextStep(input: GuideInput): NextStep {
   if (!queries) {
     if (documentIssue) return review(documentIssue, '질문을 만들기 전에 문서의 문제를 확인하세요.')
     if (llm && goal === 'training') {
-      return { action: 'helper', title: '문서를 바탕으로 질문과 정답을 만들 수 있습니다.', button: 'AI 도우미 열기' }
+      return { action: 'helper', title: '문서를 바탕으로 질문과 정답을 만들 수 있습니다.', button: 'TADA 에이전트 열기' }
     }
     return {
       action: 'add',

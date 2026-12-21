@@ -1,6 +1,6 @@
-"""검색 모듈 테스트 도우미: 파일을 올려 끝까지 가져오기, 가짜 임베딩 · 판정 모델 연결, 뜻 분석 끝까지 돌리기.
+"""검색 모듈 테스트 에이전트: 파일을 올려 끝까지 가져오기, 가짜 임베딩 · 판정 모델 연결, 뜻 분석 끝까지 돌리기.
 
-파일 올리기와 가짜 외부 서버는 시스템 도우미(tests.system.helpers)를 쓴다.
+파일 올리기와 가짜 외부 서버는 시스템 에이전트(tests.system.helpers)를 쓴다.
 """
 
 import csv
@@ -11,14 +11,14 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.modules.retrieval import semantic
-from dent.modules.retrieval import service as retrieval_service
-from dent.modules.retrieval.jobs import run_analysis_job, run_import_job
-from dent.modules.retrieval.schemas import ImportCreate
-from dent.system import connections as connections_service
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import ConnectionRole, Import, Split
+from tada.modules.retrieval import semantic
+from tada.modules.retrieval import service as retrieval_service
+from tada.modules.retrieval.jobs import run_analysis_job, run_import_job
+from tada.modules.retrieval.schemas import ImportCreate
+from tada.system import connections as connections_service
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import ConnectionRole, Import, Split
 from tests.system.helpers import DECISION_MODEL_URL, EMBEDDING_MODEL, EMBEDDING_URL, upload
 
 

@@ -1,4 +1,4 @@
-// 도우미의 모든 단계는 초안에만 쓴다. 같은 행을 여러 번 고쳐도 저장과 복구는 한 번이다.
+// 에이전트의 모든 단계는 초안에만 쓴다. 같은 행을 여러 번 고쳐도 저장과 복구는 한 번이다.
 import { analyze, clean, fmt, splitNames } from './store'
 import { diagnosis } from './diagnosis'
 import { splitPlan } from './searchSplits'
@@ -220,7 +220,7 @@ export function* helperRun(rows, options, disabled = []) {
     for (const row of changes) {
       const initial = original.get(row.id)
       if (!initial) throw Error('현재 데이터에 없는 행입니다.')
-      const origin = row.origin !== initial.origin && row.origin ? row.origin : 'AI 도우미 · 예시'
+      const origin = row.origin !== initial.origin && row.origin ? row.origin : 'TADA 에이전트 · 예시'
       changed.set(row.id, {
         ...row,
         origin,

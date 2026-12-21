@@ -15,11 +15,11 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from dent.modules.evaluation import rules as evaluation_rules
+from tada.modules.evaluation import rules as evaluation_rules
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / "content"
-OUT = ROOT / "src/dent/modules/evaluation/example_data"
+OUT = ROOT / "src/tada/modules/evaluation/example_data"
 
 SEED = 20261019
 

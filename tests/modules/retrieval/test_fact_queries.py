@@ -5,9 +5,9 @@ import json
 import pytest
 from sqlalchemy import func, select, update
 
-from dent.modules.retrieval.models import Document, Judgment, KnowledgeItem, Query
-from dent.modules.retrieval.training_inputs import training_data
-from dent.system import llm
+from tada.modules.retrieval.models import Document, Judgment, KnowledgeItem, Query
+from tada.modules.retrieval.training_inputs import training_data
+from tada.system import llm
 from tests.modules.retrieval.test_knowledge import TEXTS, enqueue, execute, setup_data
 
 
@@ -174,8 +174,8 @@ async def test_missing_trained_model_does_not_fall_back(client, db_session, monk
 
 
 def test_parse_agent_with_trailing_brace():
-    from dent.modules.retrieval import fact_queries
-    from dent.system.exceptions import ExternalServiceError
+    from tada.modules.retrieval import fact_queries
+    from tada.system.exceptions import ExternalServiceError
 
     fact = fact_queries.Fact(
         1,
@@ -203,7 +203,7 @@ def test_parse_agent_with_trailing_brace():
 
 def test_lora_updates_only_selected_layers_and_masks_related_negatives():
     torch = pytest.importorskip("torch")
-    from dent import fact_lora
+    from tada import fact_lora
 
     model = torch.nn.ModuleDict({k: torch.nn.Linear(4, 4) for k in ("query", "key", "value")})
     before = model["query"].weight.detach().clone()
@@ -222,7 +222,7 @@ def test_lora_updates_only_selected_layers_and_masks_related_negatives():
 
 
 async def test_both_training_and_generation_link_nested_chunks(client, db_session, monkeypatch):
-    from dent.modules.retrieval import splitting
+    from tada.modules.retrieval import splitting
 
     _, did = await ready(client, db_session, monkeypatch)
     docs = list(

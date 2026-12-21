@@ -12,14 +12,14 @@ import pytest
 from fastapi import status
 from sqlalchemy import select
 
-from dent.studio import builder
-from dent.studio.jobs import run_build_job
-from dent.studio.models import FlowVersion
-from dent.system import connections as connections_service
-from dent.system import devices, jobs, serving, training
-from dent.system.config import get_settings
-from dent.system.devices import Device
-from dent.system.models import ConnectionRole, LlmProvider
+from tada.studio import builder
+from tada.studio.jobs import run_build_job
+from tada.studio.models import FlowVersion
+from tada.system import connections as connections_service
+from tada.system import devices, jobs, serving, training
+from tada.system.config import get_settings
+from tada.system.devices import Device
+from tada.system.models import ConnectionRole, LlmProvider
 from tests.system.helpers import (
     LLM_KEY,
     LLM_URL,

@@ -6,12 +6,12 @@ import pytest
 from fastapi import status
 from sqlalchemy import func, select, update
 
-from dent.modules.retrieval import preview
-from dent.modules.retrieval.models import DatasetSettings, Document, Query
-from dent.modules.retrieval.schemas import SearchPreviewCreate
-from dent.system import embedding
-from dent.system.models import Dataset, Embedding
-from dent.system.text import make_text_hash
+from tada.modules.retrieval import preview
+from tada.modules.retrieval.models import DatasetSettings, Document, Query
+from tada.modules.retrieval.schemas import SearchPreviewCreate
+from tada.system import embedding
+from tada.system.models import Dataset, Embedding
+from tada.system.text import make_text_hash
 from tests.modules.retrieval.helpers import connect_embedding, import_csv
 from tests.system.helpers import vector_transport
 

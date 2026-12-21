@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from dent.system.ranking import answer_ranks, ndcg_at, top_indices
+from tada.system.ranking import answer_ranks, ndcg_at, top_indices
 
 
 @pytest.mark.parametrize("count", [2, 16, 17, 200])

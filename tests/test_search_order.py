@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from dent.modules.retrieval import preview, search_order, training
-from dent.modules.retrieval.search_index import Match
-from dent.system import training as system_training
-from dent.system.models import TrainedModel, TrainingStatus
+from tada.modules.retrieval import preview, search_order, training
+from tada.modules.retrieval.search_index import Match
+from tada.system import training as system_training
+from tada.system.models import TrainedModel, TrainingStatus
 
 
 def test_dates_are_scoped_to_the_query_and_do_not_use_unrelated_numbers():

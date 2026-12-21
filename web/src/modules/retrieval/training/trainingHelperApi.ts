@@ -1,5 +1,5 @@
-// 검색 학습 도우미를 시스템의 도우미 창(HelperPanel)에 잇는 것. 학습 모드에서 [학습 도우미]가 연다.
-// 시작은 학습 도우미가 권한 장치 · 자동 설정으로 한 번 학습한다(학습 모드의 진행 탭에서 장치 · 설정을 고를 수 있다).
+// 검색 학습 에이전트를 시스템의 에이전트 창(HelperPanel)에 잇는 것. 학습 모드에서 [학습 에이전트]가 연다.
+// 시작은 학습 에이전트가 권한 장치 · 자동 설정으로 한 번 학습한다(학습 모드의 진행 탭에서 장치 · 설정을 고를 수 있다).
 // 데이터를 고치지 않으므로 되돌리기 · 남은 것 · AI로 고치기는 없다.
 import type { HelperApi, PlanStep } from '@/system/helper/useHelper'
 import { ApiError } from '@/system/http'
@@ -20,11 +20,11 @@ export const trainingHelperApi: HelperApi = {
     return startTraining(datasetId, { device: device.key })
   },
   undoHelper: async () => {
-    throw new ApiError('학습 도우미는 데이터를 고치지 않아 되돌릴 것이 없습니다.', 422)
+    throw new ApiError('학습 에이전트는 데이터를 고치지 않아 되돌릴 것이 없습니다.', 422)
   },
   getLeft: async () => ({ items: [] }),
   startFix: async () => {
-    throw new ApiError('학습 도우미에는 AI로 고치기가 없습니다.', 422)
+    throw new ApiError('학습 에이전트에는 AI로 고치기가 없습니다.', 422)
   },
   holdRoute: (datasetId, text) => ({ name: 'retrieval-data', params: { datasetId }, query: { q: text } }),
   leftRoute: (datasetId) => ({ name: 'retrieval-diagnosis', params: { datasetId } }),

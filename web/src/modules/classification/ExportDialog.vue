@@ -3,7 +3,7 @@
     파일 모양    학습 · jsonl(text · label · label_text · source, SetFit · 허깅페이스 datasets) · 학습 · 표(csv) ·
                  라벨 목록(json: id2label · label2id, transformers 설정). 여럿 고를 수 있고, 라벨 번호는 모든 파일이 같다.
                  나누지 않는다: 학습에 쓰는 문장(학습 제외 · 휴지통 · 라벨 없음 뺌)을 모두 넣는다.
-    넣을 출처    원본 · 새 문장(도우미가 만든 것, 파일에는 synthetic) (문장 수)
+    넣을 출처    원본 · 새 문장(에이전트가 만든 것, 파일에는 synthetic) (문장 수)
     출처 · 묶음 칸  학습 표를 고르면 보인다. 기본 켬 · source · label_source · group 칸. jsonl에는 늘 들어간다
     넣지 않음    학습 제외 n · 라벨 없음 n · 휴지통
     미리 보기    고른 대로 만든 첫 줄 · 파일마다 수 · 남은 심각 · 주의(막지 않는다, 그대로 넣음)

@@ -181,7 +181,7 @@ export const CHECK_WORDS: Record<CheckKey, CheckWords> = {
   mismatch: {
     name: '지시 불일치',
     icon: MessageSquareWarning,
-    definition: '지시를 따르지 않은 응답 · 지시와 응답의 뜻이 먼 것을 판정 모델에 물어 따름 예 ≤ 0.2 · 여러 턴 대화는 의심으로만(도우미가 봄)',
+    definition: '지시를 따르지 않은 응답 · 지시와 응답의 뜻이 먼 것을 판정 모델에 물어 따름 예 ≤ 0.2 · 여러 턴 대화는 의심으로만(에이전트가 봄)',
     impact: '틀린 답 학습',
     fix: '빼기 · 다시 쓰기',
   },
@@ -385,7 +385,7 @@ export function toCheck(
     }
   }
   if (read.kind === 'none') {
-    // 데이터셋의 모양이고 있어야 좋은 것(안전 예시): 값은 사람 · 도우미가 마땅한 거절로 확인한 수(kept),
+    // 데이터셋의 모양이고 있어야 좋은 것(안전 예시): 값은 사람 · 에이전트가 마땅한 거절로 확인한 수(kept),
     // count는 거절 표시가 있는 대화(후보). 후보가 하나도 없을 때만 주의다. 볼 대화가 따로 없다.
     const confirmed = read.kept
     return {

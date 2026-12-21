@@ -1,8 +1,8 @@
-// 검색 모듈: 질의 · 문서 · 판정(정답 · 하드 네거티브)으로 된 임베딩 · 리랭커 학습 데이터. system에 이 모양(DentModule)으로 내놓는다.
+// 검색 모듈: 질의 · 문서 · 판정(정답 · 하드 네거티브)으로 된 임베딩 · 리랭커 학습 데이터. system에 이 모양(TadaModule)으로 내놓는다.
 import { FileSearch, Plus } from '@lucide/vue'
 
 import { fmt } from '@/system/format'
-import type { DentModule } from '@/system/module'
+import type { TadaModule } from '@/system/module'
 
 import { mine, scanNegatives, scanRepeats, startAnalysis } from '@/modules/retrieval/api'
 import { datasets, loadDatasets, loadFailed } from '@/modules/retrieval/datasets'
@@ -15,7 +15,7 @@ import { routes } from '@/modules/retrieval/routes'
 // 반복 구간 살피기의 단계 (repeats.py의 PHASE_*)
 const SCAN_PHASE_NAMES = { sample: '표본', count: '반복 세기', refresh: '학습 글' }
 
-const retrieval: DentModule = {
+const retrieval: TadaModule = {
   id: 'retrieval',
   name: '검색',
   workspace: {
@@ -61,8 +61,8 @@ const retrieval: DentModule = {
         if (job.dataset_id !== null) await startAnalysis(job.dataset_id)
       },
     },
-    // 도우미 실행(허락 뒤 이어 돌기 포함). 다시 하기는 도우미 창의 [다시 시작]으로 한다.
-    helper: { name: '도우미' },
+    // 에이전트 실행(허락 뒤 이어 돌기 포함). 다시 하기는 에이전트 창의 [다시 시작]으로 한다.
+    helper: { name: '에이전트' },
     mine: {
       name: '오답 찾기',
       phases: { embedding: '임베딩', ranking: '순위', judging: '판정 모델 확인', saving: '저장' },
@@ -81,7 +81,7 @@ const retrieval: DentModule = {
     // 학습할 모델을 바꾸면 그 토크나이저로 문서 · 청크의 토큰을 다시 잰다.
     length: { name: '길이 재기' },
     // 검색 학습(한 번 학습). 단계 이름('메모리 확인' · '베이스 재기' · '학습 #2')은 백엔드가 적는다. 다시 하기는 학습 화면의 [새 학습]으로 한다.
-    train: { name: '학습 도우미' },
+    train: { name: '학습 에이전트' },
     // 모델 평가(버전 하나를 고른 장치에 로드해 대상마다 재고 언로드). 단계 이름('test · 찾기')은 백엔드가 적는다. 다시 하기는 평가 탭에서 칸을 골라 한다.
     model_eval: { name: '모델 평가' },
   },

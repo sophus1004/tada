@@ -3,7 +3,7 @@
 규칙이 어떤 분야도 가정하지 않는지 보려고 매뉴얼 · 마크다운 · FAQ · 번호 단위(조) 글을 함께 본다.
 """
 
-from dent.modules.retrieval.text_rules import (
+from tada.modules.retrieval.text_rules import (
     PICK_REPEAT,
     chunk_text,
     clean_text,

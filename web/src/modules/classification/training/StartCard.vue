@@ -1,5 +1,5 @@
 <!--
-  학습 준비 카드 (학습 모드 · 진행 탭의 처음 · [새 학습]): 사람은 방식 · 장치 · 시간을 고르고, 설정은 학습 도우미에 맡기거나 직접 정한다.
+  학습 준비 카드 (학습 모드 · 진행 탭의 처음 · [새 학습]): 사람은 방식 · 장치 · 시간을 고르고, 설정은 학습 에이전트에 맡기거나 직접 정한다.
     데이터 고치기  안 함(한 번 학습) · 되풀이(되풀이 학습: 학습 → 틀린 라벨 고치기 → 다시 학습을 시간 안에서)
     베이스 모델  받은 모델 가운데 고름(이름만, 아래 줄에 모양 · 층 · 최대 길이 · 크기). 받은 모델이 없으면 '모델 없음'.
                  [모델 받기] 하나(BaseDownloadDialog, 기본 베이스 모델 beomi/kcbert-large를 채워 바로 살핌, 다른 이름으로 바꿔 받음)
@@ -8,11 +8,11 @@
     분할  분할마다 이번 학습의 자리 [학습 | 평가 | 안 씀](system/splits/TrainingSplits). 처음은 분할 이름으로 짐작(validation은 학습: 교차 검증이 고름).
           바꾸면 GET …/training/plan?splits=로 다시 재 평가셋 · 누수 · 어림을 바꾸고, 시작할 때 '분할 번호:자리'로 보낸다(모든 버전이 같은 분할).
     체크포인트      끝날 때 모델 파일을 남길 버전 수(자연수, 이 데이터셋에 정한 수로 채움 · 점수 높은 순, 넘는 버전은 체크포인트만 지움). 범위 밖이면 빨간 칸 · 시작 막음.
-    장치  이 PC의 장치마다 맞음(들어감 · 빠듯 · 안 들어감 · 느림) · 필요 / 여유 메모리 · 모델마다 어림. 학습 도우미가 권한 장치를 먼저 고른다.
-          장치 표가 34rem보다 좁으면(도우미 창을 옆에 둘 때) 필요 / 여유 칸을 뺀다.
+    장치  이 PC의 장치마다 맞음(들어감 · 빠듯 · 안 들어감 · 느림) · 필요 / 여유 메모리 · 모델마다 어림. 학습 에이전트가 권한 장치를 먼저 고른다.
+          장치 표가 34rem보다 좁으면(에이전트 창을 옆에 둘 때) 필요 / 여유 칸을 뺀다.
     시간  상한: 10분 · 30분 · 1시간 · 나아지지 않을 때까지를 바로 고르거나 분을 적는다(범위 minutes_range, 비우면 나아지지 않을 때까지).
           나아지지 않으면 일찍 끝나고, 시간이 남아도 최대 버전 수(max_models)에서 멈춘다.
-    설정  [자동 | 직접]. 자동은 학습 도우미가 정한 값 한 줄(층은 늘 전체 · 최대 길이는 가장 긴 문장의 토큰으로 정해 칸이 없음, 학습률은 '찾기'),
+    설정  [자동 | 직접]. 자동은 학습 에이전트가 정한 값 한 줄(층은 늘 전체 · 최대 길이는 가장 긴 문장의 토큰으로 정해 칸이 없음, 학습률은 '찾기'),
           직접은 칸마다 정하고 옆에 자동 값:
           학습률은 찾기 · 후보 넷을 바로 고르거나 범위 안의 값을 적고(2.5e-5 · 0.00004, 비우면 찾기), K-Fold 교차 검증의 폴드는
           몇 가지 가운데 고르고, 에폭 · 배치는 범위 안의 자연수를 적는다(범위 밖이면 그 칸이 빨갛고 시작을 막는다).
@@ -92,7 +92,7 @@ const ROLES: SegmentedOption<TrainingRole>[] = [
   { value: 'none', label: '안 씀' },
 ]
 
-// 설정: 학습 도우미에 맡김 · 직접 정함
+// 설정: 학습 에이전트에 맡김 · 직접 정함
 type SettingsWay = 'auto' | 'manual'
 const WAYS: SegmentedOption<SettingsWay>[] = [
   { value: 'auto', label: '자동' },
@@ -117,9 +117,9 @@ const minutes = ref<TrainingMinutes>(30)
 const minutesDraft = ref<string>(String(minutes.value))
 const device = ref<string>('')
 const way = ref<SettingsWay>('auto')
-// 직접 정하는 값. 처음엔 학습 도우미의 값으로 채운다(학습률은 '찾기').
+// 직접 정하는 값. 처음엔 학습 에이전트의 값으로 채운다(학습률은 '찾기').
 const manual = ref<TrainingSettings>({ ...props.plan.auto, lr: SEARCH_LR })
-// 고른 장치에서 학습 도우미의 값 (배치는 GPU · CPU가 다르고, 학습률은 설정 찾기로 고른다)
+// 고른 장치에서 학습 에이전트의 값 (배치는 GPU · CPU가 다르고, 학습률은 설정 찾기로 고른다)
 const autoValues = computed<TrainingSettings>(() => ({
   ...(shownPlan.value.device_auto[device.value] ?? shownPlan.value.auto),
   lr: SEARCH_LR,
@@ -244,7 +244,7 @@ function onDraft(key: TrainingSettingKey, text: string | number): void {
   const value = parseNatural(key, String(text))
   if (value !== null) manual.value[key] = value
 }
-// 직접 정한 값 가운데 학습 도우미의 값과 다른 칸
+// 직접 정한 값 가운데 학습 에이전트의 값과 다른 칸
 const changed = computed<Partial<TrainingSettings>>(() => {
   if (way.value !== 'manual') return {}
   const picked: Partial<TrainingSettings> = {}
@@ -254,10 +254,10 @@ const changed = computed<Partial<TrainingSettings>>(() => {
   return picked
 })
 const changedCount = computed(() => Object.keys(changed.value).length)
-// 이번 학습의 설정 (계획 줄): 학습 도우미의 값 위에 직접 정한 칸
+// 이번 학습의 설정 (계획 줄): 학습 에이전트의 값 위에 직접 정한 칸
 const effective = computed<TrainingSettings>(() => ({ ...autoValues.value, ...changed.value }))
 
-/** 칸 하나의 고를 값: 화면이 보이는 값 + 학습 도우미의 값(없으면 더함), 작은 것부터. */
+/** 칸 하나의 고를 값: 화면이 보이는 값 + 학습 에이전트의 값(없으면 더함), 작은 것부터. */
 function optionsOf(key: TrainingSettingKey): SegmentedOption<number>[] {
   const values = [...new Set([...(props.plan.choices[key] ?? []), autoValues.value[key]])].sort((a, b) => a - b)
   return values.map((value) => ({ value, label: settingText(key, value) }))
@@ -311,7 +311,7 @@ function onDownloaded(name: string): void {
   base.value = name
   void replan()
 }
-// 학습 도우미의 값이 바뀌면(장치를 바꿈 · 데이터가 바뀌어 다시 읽음) 아직 직접 바꾸지 않은 칸은 따라간다.
+// 학습 에이전트의 값이 바뀌면(장치를 바꿈 · 데이터가 바뀌어 다시 읽음) 아직 직접 바꾸지 않은 칸은 따라간다.
 watch(autoValues, (auto, before) => {
   for (const { key } of SETTING_FIELDS) {
     if (manual.value[key] === before[key]) manual.value[key] = auto[key]
@@ -604,7 +604,7 @@ function start(): void {
             <span class="text-meta text-muted-foreground">
               {{
                 way === 'auto'
-                  ? '학습 도우미가 정함 · 데이터 크기 · 길이 · 장치로'
+                  ? '학습 에이전트가 정함 · 데이터 크기 · 길이 · 장치로'
                   : `직접 ${changedCount}칸 · 나머지 자동`
               }}<template v-if="mode === 'auto'"> · 모든 버전 같은 설정</template>
             </span>
@@ -746,7 +746,7 @@ function start(): void {
             <span class="text-meta font-semibold text-muted-foreground">2</span
             ><span>
               평가셋 <b class="font-semibold">{{ fmt(shownPlan.eval_rows) }}</b> · {{ evalNames || '평가 자리 없음' }} ·
-              학습 도우미는 고치지 않음
+              학습 에이전트는 고치지 않음
             </span>
           </li>
           <li class="flex gap-2">

@@ -66,7 +66,7 @@ export function getDataset(datasetId: number, signal?: AbortSignal): Promise<Dat
   return request('GET', `${BASE}/datasets/${datasetId}`, { signal })
 }
 
-/** 도우미 실행 설정 고치기 (새 문장 목표 배율). */
+/** 에이전트 실행 설정 고치기 (새 문장 목표 배율). */
 export function updateSettings(datasetId: number, data: SettingsUpdate): Promise<SettingsRead> {
   return request('PATCH', `${BASE}/datasets/${datasetId}/settings`, { body: data })
 }
@@ -188,19 +188,19 @@ export function acceptConfirmedSuspects(datasetId: number): Promise<ChangedRead>
   return request('POST', `${BASE}/datasets/${datasetId}/suspects/accept-confirmed`)
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
-/** 데이터셋의 가장 최근 도우미 실행과 되돌린 카드 번호들. */
+/** 데이터셋의 가장 최근 에이전트 실행과 되돌린 카드 번호들. */
 export function getHelper(datasetId: number, signal?: AbortSignal): Promise<HelperStateRead> {
   return request('GET', `${BASE}/datasets/${datasetId}/helper`, { signal })
 }
 
-/** 도우미 시작. 뜻 분석이 없거나 오래됐으면 먼저 다시 만든다. LLM이 없으면 422, 이미 도는 중이면 409. */
+/** 에이전트 시작. 뜻 분석이 없거나 오래됐으면 먼저 다시 만든다. LLM이 없으면 422, 이미 도는 중이면 409. */
 export function startHelper(datasetId: number): Promise<HelperRunRead> {
   return request('POST', `${BASE}/datasets/${datasetId}/helper`)
 }
 
-/** 도우미가 끝난 뒤 남은 것 (지금 진단으로 센다) */
+/** 에이전트가 끝난 뒤 남은 것 (지금 진단으로 센다) */
 export function getHelperLeft(datasetId: number, signal?: AbortSignal): Promise<HelperLeftRead> {
   return request('GET', `${BASE}/datasets/${datasetId}/helper/left`, { signal })
 }
@@ -210,7 +210,7 @@ export function fixHelper(datasetId: number, keys: string[], adds: FixAdds = {})
   return request('POST', `${BASE}/datasets/${datasetId}/helper/fix`, { body: { keys, adds } })
 }
 
-/** 도우미가 바꾼 것을 되돌린다(eventId가 있으면 그 카드만). 도는 중이면 409. */
+/** 에이전트가 바꾼 것을 되돌린다(eventId가 있으면 그 카드만). 도는 중이면 409. */
 export function undoHelper(runId: number, eventId?: number): Promise<HelperUndoRead> {
   return request('POST', `${BASE}/helper/${runId}/undo`, { body: { event_id: eventId ?? null } })
 }
@@ -270,7 +270,7 @@ export function getTrainingPlan(
   })
 }
 
-/** 학습 시작(한 번 학습 · 되풀이 학습, 설정은 자동 또는 직접). 조건이 맞지 않으면 422, 도우미가 도는 중이면 409 */
+/** 학습 시작(한 번 학습 · 되풀이 학습, 설정은 자동 또는 직접). 조건이 맞지 않으면 422, 에이전트가 도는 중이면 409 */
 export function startTraining(datasetId: number, data: TrainingCreate): Promise<HelperRunRead> {
   return request('POST', `${BASE}/datasets/${datasetId}/training`, { body: data })
 }
@@ -280,7 +280,7 @@ export function finishTraining(datasetId: number): Promise<HelperRunRead> {
   return request('POST', `${BASE}/datasets/${datasetId}/training/finish`)
 }
 
-/** 학습 도우미의 가장 최근 실행 (학습 모드의 도우미 창) */
+/** 학습 에이전트의 가장 최근 실행 (학습 모드의 에이전트 창) */
 export function getTrainingHelper(datasetId: number, signal?: AbortSignal): Promise<HelperStateRead> {
   return request('GET', `${BASE}/datasets/${datasetId}/training/helper`, { signal })
 }

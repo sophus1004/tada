@@ -3,7 +3,7 @@
   분할 하나(이름 = 값)로 넣는다. 값마다 넣을 분할은 4단계의 분할 카드에서 고친다.
   - 처음 열면 칸 이름으로 짐작한 값(POST /classification/mapping/suggest)을 채운다.
   - 문장 칸 · 라벨 칸은 꼭 고른다.
-  - 'DENT에 들어갈 모양': 미리 보기 줄을 고른 칸대로 바꿔 보인다. 서버와 같은 규칙으로 건너뛸 줄(빈 문장 등)을 표시한다.
+  - '가져온 뒤 미리보기': 미리 보기 줄을 고른 칸대로 바꿔 보인다. 서버와 같은 규칙으로 건너뛸 줄(빈 문장 등)을 표시한다.
   - 라벨 수(미리 보기에서 센 것, 허깅페이스 ClassLabel이면 이름 목록의 수)와, 메타데이터로 들어갈 나머지 칸.
   고른 칸은 v-model:mapping으로 화면에 돌려준다. [이전]은 back, [다음]은 next.
 -->
@@ -53,7 +53,7 @@ const SKIP_TOO_LONG_TEXT = '너무 긴 문장'
 const SKIP_NO_LABEL = '라벨 없음'
 const SKIP_TOO_LONG_LABEL = '너무 긴 라벨'
 
-// 미리 보기 한 줄이 DENT에 들어갈 모양
+// 미리 보기 한 줄이 가져온 뒤 미리보기
 interface MappedRow {
   line: number
   text: string
@@ -301,9 +301,9 @@ onBeforeUnmount(() => suggestController?.abort())
     </div>
   </section>
 
-  <section class="card overflow-hidden" aria-label="DENT에 들어갈 모양">
+  <section class="card overflow-hidden" aria-label="가져온 뒤 미리보기">
     <div class="flex h-11 items-center gap-2.5 border-b px-4">
-      <h2 class="text-body font-semibold">DENT에 들어갈 모양</h2>
+      <h2 class="text-body font-semibold">가져온 뒤 미리보기</h2>
       <span class="text-ui text-muted-foreground">앞 {{ rows.length }}줄</span>
     </div>
 

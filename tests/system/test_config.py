@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from dent.system.config import PROJECT_ROOT, Settings, describe_settings_error
+from tada.system.config import PROJECT_ROOT, Settings, describe_settings_error
 
 DATABASE_URL = "postgresql+asyncpg://user:secret@127.0.0.1:5432/somedb"
 

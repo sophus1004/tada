@@ -4,22 +4,22 @@ import itertools
 
 import pytest
 
-from dent.modules.classification import mapping as mapping_service
-from dent.modules.classification import overview as overview_service
-from dent.modules.classification import records as records_service
-from dent.modules.classification import service as classification_service
-from dent.modules.classification.schemas import (
+from tada.modules.classification import mapping as mapping_service
+from tada.modules.classification import overview as overview_service
+from tada.modules.classification import records as records_service
+from tada.modules.classification import service as classification_service
+from tada.modules.classification.schemas import (
     ImportCreate,
     LabelCreate,
     LabelUpdate,
     RecordBulkUpdate,
     RecordUpdate,
 )
-from dent.system import connections as connections_service
-from dent.system import datasets as datasets_service
-from dent.system.exceptions import ConflictError, InvalidInputError, NotFoundError
-from dent.system.models import ConnectionRole
-from dent.system.text import make_text_hash
+from tada.system import connections as connections_service
+from tada.system import datasets as datasets_service
+from tada.system.exceptions import ConflictError, InvalidInputError, NotFoundError
+from tada.system.models import ConnectionRole
+from tada.system.text import make_text_hash
 from tests.modules.classification.helpers import Row
 
 # 진단 숫자를 손으로 셀 수 있게 만든 데이터.

@@ -7,11 +7,11 @@ import json
 
 from fastapi import status
 
-from dent.modules.classification import service as classification_service
-from dent.modules.classification.jobs import run_export_job
-from dent.modules.classification.models import Map, MapStatus, NearDuplicate
-from dent.system import exports as exports_service
-from dent.system import jobs
+from tada.modules.classification import service as classification_service
+from tada.modules.classification.jobs import run_export_job
+from tada.modules.classification.models import Map, MapStatus, NearDuplicate
+from tada.system import exports as exports_service
+from tada.system import jobs
 from tests.modules.classification.helpers import Row
 
 API = "/api/v1/classification"
@@ -27,7 +27,7 @@ ROWS = [
     Row("같은 문장인데 라벨이 달라요", "배송"),
 ]
 
-# 도우미가 만든 새 문장으로 표시할 줄 (ROWS의 자리)
+# 에이전트가 만든 새 문장으로 표시할 줄 (ROWS의 자리)
 SYNTHETIC_ROW = 3
 
 
@@ -166,7 +166,7 @@ async def test_create_export_returns_422_when_no_records_to_export(
     # 준비: 학습에 쓰는 문장이 모두 원본이다.
     made = await make_dataset("원본만", [Row("환불은 언제 되나요", "환불")])
 
-    # 실행: 도우미가 만든 새 문장만 고른다.
+    # 실행: 에이전트가 만든 새 문장만 고른다.
     response = await client.post(
         f"{API}/datasets/{made.dataset.id}/exports",
         json={"formats": ["train_jsonl"], "sources": ["synthetic"]},

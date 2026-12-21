@@ -1,7 +1,7 @@
 <!--
-  왼쪽 사이드바: 로고 줄(DENT · [스튜디오 ↗]) · 작업 공간 · 검색 · 홈 · 모델(로드한 버전 수, 초록) · 작업 기록(확인 안 한 실패 수) · 모듈 ·
+  왼쪽 사이드바: 로고 줄(TADA · [스튜디오 ↗]) · 작업 공간 · 검색 · 홈 · 모델(로드한 버전 수, 초록) · 작업 기록(확인 안 한 실패 수) · 모듈 ·
   아래쪽 설정 줄(톱니 + 상태 점 · 문제가 있으면 짧은 상태 낱말, 누르면 #/settings)과 테마 버튼.
-  스튜디오는 DENT와 따로 된 서비스라 메뉴 줄이 아니라 로고 줄의 버튼이고, 누르면 새 탭으로 스튜디오 페이지(/studio/)를 연다.
+  스튜디오는 TADA와 따로 된 서비스라 메뉴 줄이 아니라 로고 줄의 버튼이고, 누르면 새 탭으로 스튜디오 페이지(/studio/)를 연다.
   접힌 사이드바(rail)에서는 로고 줄에 자리가 없어 아래쪽 줄의 표식 버튼으로 연다.
   유형별 바로가기는 각 모듈의 요약 목록을 공유하고 현재 유형의 데이터셋만 펼친다.
   창이 73.75rem(기본 글꼴에서 1180px) 이하면 아이콘 줄(rail)로 접힌다(system/layout/rail.ts). 폭은 15.5rem · 접으면 3.75rem이고,
@@ -28,7 +28,8 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import { STUDIO_URL } from '@/system/apps'
 import { unseenFailures } from '@/system/jobFeed'
-import DentLogo from '@/system/layout/DentLogo.vue'
+import wordmark from '../../brand/wordmark.svg'
+import TadaLogo from '@/system/layout/TadaLogo.vue'
 import { isRail } from '@/system/layout/rail'
 import SidebarItem from '@/system/layout/SidebarItem.vue'
 import StudioLogo from '@/system/layout/StudioLogo.vue'
@@ -109,9 +110,9 @@ const statusTooltip = computed(() => {
     aria-label="주 메뉴"
   >
     <div class="flex h-[52px] shrink-0 items-center gap-2 px-4 pr-3 rail:justify-center rail:px-0">
-      <RouterLink to="/" class="flex items-center gap-2.5 rounded-md" aria-label="DENT 홈">
-        <DentLogo class="size-[22px]" />
-        <span class="text-title font-bold tracking-[-0.03em] rail:hidden">DENT</span>
+      <RouterLink to="/" class="flex items-center gap-1.5 rounded-md" aria-label="TADA 홈">
+        <TadaLogo class="size-[26px]" />
+        <img :src="wordmark" class="h-4 w-auto rail:hidden dark:brightness-0 dark:invert" alt="TADA" />
       </RouterLink>
       <a
         :href="STUDIO_URL"

@@ -1,4 +1,4 @@
-"""생성 LLM 도우미 테스트: 규칙 먼저 · 판정 모델이 괜찮다고 본 것 그대로 두기 · 남은 애매한 것만 LLM · 문(심각이 남으면 막힘) ·
+"""생성 LLM 에이전트 테스트: 규칙 먼저 · 판정 모델이 괜찮다고 본 것 그대로 두기 · 남은 애매한 것만 LLM · 문(심각이 남으면 막힘) ·
 보고 · 남은 것 · AI로 고치기(다시 쓰기) · 되돌리기(카드 · 실행)."""
 
 import json
@@ -9,12 +9,12 @@ import httpx
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.generation import helper
-from dent.modules.generation.jobs import run_analysis_job, run_helper_job
-from dent.modules.generation.models import Pair, Response
-from dent.modules.generation.rules import CheckKey
-from dent.system.agent import BLOCKED_MESSAGE
-from dent.system.models import HelperEvent, Job
+from tada.modules.generation import helper
+from tada.modules.generation.jobs import run_analysis_job, run_helper_job
+from tada.modules.generation.models import Pair, Response
+from tada.modules.generation.rules import CheckKey
+from tada.system.agent import BLOCKED_MESSAGE
+from tada.system.models import HelperEvent, Job
 from tests.modules.generation.helpers import (
     CLEAN,
     TARGET_MODEL,
@@ -33,7 +33,7 @@ API = "/api/v1/generation"
 # 다시 쓰기에 가짜 LLM이 돌려주는 응답
 REWRITTEN = "옛날 옛적에 한 마을에 아주 오래된 나무가 있었고, 모두가 그 아래에서 쉬었습니다."
 
-# 도우미가 고칠 문제가 섞인 대화들
+# 에이전트가 고칠 문제가 섞인 대화들
 MESSY = [
     conversation("", "코드는 다음과 같습니다."),
     conversation("요약해 주세요. 연락처 john@example.com", "채용 안내입니다."),
@@ -155,7 +155,7 @@ async def _dataset(db_session, rows: list[list[dict[str, str]]] = MESSY) -> int:
 
 
 async def _run_queued(db_session, dataset_id: int, *, llm: httpx.MockTransport) -> None:
-    """작업 실행기처럼 이 데이터셋의 대기 작업을 넣은 순서대로 돌린다(뜻 분석 → 도우미)."""
+    """작업 실행기처럼 이 데이터셋의 대기 작업을 넣은 순서대로 돌린다(뜻 분석 → 에이전트)."""
     decision_model = judge_transport()
     while True:
         job = await db_session.scalar(
@@ -185,7 +185,7 @@ async def test_helper_runs_rules_first_then_llm_and_reports(client, db_session):
     await connect_models(db_session, llm=True)
     llm = fake_llm()
 
-    # 실행: 시작하면 뜻 분석이 먼저 들어가고, 그 뒤 도우미가 돈다
+    # 실행: 시작하면 뜻 분석이 먼저 들어가고, 그 뒤 에이전트가 돈다
     started = await client.post(f"{API}/datasets/{dataset_id}/helper")
     await _run_queued(db_session, dataset_id, llm=llm)
     state = (await client.get(f"{API}/datasets/{dataset_id}/helper")).json()
@@ -273,7 +273,7 @@ async def test_gate_blocks_response_stage_when_instruction_stage_stays_bad(
 
 
 async def test_fix_rewrites_truncated_and_run_undo_restores(client, db_session):
-    # 준비: 도우미를 한 번 돌린다
+    # 준비: 에이전트를 한 번 돌린다
     dataset_id = await _dataset(db_session)
     before = (await client.get(f"{API}/datasets/{dataset_id}/overview")).json()
     await connect_models(db_session, llm=True)
@@ -300,7 +300,7 @@ async def test_fix_rewrites_truncated_and_run_undo_restores(client, db_session):
     assert _check(after_fix, "truncated")["count"] == 0
     assert [item["source"] for item in rewritten] == ["synthetic"]
     assert undone.json()["reverted"] > 0
-    # 실행 전체를 되돌리면 도우미 전과 같다(루프도 되살아나 다시 잘린 응답으로 센다).
+    # 실행 전체를 되돌리면 에이전트 전과 같다(루프도 되살아나 다시 잘린 응답으로 센다).
     for key in ("truncated", "empty_prompt", "loop", "pii"):
         assert _check(after_undo, key)["count"] == _check(before, key)["count"], key
 

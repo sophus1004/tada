@@ -4,14 +4,14 @@
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval import splitting
-from dent.modules.retrieval.importing import parse_row
-from dent.modules.retrieval.mapping import suggest_mapping
-from dent.modules.retrieval.models import Document, Judgment, JudgmentSource, Query, QuerySource
-from dent.modules.retrieval.schemas import FieldMappingCreate, ImportCreate
-from dent.system.models import Split, TrainingRole
-from dent.system.sources import SourceRow
-from dent.system.text import make_text_hash
+from tada.modules.retrieval import splitting
+from tada.modules.retrieval.importing import parse_row
+from tada.modules.retrieval.mapping import suggest_mapping
+from tada.modules.retrieval.models import Document, Judgment, JudgmentSource, Query, QuerySource
+from tada.modules.retrieval.schemas import FieldMappingCreate, ImportCreate
+from tada.system.models import Split, TrainingRole
+from tada.system.sources import SourceRow
+from tada.system.text import make_text_hash
 from tests.modules.retrieval.helpers import import_and_run, import_csv
 from tests.system.helpers import HF_REPO, huggingface_transport
 

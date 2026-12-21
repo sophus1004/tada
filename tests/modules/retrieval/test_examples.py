@@ -4,11 +4,11 @@ import json
 
 from fastapi import status
 
-from dent.modules.retrieval import examples as examples_service
-from dent.modules.retrieval import overview as overview_service
-from dent.modules.retrieval.jobs import run_import_job
-from dent.system import imports as imports_service
-from dent.system import jobs
+from tada.modules.retrieval import examples as examples_service
+from tada.modules.retrieval import overview as overview_service
+from tada.modules.retrieval.jobs import run_import_job
+from tada.system import imports as imports_service
+from tada.system import jobs
 
 API = "/api/v1/retrieval"
 

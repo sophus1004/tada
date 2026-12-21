@@ -5,7 +5,7 @@ import json
 
 from fastapi import status
 
-from dent.modules.generation import conversations, problems, semantic
+from tada.modules.generation import conversations, problems, semantic
 from tests.modules.generation.helpers import (
     build_analysis,
     connect_models,
@@ -163,7 +163,7 @@ async def test_mismatch_in_multi_turn_or_code_answer_is_only_a_suspect(client, d
     ).all()
 
     # 확인: 판정 모델이 앞 턴을 잇는 말 · 코드만 있는 답을 잘 읽지 못해 여러 턴 · 코드 응답은 진단에 세지 않고
-    # 의심(도우미의 LLM이 본다)으로 둔다
+    # 의심(에이전트의 LLM이 본다)으로 둔다
     assert _check(overview, "mismatch")["count"] == 1
     assert list(suspects) == [ids[1], ids[2]]
 

@@ -14,15 +14,15 @@ import httpx
 import pytest
 from fastapi import status
 
-from dent.system import base_models, embedded_models, jobs, tokenizers, training
-from dent.system.config import get_settings
-from dent.system.exceptions import (
+from tada.system import base_models, embedded_models, jobs, tokenizers, training
+from tada.system.config import get_settings
+from tada.system.exceptions import (
     ConflictError,
     ExternalServiceError,
     InvalidInputError,
     NotFoundError,
 )
-from dent.system.models import Job, JobStatus
+from tada.system.models import Job, JobStatus
 
 NAME = "owner/tiny-bert"
 REVISION = "a" * 40

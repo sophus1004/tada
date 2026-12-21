@@ -3,11 +3,11 @@
 
 from fastapi import status
 
-from dent.api import model_catalog as models_api
-from dent.main import app
-from dent.system import devices, training
-from dent.system.config import get_settings
-from dent.system.devices import Device
+from tada.api import model_catalog as models_api
+from tada.main import app
+from tada.system import devices, training
+from tada.system.config import get_settings
+from tada.system.devices import Device
 from tests.system.helpers import (
     FILE_BYTES,
     link_parent,

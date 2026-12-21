@@ -72,7 +72,7 @@ test('허락 대기와 실행 중인 작업을 먼저 보여 주고 자동으로
   assert.match(guide({ goal: 'index', training }).title, /기본 점수 측정/)
 })
 
-test('질문이 없으면 연결 상태와 평가 목적에 맞춰 실제 질문 또는 AI 도우미로 보낸다', () => {
+test('질문이 없으면 연결 상태와 평가 목적에 맞춰 실제 질문 또는 TADA 에이전트로 보낸다', () => {
   assert.equal(guide({ queries: 0 }).action, 'add')
   assert.equal(guide({ queries: 0, llm: true }).action, 'helper')
   assert.equal(guide({ queries: 0, llm: true, goal: 'evaluation' }).action, 'add')

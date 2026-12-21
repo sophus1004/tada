@@ -11,9 +11,9 @@ import httpx
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval import evaluating, training
-from dent.modules.retrieval.jobs import run_eval_job
-from dent.modules.retrieval.models import (
+from tada.modules.retrieval import evaluating, training
+from tada.modules.retrieval.jobs import run_eval_job
+from tada.modules.retrieval.models import (
     Document,
     EvalAnswerBy,
     EvalQuery,
@@ -21,9 +21,9 @@ from dent.modules.retrieval.models import (
     Judgment,
     Query,
 )
-from dent.system import serving
-from dent.system.config import get_settings
-from dent.system.models import Dataset, Job
+from tada.system import serving
+from tada.system.config import get_settings
+from tada.system.models import Dataset, Job
 from tests.modules.retrieval.test_training import (
     make_corpus,
     ready_to_train,  # noqa: F401  (가짜 학습 · 장치 픽스처)
@@ -99,7 +99,7 @@ async def _run(db_session, *, dataset_id: int, eval_set_id: int, transport) -> i
 
 
 async def test_preview_guesses_columns_and_suggests_document_numbers(db_session):
-    # 준비: 질의 칸 question · 정답 칸 doc_id(DENT 문서 번호)
+    # 준비: 질의 칸 question · 정답 칸 doc_id(TADA 문서 번호)
     dataset = await make_corpus(db_session)
     first = await _positive(db_session, "학습 질의 0")
     second = await _positive(db_session, "학습 질의 1")

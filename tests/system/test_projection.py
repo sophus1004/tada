@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from dent.system import projection
+from tada.system import projection
 
 # 테스트는 작은 데이터에 적은 반복으로 빨리 돈다.
 FAST_EPOCHS = 30

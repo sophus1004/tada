@@ -1,7 +1,7 @@
 // 검색 학습 · 모델 모드의 상태(GET /retrieval/datasets/{id}/training)를 데이터셋마다 한 벌만 읽어, 머리 줄의 모드 바꾸기 ·
 // 학습 · 모델 모드 탭 · 데이터 모드 머리가 같은 값을 쓴다. 학습이 도는 동안은 2초마다, 아니면 15초마다 다시 읽는다.
 // 쓰는 화면이 모두 사라지면 읽기를 멈춘다. 시작 · 끝내기 뒤에는 refresh로 바로 다시 읽는다.
-// 학습 도우미 창의 [시작]으로 시작해도(helperStarted) 바로 다시 읽는다.
+// 학습 에이전트 창의 [시작]으로 시작해도(helperStarted) 바로 다시 읽는다.
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 
 import { helperStarted } from '@/system/helper/helperSignals'

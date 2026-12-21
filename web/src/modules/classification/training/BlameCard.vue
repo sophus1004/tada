@@ -1,6 +1,6 @@
 <!--
   고른 버전이 틀린 것 세 칸 (학습 모드 · 진행 탭): 누가 고칠지로 나눈다.
-    데이터 탓  라벨이 틀린 듯(모델 ≥ 0.9 · 판정 모델 같음) → 데이터 도우미가 라벨을 고친다
+    데이터 탓  라벨이 틀린 듯(모델 ≥ 0.9 · 판정 모델 같음) → 데이터 에이전트가 라벨을 고친다
     모델 탓    라벨은 맞음 · 모델이 틀림 → 다음 학습이 어려운 예로 배운다
     애매       모델 · 판정 모델이 엇갈림 → 사람 확인
   칸마다 수 · 확신이 큰 보기 한 문장(지금 라벨 → 모델) · 그 칸만 보기(버전 페이지, 가장 좋은 버전이면 데이터 탭의 거르기).
@@ -65,7 +65,7 @@ function routeOf(bucket: ModelBucket) {
         <span class="flex items-center gap-1.5 text-meta text-muted-foreground">
           <CornerDownRight class="size-3.5" />
           <span class="inline-flex h-[18px] items-center gap-[3px] rounded-[5px] bg-accent px-1.5 text-[11px] font-semibold whitespace-nowrap text-accent-foreground">
-            <component :is="WHO_ICONS[bucket.who]" class="size-[11px]" />{{ bucket.who === '사람' ? '사람 확인' : `${bucket.who} 도우미` }}
+            <component :is="WHO_ICONS[bucket.who]" class="size-[11px]" />{{ bucket.who === '사람' ? '사람 확인' : `${bucket.who} 에이전트` }}
           </span>
         </span>
         <span v-if="model.samples[bucket.key]?.[0]" class="rounded-md bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-2.5 py-2 text-ui">
@@ -85,7 +85,7 @@ function routeOf(bucket: ModelBucket) {
       <span v-for="row in model.metrics.lack" :key="row.label" class="text-muted-foreground">
         {{ row.label }} <b class="font-semibold text-foreground">재현 {{ (row.recall * 100).toFixed(0) }}%</b> · 문장 {{ fmt(row.count) }}
       </span>
-      <span class="text-meta text-muted-foreground">· 새 문장은 데이터 도우미의 '라벨 균형'</span>
+      <span class="text-meta text-muted-foreground">· 새 문장은 데이터 에이전트의 '라벨 균형'</span>
     </div>
   </section>
 </template>

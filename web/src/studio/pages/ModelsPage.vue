@@ -1,15 +1,15 @@
 <!--
-  스튜디오 · 모델(/studio/#/models): DENT에서 학습한 버전을 DENT와 같은 정보로 본다(모델 정보는 공유).
+  스튜디오 · 모델(/studio/#/models): TADA에서 학습한 버전을 TADA와 같은 정보로 본다(모델 정보는 공유).
     결론  버전 n · 파일 있음 n
-    표    버전(데이터셋 #번호) · 모듈 · 베이스 모델 · 점수 · 파일 · 로드됨([로드] · [언로드], DENT와 같은 상태) ·
-          [DENT ↗](DENT 모델 화면의 그 데이터셋, 새 탭)
-  워크플로우에는 파일이 있는 버전만 쓸 수 있다. 학습 · 지우기는 DENT에서 한다.
+    표    버전(데이터셋 #번호) · 모듈 · 베이스 모델 · 점수 · 파일 · 로드됨([로드] · [언로드], TADA와 같은 상태) ·
+          [TADA ↗](TADA 모델 화면의 그 데이터셋, 새 탭)
+  워크플로우에는 파일이 있는 버전만 쓸 수 있다. 학습 · 지우기는 TADA에서 한다.
 -->
 <script setup lang="ts">
 import { ArrowUpRight, Info } from '@lucide/vue'
 import { computed } from 'vue'
 
-import { DENT_URL } from '@/system/apps'
+import { TADA_URL } from '@/system/apps'
 import { fileSize, fmt } from '@/system/format'
 import LoadBar from '@/system/models/LoadBar.vue'
 import { Skeleton } from '@/system/ui/skeleton'
@@ -41,7 +41,7 @@ const count = computed(() => versions.value?.length ?? 0)
       >
         <span>버전</span><span>모듈</span><span>베이스 모델</span><span class="text-right">점수</span><span>파일</span><span>로드됨</span><span></span>
       </div>
-      <div v-if="versions.length === 0" class="px-6 py-10 text-center text-ui text-muted-foreground">없음 · DENT에서 학습</div>
+      <div v-if="versions.length === 0" class="px-6 py-10 text-center text-ui text-muted-foreground">없음 · TADA에서 학습</div>
       <div
         v-for="version in versions"
         :key="version.id"
@@ -66,16 +66,16 @@ const count = computed(() => versions.value?.length ?? 0)
           :done="version.status === 'done'"
         />
         <a
-          :href="`${DENT_URL}#/models?model=trained:${version.dataset_id}`"
+          :href="`${TADA_URL}#/models?model=trained:${version.dataset_id}`"
           target="_blank"
           rel="noopener"
           class="inline-flex items-center justify-end gap-1 text-meta font-semibold text-accent-foreground hover:underline"
-        >DENT<ArrowUpRight class="size-3.5" /></a>
+        >TADA<ArrowUpRight class="size-3.5" /></a>
       </div>
     </section>
 
     <div class="card flex flex-wrap items-center gap-2 px-[18px] py-2.5 text-ui text-muted-foreground">
-      <Info class="size-3.5" />DENT 모델 화면과 같은 정보 · 학습 · 지우기는 DENT에서
+      <Info class="size-3.5" />TADA 모델 화면과 같은 정보 · 학습 · 지우기는 TADA에서
     </div>
   </div>
 </template>

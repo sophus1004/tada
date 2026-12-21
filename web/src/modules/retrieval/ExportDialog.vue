@@ -5,7 +5,7 @@
                  세 층 칸 origin · order · same_body · attributes · origins.jsonl · rules.json, 운영 색인이 같은 글 · 원문을 쓰게).
                  여럿 고를 수 있다.
                  나누지 않는다: 학습에 쓰는 질의(학습 제외 · 휴지통 뺌)를 모든 파일에 넣는다(BEIR은 qrels 하나).
-    넣을 출처    원본 · 찾기 · 합성 · 도우미 · 사람 (판정 수)
+    넣을 출처    원본 · 찾기 · 합성 · 에이전트 · 사람 (판정 수)
     오답         표 칸 수 n · jsonl은 풀 전체 · 모자란 질의 · 평균
     교사 점수    기본 켬 · 판정 모델 확률을 로짓으로(pos_scores · neg_scores) · 판정 모델에 물을 수
     출처 · 묶음 칸  학습 표를 고르면 보인다. 기본 켬 · source 칸(original · synthetic · human …) · group 칸. jsonl · BEIR에는 늘 들어간다
@@ -69,7 +69,7 @@ const SOURCES: { key: JudgmentSource; name: string }[] = [
   { key: 'original', name: '원본' },
   { key: 'mined', name: '찾기' },
   { key: 'synthetic', name: '합성' },
-  { key: 'helper', name: '도우미' },
+  { key: 'helper', name: '에이전트' },
   { key: 'human', name: '사람' },
 ]
 

@@ -8,9 +8,9 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from dent.modules.generation import contamination
-from dent.modules.generation.jobs import run_contamination_job
-from dent.system.models import Job, JobStatus
+from tada.modules.generation import contamination
+from tada.modules.generation.jobs import run_contamination_job
+from tada.system.models import Job, JobStatus
 from tests.modules.generation.helpers import (
     connect_models,
     conversation,

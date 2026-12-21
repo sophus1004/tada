@@ -6,11 +6,11 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.modules.classification.models import Label, Record
-from dent.modules.classification.service import MODULE_NAME
-from dent.system import splits
-from dent.system.models import Dataset, Split
-from dent.system.text import make_text_hash
+from tada.modules.classification.models import Label, Record
+from tada.modules.classification.service import MODULE_NAME
+from tada.system import splits
+from tada.system.models import Dataset, Split
+from tada.system.text import make_text_hash
 from tests.modules.classification.helpers import MadeDataset, Row
 
 

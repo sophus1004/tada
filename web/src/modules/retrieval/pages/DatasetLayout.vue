@@ -159,10 +159,10 @@ const helperSteps = computed(() => {
   if (isTraining.value) return TRAINING_PLAN_STEPS
   return isConnected('llm') ? RETRIEVAL_PLAN_STEPS : []
 })
-const helperTitle = computed(() => (isTraining.value ? '학습 도우미' : 'AI 도우미'))
+const helperTitle = computed(() => (isTraining.value ? '학습 에이전트' : 'TADA 에이전트'))
 
 watch(datasetId, loadDataset, { immediate: true })
-watch([datasetId, () => jobFinished(datasetId.value)], loadCounts, { immediate: true })
+watch(dataset, loadCounts, { immediate: true })
 watch([helperChanged, () => jobFinished(datasetId.value)], () => void refreshDataset())
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onMounted(startLoadedPolling)
@@ -171,10 +171,10 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
 })
 
-/** ⌘J(맥) · Ctrl+J: 도우미 창을 열고 닫는다. */
+/** ⌘J(맥) · Ctrl+J: 에이전트 창을 열고 닫는다. */
 function onKeydown(event: KeyboardEvent): void {
   const isToggle = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j'
-  // 모델 모드에는 도우미가 없다
+  // 모델 모드에는 에이전트가 없다
   if (!isToggle || notFound.value || isModels.value) return
   event.preventDefault()
   toggleHelper()
@@ -182,12 +182,18 @@ function onKeydown(event: KeyboardEvent): void {
 
 /** 제안 대기 수. 못 읽으면 배지를 뗀다. */
 async function loadCounts(): Promise<void> {
-  const id = datasetId.value
+  const current = dataset.value
+  // 질의가 없는 문서 전용 데이터에는 질의별 판정 제안도 없다.
+  if (!current?.query_count) {
+    openSuggestions.value = null
+    return
+  }
+  const id = current.id
   try {
     const page = await listSuggestions(id, { limit: 1 })
-    if (id === datasetId.value) openSuggestions.value = Object.values(page.pending_counts).reduce((a, b) => a + b, 0)
+    if (current === dataset.value) openSuggestions.value = Object.values(page.pending_counts).reduce((a, b) => a + b, 0)
   } catch {
-    if (id === datasetId.value) openSuggestions.value = null
+    if (current === dataset.value) openSuggestions.value = null
   }
 }
 
@@ -218,7 +224,6 @@ async function refreshDataset(): Promise<void> {
   } catch {
     // 수만 못 바꾼다. 다음에 머리를 읽을 때 맞춰진다.
   }
-  void loadCounts()
 }
 
 provideDatasetRefresh(refreshDataset)

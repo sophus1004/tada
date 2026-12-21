@@ -4,8 +4,8 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import status
 
-from dent.system import datasets as datasets_service
-from dent.system.models import Job, JobStatus
+from tada.system import datasets as datasets_service
+from tada.system.models import Job, JobStatus
 
 
 async def test_get_job_returns_status_and_progress(client, db_session):

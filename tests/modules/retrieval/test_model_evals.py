@@ -8,17 +8,17 @@ import pytest
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval import model_evals
-from dent.modules.retrieval.jobs import run_model_eval_job
-from dent.system import base_models, devices, jobs
-from dent.system import model_evals as shared
-from dent.system import training as training_service
-from dent.system.config import get_settings
-from dent.system.db import get_sessionmaker
-from dent.system.devices import Device
-from dent.system.exceptions import ConflictError
-from dent.system.models import ModelEval, Split, TrainedModel
-from dent.system.schemas import ModelEvalCreate
+from tada.modules.retrieval import model_evals
+from tada.modules.retrieval.jobs import run_model_eval_job
+from tada.system import base_models, devices, jobs
+from tada.system import model_evals as shared
+from tada.system import training as training_service
+from tada.system.config import get_settings
+from tada.system.db import get_sessionmaker
+from tada.system.devices import Device
+from tada.system.exceptions import ConflictError
+from tada.system.models import ModelEval, Split, TrainedModel
+from tada.system.schemas import ModelEvalCreate
 from tests.modules.retrieval.test_training import make_corpus
 from tests.system.helpers import place_default_base
 
@@ -355,7 +355,7 @@ async def test_missing_evaluation_result_fails_the_job(db_session):
 
 
 async def test_model_detail_does_not_compare_to_base_after_query_edit(db_session):
-    from dent.modules.retrieval import records, schemas, training
+    from tada.modules.retrieval import records, schemas, training
 
     dataset = await make_corpus(db_session)
     await _version(db_session, dataset.id)

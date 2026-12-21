@@ -1,12 +1,12 @@
-// 데모 도우미. 진단에 사용한 공개 예시 정답과 규칙만 이용한다. 원본과 사람이 결정한 행은 수정하지 않는다.
-import examples from '../../src/dent/modules/classification/example_data/topics.answers.json'
+// 데모 에이전트. 진단에 사용한 공개 예시 정답과 규칙만 이용한다. 원본과 사람이 결정한 행은 수정하지 않는다.
+import examples from '../../src/tada/modules/classification/example_data/topics.answers.json'
 import drafts from '../../scripts/examples/content/gen_sft/sft.jsonl?raw'
 import { corrections } from './data'
 import { chatIssue, clean } from './store'
 
 const allowed = (row) =>
   !row.decision && !row.skipAI && !row.distinct && !row.flipped && !row.origin?.startsWith('사람')
-const demo = (row, values) => ({ ...row, ...values, origin: 'AI 도우미 · 예시' })
+const demo = (row, values) => ({ ...row, ...values, origin: 'TADA 에이전트 · 예시' })
 const blocked = (note) => ({ changes: [], note })
 const step = (key, title, description, path, run) => ({ key, title, description, path, run })
 
@@ -16,7 +16,7 @@ const shorts = new Map(examples.details.short.map((x) => [x.text, x.label]))
 function conflicts(rows, { code, settings, report }) {
   const groups = report.conflicts
   if (groups.length && (!settings.llm || !settings.judge))
-    return blocked('라벨 판정에 필요한 도우미 또는 판정 모델이 꺼져 있습니다.')
+    return blocked('라벨 판정에 필요한 에이전트 또는 판정 모델이 꺼져 있습니다.')
   const changes = []
   let resolved = 0
   for (const group of groups) {
@@ -31,7 +31,7 @@ function conflicts(rows, { code, settings, report }) {
 function relabel(rows, { settings, report }) {
   const suspects = report.ai.filter((row) => allowed(row) && corrections.has(row.text))
   if (suspects.length && (!settings.embed || !settings.judge || !settings.llm))
-    return blocked('뜻 분석과 판정 모델, 도우미를 켜야 라벨을 비교할 수 있습니다.')
+    return blocked('뜻 분석과 판정 모델, 에이전트를 켜야 라벨을 비교할 수 있습니다.')
   const changes = suspects.map((row) => demo(row, { label: corrections.get(row.text) }))
   return {
     changes,
@@ -40,7 +40,7 @@ function relabel(rows, { settings, report }) {
 }
 function shortRows(rows, { code, settings, report }) {
   const pending = report.review.filter(allowed)
-  if (pending.length && !settings.llm) return blocked('짧은 문장 검토 도우미가 꺼져 있습니다.')
+  if (pending.length && !settings.llm) return blocked('짧은 문장 검토 에이전트가 꺼져 있습니다.')
   const changes = pending
     .filter((row) => code === 'classify' && shorts.get(row.text) === row.label)
     .map((row) => demo(row, { decision: '유지' }))
@@ -241,7 +241,7 @@ function responses(rows, { settings, code }) {
   for (const row of rows.filter(allowed)) {
     const issue = chatIssue(row)
     if (!['응답 없음', '짧은 응답', '긴 응답', '반복 루프'].includes(issue)) continue
-    if (!settings.llm) return blocked('응답 도우미가 꺼져 있습니다.')
+    if (!settings.llm) return blocked('응답 에이전트가 꺼져 있습니다.')
     const answer = demoReply(row, code)
     if (!answer || row.answer === answer || row.messages?.length > 2) {
       left++

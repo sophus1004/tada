@@ -46,7 +46,7 @@ const props = defineProps<{
 // 쪽을 넘길 때 표 윗부분이 상단 바(52px) 밑에서 조금 떨어져 보이게 하는 여백
 const PAGE_SCROLL_OFFSET = 64
 
-// 표가 놓인 칸이 이 폭(rem)보다 좁으면(도우미 창을 옆에 둘 때) 상세 패널을 연 때와 같은 좁은 표를 쓴다.
+// 표가 놓인 칸이 이 폭(rem)보다 좁으면(에이전트 창을 옆에 둘 때) 상세 패널을 연 때와 같은 좁은 표를 쓴다.
 const NARROW_TABLE_REM = 51.25
 
 const route = useRoute()
@@ -85,7 +85,7 @@ const lastNumber = computed(() => firstNumber.value + (rows.value?.length ?? 0) 
 const hasNextPage = computed(() => current.value.page * PAGE_SIZE < total.value)
 
 watch(requestKey, loadRuns, { immediate: true })
-// 도우미가 데이터를 바꾸면 이 쪽을 다시 읽는다.
+// 에이전트가 데이터를 바꾸면 이 쪽을 다시 읽는다.
 watch(helperChanged, loadRuns)
 watch(datasetId, loadGrades, { immediate: true })
 // 머리가 다시 읽히면(검토 · 휴지통에서 바꿈) 등급도 맞춘다.

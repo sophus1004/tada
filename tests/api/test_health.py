@@ -4,8 +4,8 @@ from importlib.metadata import version
 
 from fastapi import status
 
-from dent.system import jobs
-from dent.system.db import get_engine
+from tada.system import jobs
+from tada.system.db import get_engine
 
 
 async def test_healthz_returns_app_name_and_installed_version(client):
@@ -14,7 +14,7 @@ async def test_healthz_returns_app_name_and_installed_version(client):
 
     # 확인
     assert response.status_code == status.HTTP_200_OK
-    assert response.json() == {"app": "dent", "version": version("dent")}
+    assert response.json() == {"app": "dent", "version": version("tada-data-agents")}
 
 
 async def test_readyz_is_ready_when_database_is_migrated(client):

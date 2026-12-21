@@ -41,7 +41,7 @@ const STAGE_OF_MOVE = { generate: 2, mine: 3, export: 3 } as const
 const STAGE_ICONS: Record<number, typeof Clock> = { 1: FileText, 2: MessageCircleQuestion, 3: Layers }
 
 // 검사가 없을 때 단계 카드의 빈 줄
-const EMPTY_TEXT: Record<number, string> = { 1: '문서를 가져오면 검사할 수 있습니다.', 2: '질문과 정답을 가져오거나 AI 도우미로 질문을 만드세요.', 3: '먼저 질문에 정답 문서를 연결하세요.' }
+const EMPTY_TEXT: Record<number, string> = { 1: '문서를 가져오면 검사할 수 있습니다.', 2: '질문과 정답을 가져오거나 TADA 에이전트로 질문을 만드세요.', 3: '먼저 질문에 정답 문서를 연결하세요.' }
 
 const route = useRoute()
 const router = useRouter()
@@ -96,7 +96,7 @@ const stageChecks = computed(() =>
 const stageUnit = computed(() => (selected.value === 1 ? '문서' : selected.value === 2 ? '질의' : '오답'))
 
 watch(datasetId, loadOverview, { immediate: true })
-// 도우미 · 작업이 데이터를 바꾸면 조용히 다시 읽는다(회색 막대 없이 숫자만 바꿔 끼운다).
+// 에이전트 · 작업이 데이터를 바꾸면 조용히 다시 읽는다(회색 막대 없이 숫자만 바꿔 끼운다).
 watch([helperChanged, () => jobFinished(datasetId.value), () => props.dataset.updated_at], () => {
   if (!overview.value || overview.value.dataset_id !== datasetId.value) return
   void refreshOverview()

@@ -6,12 +6,12 @@ import json
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.evaluation import failures
-from dent.modules.evaluation import runs as runs_service
-from dent.modules.evaluation.jobs import run_export_job
-from dent.modules.evaluation.models import Question, Run
-from dent.system import exports as exports_service
-from dent.system import jobs
+from tada.modules.evaluation import failures
+from tada.modules.evaluation import runs as runs_service
+from tada.modules.evaluation.jobs import run_export_job
+from tada.modules.evaluation.models import Question, Run
+from tada.system import exports as exports_service
+from tada.system import jobs
 from tests.modules.evaluation.helpers import API, TOOLS, cancel_run, import_rows, lookup_run, row
 
 CANCEL = cancel_run("D5 주문 취소해 주세요", "D5", confirm=True)

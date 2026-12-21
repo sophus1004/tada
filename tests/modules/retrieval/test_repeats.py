@@ -3,10 +3,10 @@
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval.jobs import run_scan_job
-from dent.modules.retrieval.models import Document, Repeat, RepeatKind
-from dent.system import jobs
-from dent.system.models import JobStatus
+from tada.modules.retrieval.jobs import run_scan_job
+from tada.modules.retrieval.models import Document, Repeat, RepeatKind
+from tada.system import jobs
+from tada.system.models import JobStatus
 from tests.modules.retrieval.helpers import import_csv
 
 API = "/api/v1/retrieval"

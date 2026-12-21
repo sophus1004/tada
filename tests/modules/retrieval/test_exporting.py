@@ -12,13 +12,13 @@ import pytest
 from fastapi import status
 from sqlalchemy import select, update
 
-from dent.modules.retrieval import exporting
-from dent.modules.retrieval.jobs import run_export_job
-from dent.modules.retrieval.models import Document, Query
-from dent.modules.retrieval.schemas import ExportCreate
-from dent.system import exports as exports_service
-from dent.system import jobs
-from dent.system.models import Job, JobStatus
+from tada.modules.retrieval import exporting
+from tada.modules.retrieval.jobs import run_export_job
+from tada.modules.retrieval.models import Document, Query
+from tada.modules.retrieval.schemas import ExportCreate
+from tada.system import exports as exports_service
+from tada.system import jobs
+from tada.system.models import Job, JobStatus
 from tests.modules.retrieval.helpers import (
     connect_decision_model,
     contains_decision_model,

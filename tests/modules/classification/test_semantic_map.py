@@ -8,15 +8,15 @@ import asyncio
 import pytest
 from sqlalchemy import func, select
 
-from dent.modules.classification import records as records_service
-from dent.modules.classification import semantic_map
-from dent.modules.classification.jobs import fail_interrupted_map
-from dent.modules.classification.models import Map, MapPoint, MapStatus
-from dent.modules.classification.schemas import RecordBulkUpdate
-from dent.system import embedding, jobs
-from dent.system.exceptions import ConflictError, InvalidInputError
-from dent.system.models import Embedding, Job, JobStatus
-from dent.system.text import normalize_text
+from tada.modules.classification import records as records_service
+from tada.modules.classification import semantic_map
+from tada.modules.classification.jobs import fail_interrupted_map
+from tada.modules.classification.models import Map, MapPoint, MapStatus
+from tada.modules.classification.schemas import RecordBulkUpdate
+from tada.system import embedding, jobs
+from tada.system.exceptions import ConflictError, InvalidInputError
+from tada.system.models import Embedding, Job, JobStatus
+from tada.system.text import normalize_text
 from tests.modules.classification.helpers import (
     EMBEDDING_MODEL,
     Row,

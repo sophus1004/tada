@@ -6,12 +6,12 @@ import zipfile
 from fastapi import status
 from sqlalchemy import func, select
 
-from dent.modules.retrieval import origins
-from dent.modules.retrieval.jobs import run_export_job
-from dent.modules.retrieval.models import Document, Judgment, Query
-from dent.system import exports as exports_service
-from dent.system import jobs
-from dent.system.text import make_text_hash
+from tada.modules.retrieval import origins
+from tada.modules.retrieval.jobs import run_export_job
+from tada.modules.retrieval.models import Document, Judgment, Query
+from tada.system import exports as exports_service
+from tada.system import jobs
+from tada.system.text import make_text_hash
 from tests.modules.retrieval.helpers import import_csv
 
 API = "/api/v1/retrieval"

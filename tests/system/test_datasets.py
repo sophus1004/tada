@@ -2,11 +2,11 @@
 
 import pytest
 
-from dent.system import datasets as datasets_service
-from dent.system import jobs
-from dent.system.exceptions import ConflictError, NotFoundError
-from dent.system.models import JobStatus
-from dent.system.schemas import DatasetUpdate
+from tada.system import datasets as datasets_service
+from tada.system import jobs
+from tada.system.exceptions import ConflictError, NotFoundError
+from tada.system.models import JobStatus
+from tada.system.schemas import DatasetUpdate
 
 
 async def _name_is_free(*_args: object, **_kwargs: object) -> bool:

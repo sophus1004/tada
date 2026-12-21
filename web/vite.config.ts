@@ -1,12 +1,12 @@
 // 화면 빌드 설정.
-// 개발 중(pnpm dev)에는 5173 포트로 화면을 열고, API 요청은 8000 포트의 DENT로 넘긴다.
+// 개발 중(pnpm dev)에는 5173 포트로 화면을 열고, API 요청은 8000 포트의 TADA로 넘긴다.
 // 빌드 결과(dist/)는 FastAPI가 / 에서 내주므로 파일 주소를 상대 경로(./)로 만든다.
-// DENT(/), 스튜디오(/studio/), 예시 전용 데모(/demo/)를 별도 페이지로 빌드한다.
+// TADA(/), 스튜디오(/studio/), 예시 전용 데모(/demo/)를 별도 페이지로 빌드한다.
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
-// DENT API 서버 주소. 런처가 켜는 기본 주소와 같다.
+// TADA API 서버 주소. 런처가 켜는 기본 주소와 같다.
 const API_SERVER = 'http://127.0.0.1:8000'
 
 export default defineConfig({
@@ -23,7 +23,7 @@ export default defineConfig({
           ],
         },
       },
-      input: { dent: 'index.html', studio: 'studio/index.html', demo: 'demo/index.html' },
+      input: { tada: 'index.html', studio: 'studio/index.html', demo: 'demo/index.html' },
     },
   },
   resolve: {

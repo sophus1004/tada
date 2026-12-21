@@ -52,7 +52,7 @@ export const GROUPED_PROBLEMS: RecordProblem[] = ['duplicate', 'conflict']
 export const EXCLUDE_REASON_NAMES: Record<ExcludeReason, string> = {
   manual: '직접 뺌',
   duplicate: '중복 정리',
-  helper: '도우미',
+  helper: '에이전트',
 }
 
 // 데이터 탭의 보기: 표 · 지도(의미 지도). 표가 기본이다.

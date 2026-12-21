@@ -269,7 +269,7 @@ export function searchNext(rows, result, plan = {}) {
       '질문과 정답을 더 준비하세요',
       '최소 학습 20건과 평가 1건이 필요합니다. 현재 ' + info.questions + '건입니다.',
       result.report.ai.length ? 'ai' : 'imports',
-      result.report.ai.length ? 'AI 도우미로 준비' : '데이터 추가',
+      result.report.ai.length ? 'TADA 에이전트로 준비' : '데이터 추가',
     )
   if (!info.test.length)
     return action(

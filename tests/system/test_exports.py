@@ -4,9 +4,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from dent.system import exports, jobs
-from dent.system.exceptions import NotFoundError
-from dent.system.models import Dataset, Export, ExportStatus, JobStatus
+from tada.system import exports, jobs
+from tada.system.exceptions import NotFoundError
+from tada.system.models import Dataset, Export, ExportStatus, JobStatus
 
 
 async def _make_export(db_session, *, file_name: str = "상담.jsonl") -> Export:

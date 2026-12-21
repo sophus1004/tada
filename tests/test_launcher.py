@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 from rich.console import Console
 
-from dent import launcher, supervisor
-from dent.system import embedded_models
-from dent.system.config import Settings
-from dent.system.devices import Device
-from dent.system.embedded_models import ModelChoice, ServerPhase, ServerState
-from dent.system.exceptions import StartupError
-from dent.system.models import ConnectionRole
-from dent.system.terminal import Terminal
+from tada import launcher, supervisor
+from tada.system import embedded_models
+from tada.system.config import Settings
+from tada.system.devices import Device
+from tada.system.embedded_models import ModelChoice, ServerPhase, ServerState
+from tada.system.exceptions import StartupError
+from tada.system.models import ConnectionRole
+from tada.system.terminal import Terminal
 
 CPU = Device("cpu", "CPU", "8코어")
 GPU = Device("cuda:0", "GPU 0", "RTX 4090")
@@ -182,7 +182,7 @@ def test_stop_command_says_not_running_when_nothing_runs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     # 준비: 기록도 남은 프로세스도 없다
-    monkeypatch.setattr(supervisor, "dent_processes", lambda *, port: [])
+    monkeypatch.setattr(supervisor, "tada_processes", lambda *, port: [])
     term, buffer = _terminal()
 
     # 실행
@@ -208,7 +208,7 @@ def test_stop_command_asks_supervisor_and_waits(tmp_path: Path, monkeypatch: pyt
 
     # 확인: 종료 요청 파일을 남기고, 끝나기를 기다려 알린다
     assert supervisor.stop_requested(settings)
-    assert "DENT를 종료했습니다" in buffer.getvalue()
+    assert "TADA를 종료했습니다" in buffer.getvalue()
 
 
 def test_stop_command_cleans_up_leftovers_without_supervisor(
@@ -216,7 +216,7 @@ def test_stop_command_cleans_up_leftovers_without_supervisor(
 ):
     # 준비: 창을 닫아 관리 프로세스 없이 API 서버가 남았다
     stopped: list[object] = []
-    monkeypatch.setattr(supervisor, "dent_processes", lambda *, port: ["API 서버"])
+    monkeypatch.setattr(supervisor, "tada_processes", lambda *, port: ["API 서버"])
     monkeypatch.setattr(supervisor, "stop_leftovers", lambda found: stopped.extend(found) or 1)
     term, buffer = _terminal()
 
@@ -225,7 +225,7 @@ def test_stop_command_cleans_up_leftovers_without_supervisor(
 
     # 확인
     assert stopped == ["API 서버"]
-    assert "남아 있던 DENT를 정리했습니다" in buffer.getvalue()
+    assert "남아 있던 TADA를 정리했습니다" in buffer.getvalue()
 
 
 def test_status_command_says_not_running_and_last_failure(
@@ -238,7 +238,7 @@ def test_status_command_says_not_running_and_last_failure(
     record.message = "5432 포트를 다른 프로그램이 씁니다"
     supervisor.write_record(settings, record)
     monkeypatch.setattr(supervisor, "is_alive", lambda _record: False)
-    monkeypatch.setattr(supervisor, "dent_processes", lambda *, port: [])
+    monkeypatch.setattr(supervisor, "tada_processes", lambda *, port: [])
     term, buffer = _terminal()
 
     # 실행
@@ -247,7 +247,7 @@ def test_status_command_says_not_running_and_last_failure(
     # 확인
     output = buffer.getvalue()
     assert "지난번에 실행하지 못했습니다 · 5432 포트를 다른 프로그램이 씁니다" in output
-    assert output.strip().endswith("실행 중이 아닙니다 · 실행: uv run dent")
+    assert output.strip().endswith("실행 중이 아닙니다 · 실행: uv run tada")
 
 
 def test_model_status_reads_readyz_rows():
@@ -306,7 +306,7 @@ def test_already_running_without_terminal_only_tells_and_opens(
     # 확인
     assert start_again is False
     assert opened == ["http://127.0.0.1:8100"]
-    assert "DENT가 이미 실행 중입니다" in buffer.getvalue()
+    assert "TADA가 이미 실행 중입니다" in buffer.getvalue()
 
 
 def _free_port() -> int:

@@ -5,11 +5,11 @@ import json
 import pytest
 from fastapi import status
 
-from dent.modules.generation import examples as examples_service
-from dent.modules.generation import overview as overview_service
-from dent.modules.generation.jobs import run_import_job
-from dent.modules.generation.rules import RULE_CHECKS
-from dent.system import jobs
+from tada.modules.generation import examples as examples_service
+from tada.modules.generation import overview as overview_service
+from tada.modules.generation.jobs import run_import_job
+from tada.modules.generation.rules import RULE_CHECKS
+from tada.system import jobs
 
 API = "/api/v1/generation"
 

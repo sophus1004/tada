@@ -38,7 +38,7 @@ export interface WorkspaceSummary {
   dataView?: string
 }
 
-export interface DentModule {
+export interface TadaModule {
   workspace: {
     icon: LucideIcon
     color: string
@@ -95,14 +95,14 @@ export interface ModuleVersionTools {
   hasTrainSet?: boolean
 }
 
-const MODULES_KEY: InjectionKey<DentModule[]> = Symbol('dent-modules')
+const MODULES_KEY: InjectionKey<TadaModule[]> = Symbol('tada-modules')
 
 /** 앱에 모듈 목록을 넣는다. src/main.ts가 한 번 부른다. */
-export function provideModules(app: App, modules: DentModule[]): void {
+export function provideModules(app: App, modules: TadaModule[]): void {
   app.provide(MODULES_KEY, modules)
 }
 
 /** 앱에 들어 있는 모듈 목록. */
-export function useModules(): DentModule[] {
+export function useModules(): TadaModule[] {
   return inject(MODULES_KEY, [])
 }

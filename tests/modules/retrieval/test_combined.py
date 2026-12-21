@@ -5,11 +5,11 @@ import json
 import pytest
 from sqlalchemy import func, select, update
 
-from dent.modules.retrieval import question_agent, search_index
-from dent.modules.retrieval.models import Document, KnowledgeRun, Query
-from dent.system import embedding, llm
-from dent.system.exceptions import ExternalServiceError
-from dent.system.models import Embedding
+from tada.modules.retrieval import question_agent, search_index
+from tada.modules.retrieval.models import Document, KnowledgeRun, Query
+from tada.system import embedding, llm
+from tada.system.exceptions import ExternalServiceError
+from tada.system.models import Embedding
 from tests.modules.retrieval.helpers import connect_embedding
 from tests.modules.retrieval.test_knowledge import TEXTS, enqueue, execute, setup_data
 

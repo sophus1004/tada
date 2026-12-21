@@ -12,11 +12,11 @@ import pytest
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.classification import semantic_checks, semantic_map
-from dent.modules.classification.models import LabelSuspect, Map, Record, SuspectDecision
-from dent.system import connections as connections_service
-from dent.system.models import ConnectionRole
-from dent.system.text import normalize_text
+from tada.modules.classification import semantic_checks, semantic_map
+from tada.modules.classification.models import LabelSuspect, Map, Record, SuspectDecision
+from tada.system import connections as connections_service
+from tada.system.models import ConnectionRole
+from tada.system.text import normalize_text
 from tests.modules.classification.helpers import Row, build_map, connect_embedding
 from tests.system.helpers import DECISION_MODEL_URL, refused_transport
 

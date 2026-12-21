@@ -1,5 +1,5 @@
-// 검색 도우미를 시스템의 도우미 창(HelperPanel)에 잇는 것: 검색 API(시작 · 되돌리기 · 허락 · 남은 것 · AI로 고치기)와
-// 보류 카드의 [정하기] · 남은 것 줄의 → 주소, 실행 설정 카드(HelperSettings), 처음 화면에 보일 한 번 실행의 단계
+// 검색 에이전트를 시스템의 에이전트 창(HelperPanel)에 잇는 것: 검색 API(시작 · 되돌리기 · 허락 · 남은 것 · AI로 고치기)와
+// 보류 카드의 [정하기] · 남은 것 줄의 → 주소, 작업 계획 카드(HelperSettings), 처음 화면에 보일 한 번 실행의 단계
 // (백엔드 retrieval/helper.initial_steps와 같은 순서. 허락 단계에는 설정 카드가 알려 주는 값을 옆에 보인다).
 import { isConnected } from '@/system/readiness'
 import type { HelperApi, PlanStep } from '@/system/helper/useHelper'

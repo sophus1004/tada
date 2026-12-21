@@ -1,4 +1,4 @@
-// DENT가 쓸 준비가 됐는지(/readyz)를 30초마다 물어본다. 사이드바 설정 줄, 홈의 시스템 · 모델 칸, 설정의 상태 칸이 같이 쓴다.
+// TADA가 쓸 준비가 됐는지(/readyz)를 30초마다 물어본다. 사이드바 설정 줄, 홈의 시스템 · 모델 칸, 설정의 상태 칸이 같이 쓴다.
 // 내장 모델을 받거나 불러오는 동안은 진행이 보이게 2초마다 묻는다.
 // 화면에 보일 줄(이름 · 상태 · 값)로 바꾸는 일은 status.ts가 한다.
 import { computed, ref } from 'vue'
@@ -16,7 +16,7 @@ export interface CheckRead {
   detail: string
 }
 
-// 홈의 모델 칸 한 줄. src/dent/api/health.py의 ModelInfoRead와 같다.
+// 홈의 모델 칸 한 줄. src/tada/api/health.py의 ModelInfoRead와 같다.
 export interface ModelInfoRead {
   // 역할
   role: 'embedding' | 'decision_model' | 'llm'
@@ -44,7 +44,7 @@ export interface ModelInfoRead {
   device: string | null
 }
 
-// /readyz의 답. src/dent/api/health.py의 ReadinessRead와 같다.
+// /readyz의 답. src/tada/api/health.py의 ReadinessRead와 같다.
 export interface ReadinessRead {
   // DB·테이블·storage가 모두 되면 true
   ready: boolean
@@ -102,7 +102,7 @@ function scheduleWhilePreparing(): void {
   if (isPreparing) preparingTimer = setTimeout(() => void refreshReadiness(), PREPARING_POLL_INTERVAL_MS)
 }
 
-/** 임베딩 · 판정 모델 · LLM의 기본 모델이 연결돼 쓸 수 있는지. 진단 탭 · 도우미 창이 쓴다. */
+/** 임베딩 · 판정 모델 · LLM의 기본 모델이 연결돼 쓸 수 있는지. 진단 탭 · 에이전트 창이 쓴다. */
 export function isConnected(role: 'embedding' | 'decision_model' | 'llm'): boolean {
   return readiness.value?.info[role]?.ok === true
 }

@@ -10,12 +10,12 @@ import psutil
 import pytest
 from rich.console import Console
 
-from dent import supervisor
-from dent.system import embedded_models, serving, workers
-from dent.system.config import Settings
-from dent.system.embedded_models import ModelChoice, ServerPhase, ServerState
-from dent.system.models import ConnectionRole
-from dent.system.terminal import Terminal
+from tada import supervisor
+from tada.system import embedded_models, serving, workers
+from tada.system.config import Settings
+from tada.system.embedded_models import ModelChoice, ServerPhase, ServerState
+from tada.system.models import ConnectionRole
+from tada.system.terminal import Terminal
 
 
 def _terminal() -> tuple[Terminal, io.StringIO]:
@@ -77,9 +77,9 @@ def test_watch_returns_when_stop_is_requested(tmp_path: Path):
     assert stopped is None
 
 
-def test_dent_processes_skips_this_process():
-    # 확인: 테스트 프로세스 자신은 DENT 프로세스로 잡지 않는다
-    assert all(process.pid != os.getpid() for process in supervisor.dent_processes(port=8100))
+def test_tada_processes_skips_this_process():
+    # 확인: 테스트 프로세스 자신은 TADA 프로세스로 잡지 않는다
+    assert all(process.pid != os.getpid() for process in supervisor.tada_processes(port=8100))
 
 
 def test_child_output_hides_model_server_lines_and_info_until_ready():

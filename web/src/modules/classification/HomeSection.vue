@@ -101,7 +101,7 @@ async function loadStatuses(list: DatasetSummaryRead[]): Promise<void> {
 }
 
 onMounted(loadDatasets)
-// 목록을 다시 읽으면(가져오기 · 도우미가 끝남) 상태도 다시 잰다
+// 목록을 다시 읽으면(가져오기 · 에이전트가 끝남) 상태도 다시 잰다
 watch(datasets, (list) => list && void loadStatuses(list), { immediate: true })
 </script>
 

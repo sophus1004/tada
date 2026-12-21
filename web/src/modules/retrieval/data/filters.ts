@@ -116,7 +116,7 @@ export const SOURCE_NAMES: Record<string, string> = {
   synthetic: '합성',
   human: '사람',
   mined: '찾기',
-  helper: '도우미',
+  helper: '에이전트',
 }
 
 export const USES: DocumentUse[] = ['positive', 'negative', 'unused']
@@ -129,7 +129,7 @@ export const USE_NAMES: Record<DocumentUse, string> = {
 export const EXCLUDE_REASON_NAMES: Record<ExcludeReason, string> = {
   manual: '직접 뺌',
   duplicate: '중복 정리',
-  helper: '도우미',
+  helper: '에이전트',
 }
 
 // 주소에서 읽은 거르기

@@ -1,7 +1,7 @@
 """테스트 공통 준비.
 
 테스트는 .env의 TEST_DATABASE_URL(dent_test)만 쓴다. 없으면 임시 폴더에 내장 DB를 실행해서 쓰고 끝나면 종료하고 지운다
-(PostgreSQL을 따로 두지 않아도 테스트가 돈다). dent를 import하기 전에 DATABASE_URL을 테스트 DB로 바꿔 두고,
+(PostgreSQL을 따로 두지 않아도 테스트가 돈다). tada를 import하기 전에 DATABASE_URL을 테스트 DB로 바꿔 두고,
 파일은 임시 폴더에 쓴다. 세션을 시작할 때 테이블을 최신으로 올린다.
 """
 
@@ -18,7 +18,7 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parents[1]
 
 # 내장 테스트 DB를 쓰는지 테스트에 알리는 환경 변수 (비밀번호 검사처럼 외부 DB에서만 잴 수 있는 테스트가 본다)
-EMBEDDED_TEST_DB_ENV = "DENT_TEST_EMBEDDED_DB"
+EMBEDDED_TEST_DB_ENV = "TADA_TEST_EMBEDDED_DB"
 
 _values = {**dotenv_values(ROOT / ".env"), **os.environ}
 _test_database_url = _values.get("TEST_DATABASE_URL")
@@ -28,7 +28,7 @@ if _test_database_url and _test_database_url == _values.get("DATABASE_URL"):
     )
 if not _test_database_url:
     # 설정을 읽지 않는 모듈이라 DATABASE_URL을 바꾸기 전에 불러도 된다
-    from dent.system import embedded_db
+    from tada.system import embedded_db
 
     # tempfile.mkdtemp는 쓰지 않는다: Windows(Python 3.12.4+)에서 만든 사람만 여는 권한을 걸어, 관리자 권한을
     # 내려놓고 도는 initdb가 그 안의 pgdata를 열지 못하고 '이미 있음'으로 실패했다(CI Windows).
@@ -54,16 +54,16 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import dent.models  # noqa: F401  모든 테이블을 Base.metadata에 올린다
-from dent.main import app
-from dent.system import status as status_service
-from dent.system.checks import ALEMBIC_INI
-from dent.system.config import get_settings
-from dent.system.db import Base, dispose_engine, get_engine, get_sessionmaker
-from dent.system.embedded_models import CHOICES_NAME, ModelChoice, save_choice
-from dent.system.models import ConnectionRole
+import tada.models  # noqa: F401  모든 테이블을 Base.metadata에 올린다
+from tada.main import app
+from tada.system import status as status_service
+from tada.system.checks import ALEMBIC_INI
+from tada.system.config import get_settings
+from tada.system.db import Base, dispose_engine, get_engine, get_sessionmaker
+from tada.system.embedded_models import CHOICES_NAME, ModelChoice, save_choice
+from tada.system.models import ConnectionRole
 
-# 테스트가 끝날 때 비우는 테이블들. 모듈이 늘어도 dent.models 목록을 따라간다.
+# 테스트가 끝날 때 비우는 테이블들. 모듈이 늘어도 tada.models 목록을 따라간다.
 ALL_TABLES = ", ".join(table.name for table in Base.metadata.sorted_tables)
 
 

@@ -152,24 +152,7 @@ aside {
   padding: 4px 6px;
   margin: 0;
 }
-.logo {
-  display: grid;
-  gap: 3px;
-  width: 24px;
-}
-.logo i {
-  height: 5px;
-  border-radius: 5px;
-  background: #7556ed;
-}
-.logo i:nth-child(2) {
-  width: 62%;
-  background: #f5ad37;
-}
-.logo i:last-child {
-  width: 85%;
-  background: #24b29b;
-}
+.logo { width: 26px; height: 26px; }
 nav {
   display: grid;
   gap: 4px;
@@ -1100,13 +1083,7 @@ dialog.drawer {
     padding: 0 5px;
     gap: 7px;
   }
-  .compact .logo {
-    width: 19px;
-    gap: 2px;
-  }
-  .compact .logo i {
-    height: 4px;
-  }
+  .compact .logo { width: 22px; height: 22px; }
   .compact small {
     font-size: 9px;
   }

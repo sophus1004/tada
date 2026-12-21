@@ -257,7 +257,7 @@ watch(datasetId, () => {
   void loadChanges()
 }, { immediate: true })
 watch([checkKey, datasetId, keptMode], loadQueue, { immediate: true })
-// 도우미가 데이터를 바꾸면 진단 수 · 결정 기록 · 보고 있는 대화를 다시 읽는다.
+// 에이전트가 데이터를 바꾸면 진단 수 · 결정 기록 · 보고 있는 대화를 다시 읽는다.
 watch(helperChanged, () => {
   void loadOverview()
   void loadChanges()

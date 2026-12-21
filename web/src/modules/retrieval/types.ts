@@ -1,6 +1,6 @@
-// 검색 모듈 API의 입출력 모양. 백엔드(src/dent/modules/retrieval/schemas.py)와 이름·모양이 같다.
+// 검색 모듈 API의 입출력 모양. 백엔드(src/tada/modules/retrieval/schemas.py)와 이름·모양이 같다.
 // JSON 이름은 snake_case 그대로 쓴다. 시각은 ISO 문자열이다.
-// 올린 파일·허깅페이스 미리 보기·데이터셋 목록·가져오기 기록·도우미 실행의 모양은 system/types.ts에 있다.
+// 올린 파일·허깅페이스 미리 보기·데이터셋 목록·가져오기 기록·에이전트 실행의 모양은 system/types.ts에 있다.
 import type { Grade } from '@/system/diagnosis/grades'
 import type { BaseModelRead, HelperRunRead, SourceCreate, TrainingSplitRead } from '@/system/types'
 
@@ -118,7 +118,7 @@ export interface SettingsRead {
   // 가장 최근 오답 훑기 결과 (없으면 빈 객체) · 반복 구간을 살핀 시각
   negative_scan: NegativeScanRead | Record<string, never>
   scanned_at: string | null
-  // 도우미 실행 설정: 문서 나누기 오버랩(토큰, 0 = 없음) · 청크마다 질의 수 · 질문형 몫(%)
+  // 에이전트 실행 설정: 문서 나누기 오버랩(토큰, 0 = 없음) · 청크마다 질의 수 · 질문형 몫(%)
   chunk_overlap: number
   queries_per_chunk: number
   question_share: number
@@ -769,7 +769,7 @@ export interface SuggestionListQuery {
   offset?: number
 }
 
-// ---------- 도우미 ----------
+// ---------- 에이전트 ----------
 
 export type { HelperStateRead } from '@/system/types'
 
@@ -851,7 +851,7 @@ export interface DeviceFitRead {
   recommended: boolean
 }
 
-// 학습 도우미의 계획 (학습 준비 카드)
+// 학습 에이전트의 계획 (학습 준비 카드)
 export interface TrainingPlanRead {
   base_model: string
   base_ready: boolean

@@ -217,10 +217,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# DENT: 실행 중 생기는 데이터 (업로드, 버전 스냅숏, 내보내기, 로그). 폴더는 켤 때 만든다.
+# TADA: 실행 중 생기는 데이터 (업로드, 버전 스냅숏, 내보내기, 로그). 폴더는 켤 때 만든다.
 storage/
 
-# DENT: 개발 과정은 커밋하지 않는다. 개발 문서(기획 · 작업 목록 · 시안 · 검증 보고)는 .devdocs/,
+# TADA: 개발 과정은 커밋하지 않는다. 개발 문서(기획 · 작업 목록 · 시안 · 검증 보고)는 .devdocs/,
 # 개발에만 쓴 도구(처음부터 끝까지 검증 등)는 .devtools/. 공개 문서는 README.md와 docs/에 두고 커밋한다.
 .devdocs/
 .devtools/
@@ -232,5 +232,5 @@ storage/
 # macOS Finder가 폴더마다 만드는 파일
 .DS_Store
 
-# DENT 화면: pnpm이 받는 패키지. 빌드 결과(web/dist/)는 위의 dist/ 규칙이 이미 뺀다.
+# TADA 화면: pnpm이 받는 패키지. 빌드 결과(web/dist/)는 위의 dist/ 규칙이 이미 뺀다.
 web/node_modules/

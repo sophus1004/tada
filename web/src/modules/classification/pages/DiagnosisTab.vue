@@ -7,7 +7,7 @@
     분포          라벨 분포(뜻 쏠림 칸 · 문제 아이콘 + 수) · 길이 분포
   글자 검사 숫자는 GET …/overview 한 번(학습 포함 문장 기준), 뜻 검사는 뜻 분석 상태(useSemanticMap)의 checks에서 온다.
   뜻 분석이 없으면 뜻 검사는 흐린 줄(—)이고 종합 상태는 글자 검사만 센다.
-  도우미(오른쪽 창)가 데이터를 바꾸면 조용히 다시 읽어 실시간으로 숫자가 바뀐다.
+  에이전트(오른쪽 창)가 데이터를 바꾸면 조용히 다시 읽어 실시간으로 숫자가 바뀐다.
   읽는 동안은 '진단 중'과 회색 막대, 실패하면 오류 칸과 [다시 불러오기].
   이 탭은 데이터를 바꾸지 않는다. 데이터 · 제안 탭으로 가는 버튼, [연결 설정], [뜻 분석 만들기](작업을 넣는다)만 움직인다.
 -->
@@ -55,7 +55,7 @@ const meaningChecks = computed(() => (summary.value ? buildMeaningChecks(summary
 const allChecks = computed(() => [...textChecks.value, ...meaningChecks.value])
 
 watch(datasetId, loadOverview, { immediate: true })
-// 도우미가 데이터를 바꾸면 진단을 조용히 다시 읽는다(회색 막대 없이 숫자만 바꿔 끼운다).
+// 에이전트가 데이터를 바꾸면 진단을 조용히 다시 읽는다(회색 막대 없이 숫자만 바꿔 끼운다).
 watch(helperChanged, () => {
   void refreshOverview()
   void semantic.reload()

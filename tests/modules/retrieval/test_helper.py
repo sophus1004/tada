@@ -1,4 +1,4 @@
-"""검색 도우미 테스트: 계획 → 문서 나누기 허락 → 청크 고르기 → 질의 만들기 허락(시험 포함) → … → 끝,
+"""검색 에이전트 테스트: 계획 → 문서 나누기 허락 → 청크 고르기 → 질의 만들기 허락(시험 포함) → … → 끝,
 허락 거절(건너뛰기), 되돌리기(만든 질의 · 나눈 문서), API(LLM 없음 422 · 도는 중 409).
 
 LLM은 받은 도구를 모두 한 번 부르고 다음 차례에 finish_step을 부르는 가짜, 질의 만들기에는 JSON으로 질의를 준다.
@@ -13,10 +13,10 @@ import httpx
 from fastapi import status
 from sqlalchemy import func, select, update
 
-from dent.modules.retrieval import edits
-from dent.modules.retrieval import service as retrieval_service
-from dent.modules.retrieval.jobs import run_analysis_job, run_helper_job
-from dent.modules.retrieval.models import (
+from tada.modules.retrieval import edits
+from tada.modules.retrieval import service as retrieval_service
+from tada.modules.retrieval.jobs import run_analysis_job, run_helper_job
+from tada.modules.retrieval.models import (
     Analysis,
     Document,
     HelperChange,
@@ -27,12 +27,12 @@ from dent.modules.retrieval.models import (
     Suggestion,
     SuggestionKind,
 )
-from dent.modules.retrieval.service import QUERY_INCLUDED
-from dent.system import connections as connections_service
-from dent.system import helper as helper_service
-from dent.system import jobs
-from dent.system.agent import BLOCKED_MESSAGE
-from dent.system.models import ConnectionRole, HelperEvent, HelperRunStatus, LlmProvider
+from tada.modules.retrieval.service import QUERY_INCLUDED
+from tada.system import connections as connections_service
+from tada.system import helper as helper_service
+from tada.system import jobs
+from tada.system.agent import BLOCKED_MESSAGE
+from tada.system.models import ConnectionRole, HelperEvent, HelperRunStatus, LlmProvider
 from tests.modules.retrieval.helpers import build_analysis, connect_embedding, import_csv
 from tests.system.helpers import DECISION_MODEL_URL, LLM_KEY, LLM_URL, vector_transport
 
@@ -306,7 +306,7 @@ async def test_chunk_permission_counts_chunks_by_actual_split(client, db_session
 
 
 async def test_permission_cards_carry_run_settings_summary(client, db_session):
-    # 준비: 실행 설정을 고친 뒤 시작한다.
+    # 준비: 작업 계획을 고친 뒤 시작한다.
     dataset_id = await _dataset(db_session)
     await _connect_llm(db_session)
     await client.patch(
@@ -322,7 +322,7 @@ async def test_permission_cards_carry_run_settings_summary(client, db_session):
     await _answer(client, db_session, run_id, transport, approve=True)
     generate = dict((await helper_service.get_run(db_session, run_id=run_id)).permission or {})
 
-    # 확인: 허락 카드는 실행 설정의 요약을 싣는다(화면은 읽기만 하고 [설정]으로 설정 카드를 연다).
+    # 확인: 허락 카드는 작업 계획의 요약을 싣는다(화면은 읽기만 하고 [설정]으로 설정 카드를 연다).
     assert chunk["settings"] == "512토큰 · 오버랩 64토큰 · 머리말 켬"
     assert generate["settings"] == "청크마다 3 · 질문형 70%"
     facts = dict(generate["facts"])
@@ -656,7 +656,7 @@ async def test_helper_rebuilds_analysis_after_chunking_and_generating(client, db
 
 
 async def _finished_run(client, db_session) -> tuple[int, int]:
-    """문서만 데이터셋을 도우미가 끝까지 돈다(나누기 · 질의 만들기 허락). (데이터셋, 실행 번호)."""
+    """문서만 데이터셋을 에이전트가 끝까지 돈다(나누기 · 질의 만들기 허락). (데이터셋, 실행 번호)."""
     dataset_id = await _dataset(db_session)
     await _connect_llm(db_session)
     transport = fake_llm()
@@ -686,7 +686,7 @@ async def test_helper_ends_with_report_and_lists_left(client, db_session):
 
 
 async def test_fix_short_query_excludes_by_rule_and_undo_restores(client, db_session):
-    # 준비: 도우미가 끝난 뒤 짧은 질의 하나를 더 가져온다.
+    # 준비: 에이전트가 끝난 뒤 짧은 질의 하나를 더 가져온다.
     dataset_id, run_id = await _finished_run(client, db_session)
     await import_csv(
         db_session,
@@ -759,7 +759,7 @@ async def test_conflict_changes_judgment_only_when_decision_model_and_llm_agree(
     transport, decision_model = fake_llm(judge_answer="yes"), _decision_model(0.1)
     run_id = (await client.post(f"{API}/datasets/{finished.dataset_id}/helper")).json()["id"]
 
-    # 실행: 도우미(규칙) → 남은 것 AI로 고치기
+    # 실행: 에이전트(규칙) → 남은 것 AI로 고치기
     await _run_with_decision_model(db_session, run_id, transport, decision_model)
     held = await db_session.scalar(select(Judgment).where(Judgment.conflict.is_(True)))
     fixed = await client.post(
@@ -781,7 +781,7 @@ async def test_conflict_changes_judgment_only_when_decision_model_and_llm_agree(
         .execution_options(populate_existing=True)
     )
 
-    # 확인: 판정 모델 하나로 참 정답을 오답으로 바꾸지 않는다. 도우미는 보류, AI로 고치기는 판정을 뗀다(모름).
+    # 확인: 판정 모델 하나로 참 정답을 오답으로 바꾸지 않는다. 에이전트는 보류, AI로 고치기는 판정을 뗀다(모름).
     assert held is not None
     assert fixed.status_code == status.HTTP_201_CREATED
     assert left == 0
@@ -911,7 +911,7 @@ async def test_rewritten_context_query_gets_helper_source_and_undo_restores(clie
     await _connect_llm(db_session)
     run_id = (await client.post(f"{API}/datasets/{dataset_id}/helper")).json()["id"]
 
-    # 실행: 도우미가 문맥 의존 질의를 고쳐 쓴 뒤, 실행 전체를 되돌린다
+    # 실행: 에이전트가 문맥 의존 질의를 고쳐 쓴 뒤, 실행 전체를 되돌린다
     await _run_with_decision_model(db_session, run_id, fake_llm(rewrite_context=True), None)
     query_id, source = (
         await db_session.execute(

@@ -7,8 +7,8 @@ import httpx
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.generation import conversations
-from dent.modules.generation.models import Pair, Prompt, Response
+from tada.modules.generation import conversations
+from tada.modules.generation.models import Pair, Prompt, Response
 from tests.modules.generation.helpers import (
     connect_models,
     conversation,

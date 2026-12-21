@@ -8,12 +8,12 @@ import pytest
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from dent.system import datasets as datasets_service
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system import uploads as uploads_service
-from dent.system.db import get_engine, get_sessionmaker
-from dent.system.models import File, ImportSource, Job, JobStatus
+from tada.system import datasets as datasets_service
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system import uploads as uploads_service
+from tada.system.db import get_engine, get_sessionmaker
+from tada.system.models import File, ImportSource, Job, JobStatus
 from tests.system.helpers import upload, upload_state
 
 

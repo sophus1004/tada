@@ -1,4 +1,4 @@
-// 시스템 API의 입출력 모양. 백엔드(src/dent/system/schemas.py)와 이름·모양이 같다.
+// 시스템 API의 입출력 모양. 백엔드(src/tada/system/schemas.py)와 이름·모양이 같다.
 // 데이터셋 목록 · 올린 파일 · 허깅페이스 미리 보기 · 가져오기 · 작업 · 외부 모델 연결.
 // JSON 이름은 snake_case 그대로 쓴다. 시각은 ISO 문자열이다.
 
@@ -354,12 +354,12 @@ export interface EmbeddedRowRead {
   needs_packages: boolean
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
-// 도우미 실행의 상태: 도는 중 · 새 문장 허락 기다림 · 끝남 · 멈춤 · 실패
+// 에이전트 실행의 상태: 도는 중 · 새 문장 허락 기다림 · 끝남 · 멈춤 · 실패
 export type HelperRunStatus = 'running' | 'asking' | 'done' | 'stopped' | 'failed'
 
-// 도우미 사건의 종류 (도우미 창이 종류마다 다른 카드로 그린다)
+// 에이전트 사건의 종류 (에이전트 창이 종류마다 다른 카드로 그린다)
 export type HelperEventKind = 'say' | 'decision_model' | 'llm' | 'change' | 'result' | 'hold' | 'permission' | 'notice' | 'report'
 
 // 단계 줄 하나 (모듈이 채운다)
@@ -375,7 +375,7 @@ export interface HelperStep {
   delta?: [string, string, string]
   // 아직 안 한 단계의 한 줄 (예: '5건', '허락 필요')
   plan?: string
-  // 단계 무리 번호와 이름 (검색: 1 문서 · 2 질의 · 3 하드 네거티브). 있으면 도우미 창이 무리 머리 줄을 넣고,
+  // 단계 무리 번호와 이름 (검색: 1 문서 · 2 질의 · 3 하드 네거티브). 있으면 에이전트 창이 무리 머리 줄을 넣고,
   // 무리 안 단계가 모두 끝나면 한 줄로 접는다.
   stage?: number
   stage_title?: string
@@ -393,7 +393,7 @@ export interface HelperRunRead {
   dataset_id: number
   job_id: number | null
   status: HelperRunStatus
-  // 종류: data(데이터 도우미) · training(학습 도우미)
+  // 종류: data(데이터 에이전트) · training(학습 에이전트)
   kind: string
   steps: HelperStep[]
   // 지금 단계 번호 (0 = 계획)
@@ -420,7 +420,7 @@ export interface HelperEventRead {
   created_at: string
 }
 
-// 모듈의 도우미 상태 (GET /{모듈}/datasets/{id}/helper 의 답)
+// 모듈의 에이전트 상태 (GET /{모듈}/datasets/{id}/helper 의 답)
 export interface HelperStateRead {
   // 가장 최근 실행. 없으면 null
   run: HelperRunRead | null
@@ -428,7 +428,7 @@ export interface HelperStateRead {
   undone_events: number[]
 }
 
-// 도우미가 끝난 뒤 남은 것 한 줄 (GET /api/v1/<모듈>/datasets/{id}/helper/left). 지금 진단으로 센다.
+// 에이전트가 끝난 뒤 남은 것 한 줄 (GET /api/v1/<모듈>/datasets/{id}/helper/left). 지금 진단으로 센다.
 // 남은 것 줄에서 사람이 고칠 수 있는 더할 수 한 칸 (예: 라벨마다 새 문장 수)
 export interface HelperLeftAdd {
   // 칸 열쇠 (AI로 고치기의 adds에 보낸다)
@@ -598,7 +598,7 @@ export interface TrainedVersionRead {
   // 평가셋 점수(모듈의 주 지표)
   score: number | null
   is_best: boolean
-  // 학습 도우미의 결정: 유지 · 되돌림 · 아직
+  // 학습 에이전트의 결정: 유지 · 되돌림 · 아직
   kept: boolean | null
   train_count: number
   eval_count: number

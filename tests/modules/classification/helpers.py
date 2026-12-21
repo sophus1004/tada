@@ -1,6 +1,6 @@
-"""분류 모듈 테스트 도우미: 테스트용 줄 모양, 가져오기 실행, 의미 지도 만들기.
+"""분류 모듈 테스트 에이전트: 테스트용 줄 모양, 가져오기 실행, 의미 지도 만들기.
 
-파일 올리기와 가짜 허깅페이스 · 임베딩 서버는 시스템 도우미(tests.system.helpers)를 쓴다.
+파일 올리기와 가짜 허깅페이스 · 임베딩 서버는 시스템 에이전트(tests.system.helpers)를 쓴다.
 """
 
 from dataclasses import dataclass, field
@@ -8,15 +8,15 @@ from dataclasses import dataclass, field
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.modules.classification import semantic_map
-from dent.modules.classification import service as classification_service
-from dent.modules.classification.jobs import run_import_job, run_map_job
-from dent.modules.classification.models import Label, Record
-from dent.modules.classification.schemas import ImportCreate
-from dent.system import connections as connections_service
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import ConnectionRole, Dataset, Import
+from tada.modules.classification import semantic_map
+from tada.modules.classification import service as classification_service
+from tada.modules.classification.jobs import run_import_job, run_map_job
+from tada.modules.classification.models import Label, Record
+from tada.modules.classification.schemas import ImportCreate
+from tada.system import connections as connections_service
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import ConnectionRole, Dataset, Import
 from tests.system.helpers import EMBEDDING_MODEL, EMBEDDING_URL
 
 

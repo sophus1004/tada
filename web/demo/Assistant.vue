@@ -90,7 +90,7 @@ function start() {
       }
       const { items, summary } = result.value
       if (!items.length) return stop()
-      const ev = update('AI 도우미 · ' + fmt(items.length) + '행 변경', items, { helper: summary })
+      const ev = update('TADA 에이전트 · ' + fmt(items.length) + '행 변경', items, { helper: summary })
       selectedId.value = ev.id
       running.value = false
       jump('ai/' + ev.id)
@@ -112,7 +112,7 @@ function start() {
     <section class="panel overview">
       <div class="intro">
         <div class="line">
-          <h2><Sparkles /> AI 도우미</h2>
+          <h2><Sparkles /> TADA 에이전트</h2>
           <span class="badge">로컬 데모 · 모의 실행</span>
         </div>
         <template v-if="saved">

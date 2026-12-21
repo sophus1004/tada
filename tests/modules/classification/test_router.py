@@ -7,9 +7,9 @@ import httpx
 from fastapi import status
 from sqlalchemy import func, select
 
-from dent.modules.classification.models import Label, Map, MapPoint, Record
-from dent.system import datasets as datasets_service
-from dent.system.models import Embedding, Import, ImportSource, ImportStatus, Job
+from tada.modules.classification.models import Label, Map, MapPoint, Record
+from tada.system import datasets as datasets_service
+from tada.system.models import Embedding, Import, ImportSource, ImportStatus, Job
 from tests.modules.classification.helpers import Row, connect_embedding, run_map
 from tests.system.helpers import vector_transport
 

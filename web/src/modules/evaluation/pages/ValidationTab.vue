@@ -7,7 +7,7 @@
                 · 넘길 범위 고르기(데이터셋 설정에 바로 저장, 진단의 '정답 없는 어려운 판정'도 이 범위를 쓴다)
     보정        확률 칸마다 판정 수 · 평균 확률 · 실제 성공 몫
   채점기는 분석의 판정 모델(두 순서로 물음), 없으면 가져온 점수. 둘 다 없으면 빈 칸과 [분석 만들기].
-  숫자는 GET …/validation 한 번. 분석이 끝나거나 작업 · 도우미가 데이터를 바꾸면 다시 읽는다.
+  숫자는 GET …/validation 한 번. 분석이 끝나거나 작업 · 에이전트가 데이터를 바꾸면 다시 읽는다.
 -->
 <script setup lang="ts">
 import { ArrowRight, Gauge, LoaderCircle, Plug, Scale, Table2, TriangleAlert } from '@lucide/vue'
@@ -44,7 +44,7 @@ const FLIP_WARN = 0.1
 const RATER_GOOD = 0.8
 const RATER_WARN = 0.6
 
-// 고를 넘길 범위 (도우미 실행 설정과 같다)
+// 고를 넘길 범위 (에이전트 실행 설정과 같다)
 const BANDS: [number, number][] = [
   [0.35, 0.65],
   [0.25, 0.75],

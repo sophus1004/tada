@@ -4,8 +4,8 @@ import json
 
 from fastapi import status
 
-from dent.api.error_handlers import handle_app_error
-from dent.system.exceptions import AppError, ConflictError
+from tada.api.error_handlers import handle_app_error
+from tada.system.exceptions import AppError, ConflictError
 
 
 async def test_handle_app_error_uses_status_code_table():

@@ -1,4 +1,4 @@
-"""평가 LLM 도우미 테스트: 규칙 먼저(겹친 과제 빼기 · 같은 과제 합치기 · 형식 오류 실패) · 갈린 판정을 LLM이 두 순서로 다시 봄 ·
+"""평가 LLM 에이전트 테스트: 규칙 먼저(겹친 과제 빼기 · 같은 과제 합치기 · 형식 오류 실패) · 갈린 판정을 LLM이 두 순서로 다시 봄 ·
 어려운 판정에 LLM 합의 정답 · 문(심각이 남으면 막힘) · 허락 뒤 실패 만들기 · 보고 · 남은 것 · AI로 고치기 · 되돌리기."""
 
 import json
@@ -9,12 +9,12 @@ import httpx
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.evaluation import helper
-from dent.modules.evaluation.failures import LLM_EDIT_SYSTEM
-from dent.modules.evaluation.jobs import run_analysis_job, run_helper_job
-from dent.modules.evaluation.rules import CheckKey
-from dent.system.agent import BLOCKED_MESSAGE
-from dent.system.models import HelperEvent, Job
+from tada.modules.evaluation import helper
+from tada.modules.evaluation.failures import LLM_EDIT_SYSTEM
+from tada.modules.evaluation.jobs import run_analysis_job, run_helper_job
+from tada.modules.evaluation.rules import CheckKey
+from tada.system.agent import BLOCKED_MESSAGE
+from tada.system.models import HelperEvent, Job
 from tests.modules.evaluation.helpers import (
     API,
     FLIP_MARK,
@@ -154,7 +154,7 @@ async def _dataset(db_session) -> int:
 
 
 async def _run_queued(db_session, dataset_id: int, *, llm: httpx.MockTransport) -> None:
-    """작업 실행기처럼 이 데이터셋의 대기 작업을 넣은 순서대로 돌린다(분석 → 도우미)."""
+    """작업 실행기처럼 이 데이터셋의 대기 작업을 넣은 순서대로 돌린다(분석 → 에이전트)."""
     decision_model = decision_model_transport()
     while True:
         job = await db_session.scalar(
@@ -194,7 +194,7 @@ async def test_helper_fixes_by_rules_reviews_gold_and_asks_before_making_failure
     await connect_models(db_session, llm=True)
     llm = fake_llm()
 
-    # 실행: 시작하면 분석이 먼저 들어가고, 도우미는 실패 만들기 허락에서 멈춘다
+    # 실행: 시작하면 분석이 먼저 들어가고, 에이전트는 실패 만들기 허락에서 멈춘다
     started = await client.post(f"{API}/datasets/{dataset_id}/helper")
     await _run_queued(db_session, dataset_id, llm=llm)
     asking = (await client.get(f"{API}/datasets/{dataset_id}/helper")).json()
@@ -210,7 +210,7 @@ async def test_helper_fixes_by_rules_reviews_gold_and_asks_before_making_failure
     for key in ("contaminated", "duplicate", "tool_format"):
         assert checks[key]["count"] == 0, key
     assert checks["gold_suspect"]["count"] == 1
-    # 사람 정답은 도우미가 바꾸지 않는다(의심만 남긴다)
+    # 사람 정답은 에이전트가 바꾸지 않는다(의심만 남긴다)
     runs = (await client.get(f"{API}/datasets/{dataset_id}/runs", params={"q": NO_MARK})).json()
     assert runs["items"][0]["gold"] == "success"
     # 갈린 판정 · 어려운 판정은 선택지 순서를 바꿔 두 번 묻는다
@@ -297,7 +297,7 @@ async def test_gate_blocks_second_stage_when_first_stage_stays_bad(client, db_se
 
 
 async def test_left_items_and_fix_rules_and_errors(client, db_session):
-    # 준비: 도우미를 한 번 돌리고(허락 거절) 사람이 겹친 과제를 되살린다
+    # 준비: 에이전트를 한 번 돌리고(허락 거절) 사람이 겹친 과제를 되살린다
     dataset_id = await _dataset(db_session)
     await connect_models(db_session, llm=True)
     llm = fake_llm()

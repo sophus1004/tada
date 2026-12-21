@@ -1,7 +1,7 @@
-"""시스템 테스트 도우미: 파일 올리기와 올린 파일 상태, 테스트용 엑셀·Parquet 내용, 가짜 허깅페이스,
+"""시스템 테스트 에이전트: 파일 올리기와 올린 파일 상태, 테스트용 엑셀·Parquet 내용, 가짜 허깅페이스,
 가짜 외부 모델 서버(임베딩 · 판정 모델), 학습한 모델 버전 줄(make_trained_line). 임베딩은 연결 확인용(늘 같은 벡터)과 계산용(문장마다 다른 벡터) 두 가지다.
 
-모듈 테스트도 가져오기를 돌릴 때 이 도우미를 쓴다(원본을 읽는 것은 시스템의 일이므로).
+모듈 테스트도 가져오기를 돌릴 때 이 에이전트를 쓴다(원본을 읽는 것은 시스템의 일이므로).
 """
 
 import hashlib
@@ -17,11 +17,11 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.system import training
-from dent.system import uploads as uploads_service
-from dent.system.config import get_settings
-from dent.system.models import Dataset, File, TrainedModel, TrainingStatus
-from dent.system.schemas import FilePreviewRead
+from tada.system import training
+from tada.system import uploads as uploads_service
+from tada.system.config import get_settings
+from tada.system.models import Dataset, File, TrainedModel, TrainingStatus
+from tada.system.schemas import FilePreviewRead
 
 # 가짜 허깅페이스의 저장소 이름과 뷰어 API 주소
 HF_REPO = "tester/review-sentiment"
@@ -497,7 +497,7 @@ def place_default_base(monkeypatch: Any, folder: Path, default: Any = None) -> P
 
     테스트 storage를 건드리지 않으려고 폴더 자리만 바꾼다(monkeypatch가 테스트 끝에 되돌린다).
     """
-    from dent.system import base_models
+    from tada.system import base_models
 
     chosen = default or base_models.KCBERT_LARGE
     folder.mkdir(parents=True, exist_ok=True)

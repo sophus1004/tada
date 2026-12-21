@@ -2,9 +2,9 @@
 
 import pytest
 
-from dent.system import connections as connections_service
-from dent.system.exceptions import InvalidInputError, NotFoundError
-from dent.system.models import ConnectionRole, LlmProvider
+from tada.system import connections as connections_service
+from tada.system.exceptions import InvalidInputError, NotFoundError
+from tada.system.models import ConnectionRole, LlmProvider
 
 
 def test_normalize_base_url_strips_trailing_slash():

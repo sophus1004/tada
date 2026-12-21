@@ -14,12 +14,12 @@ import httpx
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval import edits, generation
-from dent.modules.retrieval import overview as overview_service
-from dent.modules.retrieval.models import Document, Query, QuerySource
-from dent.system import connections as connections_service
-from dent.system.models import ConnectionRole, LlmProvider
-from dent.system.text import make_text_hash
+from tada.modules.retrieval import edits, generation
+from tada.modules.retrieval import overview as overview_service
+from tada.modules.retrieval.models import Document, Query, QuerySource
+from tada.system import connections as connections_service
+from tada.system.models import ConnectionRole, LlmProvider
+from tada.system.text import make_text_hash
 from tests.modules.retrieval.helpers import import_csv
 from tests.system.helpers import LLM_KEY, LLM_URL
 

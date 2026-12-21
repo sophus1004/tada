@@ -362,7 +362,7 @@ const reason = computed(
       </p>
       <p v-else>후보 {{ r.ai.length }}건 · 예시와 규칙으로 제안합니다. 승인하기 전에는 데이터가 바뀌지 않습니다.</p>
       <div v-if="!state.settings.llm || (kind === 'judge' && !state.settings.judge)" class="warn option">
-        도우미가 꺼져 있습니다.<button @click="go('settings')">시스템 설정</button>
+        에이전트가 꺼져 있습니다.<button @click="go('settings')">시스템 설정</button>
       </div>
       <div v-else-if="!r.ai.length" class="empty">남은 제안 후보가 없습니다.<NextReview /></div>
       <template v-else>

@@ -10,9 +10,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from dent.system import embedded_models
-from dent.system.config import Settings
-from dent.system.embedded_models import (
+from tada.system import embedded_models
+from tada.system.config import Settings
+from tada.system.embedded_models import (
     DownloadStopped,
     EmbeddedModel,
     Layout,
@@ -20,8 +20,8 @@ from dent.system.embedded_models import (
     ModelFile,
     ServerPhase,
 )
-from dent.system.exceptions import ExternalServiceError
-from dent.system.models import ConnectionRole
+from tada.system.exceptions import ExternalServiceError
+from tada.system.models import ConnectionRole
 
 FIRST = b"first file"
 SECOND = b"second file, a little longer"
@@ -32,7 +32,7 @@ def _file(source: str, path: str, content: bytes) -> ModelFile:
 
 
 def _small_model(*, packages: tuple[str, ...] = ()) -> EmbeddedModel:
-    """파일 두 개짜리 가짜 모델. 두 번째 파일은 저장소 모양과 DENT 모양의 자리가 다르다."""
+    """파일 두 개짜리 가짜 모델. 두 번째 파일은 저장소 모양과 TADA 모양의 자리가 다르다."""
     return EmbeddedModel(
         key="small",
         role=ConnectionRole.EMBEDDING,
@@ -192,7 +192,7 @@ def test_download_files_follows_redirect_and_remembers_folder(tmp_path: Path):
         settings, folder, model, on_progress=progress.append, transport=transport
     )
 
-    # 확인: DENT 모양으로 두고, 다음에 실행할 때는 다시 재지 않는다
+    # 확인: TADA 모양으로 두고, 다음에 실행할 때는 다시 재지 않는다
     assert (folder / "config.json").read_bytes() == FIRST
     assert (folder / "main" / "weights.bin").read_bytes() == SECOND
     assert embedded_models.files_ready(settings, folder, model) is Layout.FILES
@@ -288,7 +288,7 @@ def test_download_files_raises_when_server_fails(tmp_path: Path):
 def test_verify_files_accepts_both_folder_layouts(
     tmp_path: Path, files: dict[str, bytes], layout: Layout
 ):
-    # 준비: 이 PC의 폴더(DENT가 받아 둔 모양 · 저장소를 그대로 받은 모양)
+    # 준비: 이 PC의 폴더(TADA가 받아 둔 모양 · 저장소를 그대로 받은 모양)
     settings = _settings(tmp_path)
     folder = tmp_path / "mine"
     _write(folder, files)
@@ -401,7 +401,7 @@ def test_install_command_picks_build_for_this_pc_with_pinned_versions(tmp_path: 
     # 실행
     command = embedded_models.install_command("uv", "/venv/python", tmp_path / "c.txt")
 
-    # 확인: 이 PC에 맞는 PyTorch 버전을 uv가 고르고(auto), 버전은 고정, DENT 패키지는 잠금 파일대로
+    # 확인: 이 PC에 맞는 PyTorch 버전을 uv가 고르고(auto), 버전은 고정, TADA 패키지는 잠금 파일대로
     assert command[:3] == ["uv", "pip", "install"]
     assert command[command.index("--torch-backend") + 1] == "auto"
     assert command[command.index("--constraint") + 1] == str(tmp_path / "c.txt")

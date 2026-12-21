@@ -3,8 +3,8 @@
 import httpx
 import pytest
 
-from dent.system import huggingface as huggingface_service
-from dent.system.exceptions import ExternalServiceError, NotFoundError
+from tada.system import huggingface as huggingface_service
+from tada.system.exceptions import ExternalServiceError, NotFoundError
 from tests.system.helpers import HF_REPO, huggingface_transport, parquet_bytes
 
 

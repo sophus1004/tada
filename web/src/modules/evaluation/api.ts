@@ -160,14 +160,14 @@ export function emptyTrash(datasetId: number): Promise<ChangedRead> {
   return request('DELETE', `${BASE}/datasets/${datasetId}/trash`)
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
-/** 데이터셋의 가장 최근 도우미 실행과 되돌린 카드 번호들. */
+/** 데이터셋의 가장 최근 에이전트 실행과 되돌린 카드 번호들. */
 export function getHelper(datasetId: number, signal?: AbortSignal): Promise<HelperStateRead> {
   return request('GET', `${BASE}/datasets/${datasetId}/helper`, { signal })
 }
 
-/** 도우미 시작. 분석이 없거나 오래됐으면 먼저 다시 만든다. LLM이 없으면 422, 이미 도는 중이면 409. */
+/** 에이전트 시작. 분석이 없거나 오래됐으면 먼저 다시 만든다. LLM이 없으면 422, 이미 도는 중이면 409. */
 export function startHelper(datasetId: number): Promise<HelperRunRead> {
   return request('POST', `${BASE}/datasets/${datasetId}/helper`)
 }
@@ -177,7 +177,7 @@ export function answerHelperPermission(runId: number, approve: boolean): Promise
   return request('POST', `${BASE}/helper/${runId}/permission`, { body: { approve } })
 }
 
-/** 도우미가 끝난 뒤 남은 것 (지금 진단으로 센다). */
+/** 에이전트가 끝난 뒤 남은 것 (지금 진단으로 센다). */
 export function getHelperLeft(datasetId: number, signal?: AbortSignal): Promise<HelperLeftRead> {
   return request('GET', `${BASE}/datasets/${datasetId}/helper/left`, { signal })
 }
@@ -187,7 +187,7 @@ export function fixHelper(datasetId: number, keys: string[], adds?: FixAdds): Pr
   return request('POST', `${BASE}/datasets/${datasetId}/helper/fix`, { body: { keys, adds: adds ?? {} } })
 }
 
-/** 도우미가 바꾼 것을 되돌린다(eventId가 있으면 그 카드만). 도는 중이면 409. */
+/** 에이전트가 바꾼 것을 되돌린다(eventId가 있으면 그 카드만). 도는 중이면 409. */
 export function undoHelper(runId: number, eventId?: number): Promise<HelperUndoRead> {
   return request('POST', `${BASE}/helper/${runId}/undo`, { body: { event_id: eventId ?? null } })
 }

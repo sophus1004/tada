@@ -1,10 +1,23 @@
-# DENT
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img src="docs/brand/banner-light.svg" width="100%" alt="TADA · Train AI with Data Agents">
+</picture>
 
-DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 같은 문의가 한쪽에서는 ‘배송’, 다른 쪽에서는 ‘환불’로 분류됐다면, 두 문장을 찾아 나란히 확인하고 잘못된 분류를 고칠 수 있습니다.
+# TADA
+
+**AI에 가르칠 데이터, TADA에게 맡기세요.**
+
+TADA는 내 컴퓨터에서 실행하는 AI 데이터 에이전트입니다. 문의 분류가 뒤섞였거나 검색 문서에 서로 다른 규정이 있다면, 관련된 문장과 출처를 함께 살펴볼 수 있습니다. 반복 작업은 에이전트에 맡기고, 중요한 판단은 원문을 보면서 직접 내리세요.
 
 **[초보자용 안내](#초보자용-안내)** · **[개발자용 안내](#개발자용-안내)**
 
 ## 초보자용 안내
+
+### 먼저 체험해 보세요
+
+TADA를 켠 컴퓨터에서 **[예시로 체험하기](http://127.0.0.1:8000/demo/)** 를 열어 보세요. 예시를 고르고 **TADA 에이전트**를 열면 어떤 항목을 고칠 수 있는지 볼 수 있습니다. 데모는 브라우저 안에서만 실행됩니다. 실제 모델 학습과 외부 AI 호출은 모의 실행입니다.
+
+직접 설치하려면 [설치와 실행](#설치와-실행)을 먼저 따라 하세요. 실행 중인 [작업 공간](http://127.0.0.1:8000/)에서는 **새 작업**으로 내 파일을 가져오거나 기존 자료를 이어서 열 수 있습니다.
 
 ### 무엇을 할 수 있나요?
 
@@ -15,11 +28,23 @@ DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 �
 | AI와 나눈 대화 | [생성](docs/features.md#생성) | 지시와 맞지 않는 답변을 찾거나 답변 두 개를 비교합니다. |
 | AI가 일을 처리한 기록 | [평가](docs/features.md#평가) | 사람이 매긴 점수와 자동 채점 결과가 어디서 다른지 봅니다. |
 
+### 에이전트에게 맡기는 방법
+
+1. **자료 선택**에서 시작합니다. [데이터셋](http://127.0.0.1:8000/#/datasets)에서 **예시 · 회사 규정과 FAQ**를 열어 보세요. **진단**은 자료를 바꾸지 않습니다.
+2. **에이전트에게 맡기기**를 눌러 작업 범위와 진행 순서를 확인합니다. 홈에서 **에이전트 작업 계획**을 눌러도 최근 자료의 패널이 열립니다. 좁은 화면에서는 **에이전트**로 표시됩니다.
+3. **실행 시작**을 누르면 자동 수정이 반영될 수 있습니다. 잠금 표시가 있는 단계는 제안된 변경과 원문을 확인하고 승인하세요. 외부 AI를 사용하는 작업은 필요한 자료를 연결한 서버에 보내며 구독 사용량이나 API 비용이 발생합니다.
+4. 결과에서 변경 수와 보류 항목을 확인하세요. 직접 처리하려면 **수정 및 검토**를 여세요. 분류와 검색은 **학습 → 모델 및 평가**에서 학습 전후 결과를 비교할 수 있습니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-plan-dark.png">
+  <img src="docs/images/agent-plan-light.png" alt="회사 규정과 FAQ 데이터셋의 진단과 TADA 에이전트의 작업 계획">
+</picture>
+
 ### 처음이라면 예시 문서 150개를 파일로 받아 보세요
 
 내 파일이나 AI 계정 없이 따라 할 수 있습니다. **예시 찾기 → 사용 목적 선택 → 파일 만들기 → 내려받기** 순서입니다. 이 과정에서는 원본 문서를 고치거나 모델을 학습하지 않습니다.
 
-먼저 이 컴퓨터에서 DENT가 실행 중이어야 합니다. [데이터셋 열기](http://127.0.0.1:8000/#/datasets)가 안 되면 [설치와 실행](#설치와-실행)을 확인하세요. 아래 그림의 초록색 번호는 설명을 위해 덧붙였습니다.
+먼저 이 컴퓨터에서 TADA가 실행 중이어야 합니다. [데이터셋 열기](http://127.0.0.1:8000/#/datasets)가 안 되면 [설치와 실행](#설치와-실행)을 확인하세요.
 
 #### 예시 찾기
 
@@ -34,11 +59,11 @@ DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 �
 
 #### 문서만 내보내기
 
-**③** 진단 화면의 작업 목적에서 **색인용 문서 준비**를 고르세요. 검색에 쓸 문서만 모으는 선택지라 질문이 0개여도 괜찮습니다. **④** 오른쪽의 **바로 내보내기**를 누르세요.
+**③** 진단 화면의 작업 목적에서 **내 문서에서 찾아보기**를 고르세요. 검색에 쓸 문서만 모으는 선택지라 질문이 0개여도 괜찮습니다. **④** **색인용 문서 받기**를 누르세요.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/step-goal-dark.png">
-  <img src="docs/images/step-goal-light.png" alt="③ 색인용 문서 준비를 고르고 ④ 바로 내보내기를 누릅니다.">
+  <img src="docs/images/step-goal-light.png" alt="내 문서에서 찾아보기에서 색인용 문서 받기를 누릅니다.">
 </picture>
 
 #### 파일 만들기
@@ -63,7 +88,7 @@ DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 �
 
 1. [홈](http://127.0.0.1:8000/)에서 **새 작업**을 누르고 자료 유형을 고릅니다. 파일을 열고 문장이나 질문이 어느 열에 있는지 확인한 뒤 가져오세요.
 2. **진단**에서 추천한 항목을 열어 어떤 문제가 있는지 살펴봅니다. 진단을 여는 것만으로 데이터가 바뀌지는 않습니다.
-3. **수정 및 검토**에서 직접 고치거나 **AI 도우미**를 실행합니다. 도우미는 데이터를 바꿀 수 있으니 실행 전에 대상과 범위를 확인하세요.
+3. **수정 및 검토**에서 직접 고치거나 **에이전트에게 맡기기**로 작업 계획을 엽니다. 에이전트는 데이터를 바꿀 수 있으니 실행 전에 대상과 범위를 확인하세요.
 4. **내보내기**에서 목적을 선택합니다. 분류와 검색은 **학습**으로 바로 넘어갈 수도 있습니다. [분할과 학습 따라 하기](docs/features.md#분할부터-모델-비교까지)
 
 [작업 기록](http://127.0.0.1:8000/#/jobs)에서 진행 상황을 볼 수 있습니다. 다시 열 때는 홈의 **이어서 열기**를 이용하세요.
@@ -113,11 +138,11 @@ DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 �
 
 [질문 생성 범위와 학습 조건 자세히 보기](docs/features.md#핵심-사실에서-학습까지)
 
-### ChatGPT 구독으로 AI 도우미 사용하기
+### ChatGPT 구독으로 TADA 에이전트 사용하기
 
-1. DENT를 실행한 컴퓨터에서 [설정 → 시스템 모델](http://127.0.0.1:8000/#/settings/models)을 엽니다.
-2. **LLM → ChatGPT 구독 → Continue with ChatGPT**를 누르고 OpenAI 화면에서 DENT의 구독 사용을 승인합니다.
-3. 돌아온 화면에서 모델을 고르고 **기본 LLM으로 사용**을 누릅니다. **ChatGPT 구독 사용 중**이 표시되면 도우미에서 사용할 수 있습니다.
+1. TADA를 실행한 컴퓨터에서 [설정 → 시스템 모델](http://127.0.0.1:8000/#/settings/models)을 엽니다.
+2. **LLM → ChatGPT 구독 → Continue with ChatGPT**를 누르고 OpenAI 화면에서 TADA의 구독 사용을 승인합니다.
+3. 돌아온 화면에서 모델을 고르고 **기본 LLM으로 사용**을 누릅니다. **ChatGPT 구독 사용 중**이 표시되면 에이전트에서 사용할 수 있습니다.
 
 로그인만 하면 기존 기본 모델이 유지됩니다. 구독으로 처리하는 요청은 작업에 필요한 데이터를 OpenAI에 보내며, 계정 한도와 추가 크레딧 설정이 적용됩니다. [사용량 관리](https://chatgpt.com/settings/usage)에서 확인하세요. 한도에 도달하면 유료 API로 자동 전환하지 않습니다. [연결 변경과 문제 해결](docs/setup.md#chatgpt-구독-연결)
 
@@ -125,10 +150,27 @@ DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 �
 
 ## 개발자용 안내
 
-[![확인](https://github.com/sophus1004/dent/actions/workflows/ci.yml/badge.svg)](https://github.com/sophus1004/dent/actions/workflows/ci.yml)
+[![확인](https://github.com/sophus1004/tada/actions/workflows/ci.yml/badge.svg)](https://github.com/sophus1004/tada/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
 [![OS](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](docs/setup.md#지원-환경)
+
+### 동작 구조
+
+```mermaid
+flowchart LR
+  A[문서 · 표 · 대화 · 실행 기록] --> B[가져오기와 진단]
+  B --> C[에이전트 작업 계획]
+  B --> D[직접 검토]
+  C --> E[규칙 · 모델 · LLM]
+  E -->|승인 필요| D
+  E -->|자동 처리| F[변경 이력과 결과]
+  D --> F
+  F --> G[내보내기]
+  F -->|분류 · 검색| H[학습과 성능 비교]
+```
+
+브라우저에서 요청한 작업은 FastAPI와 작업 실행기가 처리합니다. PostgreSQL은 데이터와 작업 상태를, 기본 `storage/` 폴더는 내장 DB, 모델, 업로드와 내보낸 파일을 보관합니다. [API 문서](http://127.0.0.1:8000/api/docs)에서 요청 형식과 응답을 확인하세요. [검색·학습 상세 안내](docs/features.md#검색)와 [설정 및 LAN 접속](docs/setup.md)도 참고하세요.
 
 ### 설치와 실행
 
@@ -137,12 +179,12 @@ DENT는 AI가 공부할 자료를 정리하는 도구입니다. 예를 들어 �
 처음 설치할 때는 기본 브랜치인 `main`을 받아 다음 명령을 순서대로 실행하세요.
 
 ```bash
-git clone https://github.com/sophus1004/dent.git
-cd dent
+git clone https://github.com/sophus1004/tada.git
+cd tada
 uv sync --locked
 pnpm --dir web install --frozen-lockfile
 pnpm --dir web build
-uv run dent
+uv run tada
 ```
 
 기본 주소는 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)입니다. 실행 후 터미널을 닫아도 서버는 계속 동작합니다. [초보자용 예제 시작](#처음이라면-예시-문서-150개를-파일로-받아-보세요)
@@ -150,11 +192,13 @@ uv run dent
 [같은 공유기의 다른 PC에서 열기](docs/setup.md#같은-공유기의-다른-pc에서-열기)를 설정하면 실행할 때 공유기 접속 주소도 표시됩니다. 별도 로그인 없이 데이터를 편집할 수 있으므로 신뢰하는 기기만 있는 네트워크에서 켜세요.
 
 <details>
-<summary><b>기존 설치를 최신 main으로 업데이트하기</b></summary>
+<summary><b>DENT에서 TADA로 이전하거나 최신 main으로 업데이트하기</b></summary>
 
 저장소 폴더에서 `git status`로 개인 작업을 확인하고 변경 사항을 먼저 보관하세요. 기존 브랜치에서 `uv run dent stop`으로 서버를 종료하고 DB와 업로드 파일, 학습한 모델을 백업하세요. 기본 저장 폴더는 `storage/`입니다.
 
 ```bash
+# 기존 DENT 저장소를 직접 복제한 경우에만 주소를 변경합니다. 포크는 기존 주소를 유지하세요.
+git remote set-url origin https://github.com/sophus1004/tada.git
 git fetch origin
 git switch main
 git pull --ff-only origin main
@@ -165,16 +209,18 @@ pnpm --dir web build
 
 별도 설치한 모델 패키지를 유지하기 위해 `--inexact`를 사용합니다. **외부 PostgreSQL**을 쓰면 [외부 DB 설정](docs/setup.md#설정)에 따라 `uv run alembic upgrade head`를 먼저 실행하세요. 내장 DB는 시작할 때 스키마를 갱신합니다.
 
-마지막으로 `uv run dent`로 서버를 다시 실행하세요.
+마지막으로 `uv run tada`로 서버를 다시 실행하세요. 이전 명령 `uv run dent`도 같은 서버에 연결됩니다. 로컬 폴더는 기존 이름을 유지해도 됩니다. 폴더를 옮겼다면 가상환경과 절대경로 설정을 확인하세요.
+
+Python 배포명은 `tada-data-agents`, 코드의 가져오기 경로는 `tada`입니다. 이전 `dent` 모듈을 가져오는 개인 스크립트는 수정해야 합니다. DB 이름, 모델의 `dent.json`과 `dent-version.json`, 데이터 분할 기준, 브라우저 저장 키는 호환성을 위해 유지합니다. 상태 확인 주소 `/healthz`의 `app`도 기존 런처에 맞춰 `dent`로 남습니다.
 
 </details>
 
 | 명령 | 용도 |
 |---|---|
-| `uv run dent` | 서버 실행과 브라우저 열기 |
-| `uv run dent status` | 서버, 모델, 작업 실행기 상태 확인 |
-| `uv run dent logs` | 로그 보기. `Ctrl+C`로 보기 종료 |
-| `uv run dent stop` | 서버와 내장 DB 종료 |
+| `uv run tada` | 서버 실행과 브라우저 열기 |
+| `uv run tada status` | 서버, 모델, 작업 실행기 상태 확인 |
+| `uv run tada logs` | 로그 보기. `Ctrl+C`로 보기 종료 |
+| `uv run tada stop` | 서버와 내장 DB 종료 |
 
 ### 구조와 데이터 저장
 
@@ -183,9 +229,9 @@ pnpm --dir web build
 | [작업 공간](http://127.0.0.1:8000/) | [web/src](web/src) | Vue 기반 UI. 데이터셋과 작업 기록은 서버에, 즐겨찾기와 최근 열었던 화면은 브라우저에 저장합니다. |
 | [데모](http://127.0.0.1:8000/demo/) | [web/demo](web/demo) | 브라우저의 IndexedDB에 별도로 저장하며 학습을 시뮬레이션합니다. |
 | [스튜디오](http://127.0.0.1:8000/studio/) | [web/src/studio](web/src/studio) | LLM과 워크플로우를 설계합니다. 배포와 실행 기록은 준비 중입니다. |
-| 서버 | [src/dent](src/dent) | FastAPI가 웹 빌드와 `/api/v1`을 제공합니다. 작업 실행기가 가져오기, 분석, 학습, 내보내기를 처리합니다. |
+| 서버 | [src/tada](src/tada) | FastAPI가 웹 빌드와 `/api/v1`을 제공합니다. 작업 실행기가 가져오기, 분석, 학습, 내보내기를 처리합니다. |
 
-유형별 처리는 [modules](src/dent/modules), 공통 작업과 분할 로직은 [system](src/dent/system), DB 스키마 변경은 [migrations](migrations)에 있습니다. 기본 데이터 경로는 `storage/`입니다. [환경 변수와 외부 PostgreSQL](docs/setup.md#설정)
+유형별 처리는 [modules](src/tada/modules), 공통 작업과 분할 로직은 [system](src/tada/system), DB 스키마 변경은 [migrations](migrations)에 있습니다. 기본 데이터 경로는 `storage/`입니다. [환경 변수와 외부 PostgreSQL](docs/setup.md#설정)
 
 ### 모델 연결
 

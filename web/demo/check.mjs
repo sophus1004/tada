@@ -13,7 +13,7 @@ try {
   const { parseData, normalize, seed } = await server.ssrLoadModule('/demo/data.js')
   const { analyze, update, undo, state, route, canUndo, comparable, sections } =
     await server.ssrLoadModule('/demo/store.js')
-  const load = (path) => readFile(new URL('../../src/dent/modules/' + path, import.meta.url), 'utf8')
+  const load = (path) => readFile(new URL('../../src/tada/modules/' + path, import.meta.url), 'utf8')
   const { helperPlan, helperRun } = await server.ssrLoadModule('/demo/helper.js')
   const { splitPlan, connected, overlaps } = await server.ssrLoadModule('/demo/searchSplits.js')
   const { negativeStats, negativeFinder } = await server.ssrLoadModule('/demo/helperSearch.js')
@@ -278,7 +278,7 @@ try {
   const previousRow = { ...docs[0], title: '수정한 제목' }
   update('먼저 저장한 변경', [previousRow])
   const savedChanges = JSON.stringify(state.changes.search)
-  const event = update('도우미', searchPlan.items, { helper: searchPlan.summary })
+  const event = update('에이전트', searchPlan.items, { helper: searchPlan.summary })
   assert.equal(Object.keys(event.before).length, 153)
   assert.equal(state.events[0].helper.changed, 153)
   assert(!canUndo(state.events[1]))
@@ -299,7 +299,7 @@ try {
   assert.equal(JSON.parse(strFromU8(zip['corpus.jsonl'])).text, '공통')
   assert.equal(JSON.parse(strFromU8(zip['queries.jsonl']).split('\n')[0]).metadata.source, 'synthetic')
   console.log(
-    '도우미 4종 전체 실행·중지·재실행·복구, 진단, 문서 변경 미리보기, 정답과 동일한 오답 ' +
+    '에이전트 4종 전체 실행·중지·재실행·복구, 진단, 문서 변경 미리보기, 정답과 동일한 오답 ' +
       wrong.length +
       '건, 학습 조건, 복구, 평가, CSV, BEIR 검증 통과',
   )

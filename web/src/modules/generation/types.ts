@@ -45,7 +45,7 @@ export type GradeKind = 'any' | 'warn_any' | 'rate' | 'share' | 'none'
 // 고치는 쪽
 export type Who = 'rule' | 'decision_model' | 'llm' | 'human'
 
-// 검토 결정 (rewrite · answer는 LLM이 연결돼 있어야 한다). flip은 선호 쌍 뒤집기, pair는 도우미의 비교 만들기
+// 검토 결정 (rewrite · answer는 LLM이 연결돼 있어야 한다). flip은 선호 쌍 뒤집기, pair는 에이전트의 비교 만들기
 export type Action = 'drop' | 'keep' | 'mask' | 'cut' | 'rewrite' | 'answer' | 'flip' | 'pair'
 
 // 원본 모양: 대화 목록 · ShareGPT · Alpaca · 턴마다 칸 · 선호(고른 · 버린 응답) · 두 응답 + 선호 점수
@@ -470,7 +470,7 @@ export interface ExportPreviewRead {
   blocked: boolean
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
 export type { HelperStateRead } from '@/system/types'
 

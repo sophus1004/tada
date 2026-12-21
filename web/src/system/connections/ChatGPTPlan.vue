@@ -239,7 +239,7 @@ onMounted(() => {
           >
         </div>
         <p class="text-muted-foreground">
-          기본 LLM으로 선택하면 도우미와 스튜디오에서 이 구독을 사용합니다. 한도에 도달해도 유료 API로 전환하지
+          기본 LLM으로 선택하면 에이전트와 스튜디오에서 이 구독을 사용합니다. 한도에 도달해도 유료 API로 전환하지
           않습니다.
         </p>
         <p v-if="current && current.provider !== 'chatgpt'" class="text-warning-ink">
@@ -261,7 +261,7 @@ onMounted(() => {
           <DialogTitle>ChatGPT 구독을 연결했습니다</DialogTitle>
           <DialogDescription
             >선택한 작업의 데이터가 OpenAI로 전송되고, 지원되는 요청은 ChatGPT 사용량을 차감합니다. 계정에서 추가 크레딧
-            사용을 허용한 경우 크레딧도 소진될 수 있습니다. 사용량 관리에서 DENT 한도와 크레딧 설정을
+            사용을 허용한 경우 크레딧도 소진될 수 있습니다. 사용량 관리에서 TADA 한도와 크레딧 설정을
             확인하세요.</DialogDescription
           >
         </DialogHeader>

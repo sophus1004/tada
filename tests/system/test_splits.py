@@ -2,10 +2,10 @@
 
 import pytest
 
-from dent.system import splits
-from dent.system.exceptions import InvalidInputError
-from dent.system.models import TrainingRole
-from dent.system.splits import Amount, Unit
+from tada.system import splits
+from tada.system.exceptions import InvalidInputError
+from tada.system.models import TrainingRole
+from tada.system.splits import Amount, Unit
 
 
 def test_split_puts_about_the_share_in_eval_and_is_stable():

@@ -1,19 +1,19 @@
 <!--
-  스튜디오의 틀: DENT와 따로 된 서비스(/studio/, 자기 탭). DENT 사이드바 · ⌘K 없이 자기 머리만 둔다.
-    머리  작업 공간과 같은 메뉴: 스튜디오 표식 · DENT 스튜디오 · 길잡이(워크플로우 · 실행 기록 · 사람 확인 · 모델 · 키)
-          · 로드된 버전(DENT와 같은 값) · LLM 연결 상태(누르면 DENT의 설정 › 시스템 모델을 새 탭으로) · DENT ↗(새 탭)
+  스튜디오의 틀: TADA와 따로 된 서비스(/studio/, 자기 탭). TADA 사이드바 · ⌘K 없이 자기 머리만 둔다.
+    머리  작업 공간과 같은 메뉴: 스튜디오 표식 · TADA Studio · 길잡이(워크플로우 · 실행 기록 · 사람 확인 · 모델 · 키)
+          · 로드된 버전(TADA와 같은 값) · LLM 연결 상태(누르면 TADA의 설정 › 시스템 모델을 새 탭으로) · TADA ↗(새 탭)
     본문  고른 화면(RouterView)
-  모델 정보(버전 · 점수 · 파일 · 로드됨)는 DENT와 같은 API에서 읽는다.
+  모델 정보(버전 · 점수 · 파일 · 로드됨)는 TADA와 같은 API에서 읽는다.
 -->
 <script setup lang="ts">
 import { ArrowUpRight } from '@lucide/vue'
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 
-import { DENT_URL } from '@/system/apps'
+import { TADA_URL } from '@/system/apps'
 import { openConnectionSettings } from '@/system/connections/connections'
 import { fileSize } from '@/system/format'
-import DentLogo from '@/system/layout/DentLogo.vue'
+import TadaLogo from '@/system/layout/TadaLogo.vue'
 import StudioLogo from '@/system/layout/StudioLogo.vue'
 import { loadedCount, loadedMemory, startLoadedPolling } from '@/system/models/loaded'
 import { checkedOnce, isConnected, readiness } from '@/system/readiness'
@@ -44,10 +44,10 @@ onMounted(startLoadedPolling)
       <RouterLink
         :to="{ name: 'studio-flows' }"
         class="flex items-center gap-[7px] whitespace-nowrap"
-        aria-label="DENT 스튜디오"
+        aria-label="TADA Studio"
       >
         <StudioLogo class="size-6" />
-        <span class="text-meta font-bold tracking-[0.02em] text-(--studio-bar-muted)">DENT</span>
+        <span class="text-meta font-bold tracking-[0.02em] text-(--studio-bar-muted)">TADA</span>
         <b class="text-[16px] font-extrabold tracking-[-0.02em]">스튜디오</b>
       </RouterLink>
 
@@ -78,13 +78,13 @@ onMounted(startLoadedPolling)
         </button>
         <a v-if="usingChatGPT" href="https://chatgpt.com/settings/usage" class="text-meta" target="_blank" rel="noreferrer">사용량 관리 ↗</a>
         <a
-          :href="DENT_URL"
+          :href="TADA_URL"
           target="_blank"
           rel="noopener"
           class="inline-flex h-7 items-center gap-1.5 rounded-md border border-(--studio-bar-line) px-2.5 text-ui font-semibold whitespace-nowrap transition-colors hover:bg-(--studio-bar-hover)"
-          data-action="studio-dent"
+          data-action="studio-tada"
         >
-          <DentLogo class="size-3.5" />DENT<ArrowUpRight class="size-3.5 text-(--studio-bar-muted)" />
+          <TadaLogo class="size-3.5" />TADA<ArrowUpRight class="size-3.5 text-(--studio-bar-muted)" />
         </a>
       </span>
     </header>

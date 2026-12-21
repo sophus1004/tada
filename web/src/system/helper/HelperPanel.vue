@@ -1,7 +1,7 @@
 <!--
-  도우미 창: 데이터셋 화면 오른쪽에 붙는다(상단 바 [도우미] · ⌘J).
-  도우미는 채팅이 아니다. 진단을 읽고, 스스로 묻고 답하며, 규칙 · 판정 모델 · LLM으로 데이터를 고친다. 이 창은 그 일을 실시간으로 보인다.
-    머리     도우미 · 상태(돌리는 중 n/7 · 허락 기다림 · 끝남 · 막힘 · 멈춤 · 실패) · [멈추기] 또는 [시작] · 닫기
+  에이전트 창: 데이터셋 화면 오른쪽에 붙는다(상단 바 [에이전트] · ⌘J).
+  에이전트는 채팅이 아니다. 진단을 읽고, 스스로 묻고 답하며, 규칙 · 판정 모델 · LLM으로 데이터를 고친다. 이 창은 그 일을 실시간으로 보인다.
+    머리     에이전트 · 상태(돌리는 중 n/7 · 허락 기다림 · 끝남 · 막힘 · 멈춤 · 실패) · [멈추기] 또는 [시작] · 닫기
              막힘 = 문에 걸림: 앞 단계에 심각이 남아 허락 · 다음 흐름으로 가지 않았다(그 단계는 빨강 막힘, 남은 문제 카드)
              바꿈 · 보류 · LLM 토큰 · 판정 모델 · 걸린 시간 · 모델
     진행 점  0~7 (끝남 ✓ · 지금 보라 · 허락 호박 · 막힘 빨강)
@@ -10,7 +10,7 @@
     보고     실행 끝(과 AI로 고치기 끝)의 보고 카드. 끝난 뒤에는 가장 최근 보고를 펼친다.
     남은 것  끝난 뒤 단계 줄 아래(HelperLeft): 세 상자 · 고른 것을 [AI로 고치기] → 같은 실행에 'AI로 고치기' 무리가 붙는다
     바닥     바뀐 것 n · [이번 실행 전부 되돌리기] (도는 중에는 막힘)
-  처음(실행 없음)에는 한 번 실행의 단계와 필요한 연결(LLM · 판정 모델), [시작]을 보인다. 모듈이 실행 설정 카드(api.settingsCard)를 주면 처음에는 그 카드와 [시작], 단계 옆에 그 단계의 값을 보인다.
+  처음(실행 없음)에는 한 번 실행의 단계와 필요한 연결(LLM · 판정 모델), [시작]을 보인다. 모듈이 작업 계획 카드(api.settingsCard)를 주면 처음에는 그 카드와 [시작], 단계 옆에 그 단계의 값을 보인다.
   끝난 뒤에는 머리의 [설정] · 허락 카드의 [설정]으로 카드를 다시 연다(도는 동안은 닫는다).
   단계에 무리(stage)가 있으면 무리 머리 줄을 넣고, 무리 안 단계가 모두 끝나면 '끝 · 바꿈 n' 한 줄로 접는다(누르면 펼침).
   상태 읽기와 1초마다 이어 읽기는 useHelper가 한다. 시작 · 되돌리기 · 허락은 모듈이 api로 넘긴다(모든 모듈이 같이 쓴다).
@@ -64,16 +64,17 @@ import { GRADES, type Grade } from '@/system/diagnosis/grades'
 import HelperEvent from '@/system/helper/HelperEvent.vue'
 import HelperLeft from '@/system/helper/HelperLeft.vue'
 import { isHelperFolded, isHelperOverlaid, setHelperFolded } from '@/system/helper/helperSignals'
+import TadaLogo from '@/system/layout/TadaLogo.vue'
 import { remPx } from '@/system/layout/rem'
 import { useHelper, type HelperApi, type PlanStep } from '@/system/helper/useHelper'
 
 const props = defineProps<{
   datasetId: number
-  // 모듈의 도우미 API (시작 · 되돌리기 · 허락 · 보류의 [정하기] 주소)
+  // 모듈의 에이전트 API (시작 · 되돌리기 · 허락 · 보류의 [정하기] 주소)
   api: HelperApi
   // 처음 화면에 보일 한 번 실행의 단계 (백엔드의 initial_steps와 같은 순서)
   planSteps: PlanStep[]
-  // 창 머리의 이름 (예: 데이터 도우미 · 학습 도우미). 없으면 '도우미'
+  // 창 머리의 이름 (예: 데이터 에이전트 · 학습 에이전트). 없으면 '에이전트'
   title?: string
 }>()
 
@@ -102,9 +103,9 @@ const RAIL_REM = 3.25
 const FULL_DOT_LIMIT = 14
 
 const STATE_WORDS: Record<string, { word: string; tone: string }> = {
-  running: { word: '돌리는 중', tone: 'text-accent-foreground bg-accent' },
-  asking: { word: '허락 기다림', tone: 'text-warning-ink bg-warning/10' },
-  done: { word: '끝남', tone: 'text-success-ink bg-success/10' },
+  running: { word: '실행 중', tone: 'text-accent-foreground bg-accent' },
+  asking: { word: '승인 대기', tone: 'text-warning-ink bg-warning/10' },
+  done: { word: '완료', tone: 'text-success-ink bg-success/10' },
   stopped: { word: '멈춤', tone: 'text-muted-foreground bg-muted' },
   failed: { word: '실패', tone: 'text-danger-ink bg-danger/10' },
 }
@@ -191,7 +192,7 @@ const isOverlayOpen = computed(() => !isBeside.value && !isHelperFolded.value)
 // 겹칠 때 이 창의 자리: 본문을 35rem에 멈추고 남는 폭(레일보다 좁아지면 레일 폭). 레일은 이 자리의 오른쪽 끝에 선다.
 const overlaySlot = computed(() => Math.max(RAIL_REM * oneRem.value, room.value - MAIN_MIN_REM * oneRem.value))
 
-// 상단 바 [도우미] · ⌘J가 레일을 펴게 겹쳐 있는지 알린다.
+// 상단 바 [에이전트] · ⌘J가 레일을 펴게 겹쳐 있는지 알린다.
 watch(isBeside, (beside) => (isHelperOverlaid.value = !beside), { immediate: true })
 onBeforeUnmount(() => (isHelperOverlaid.value = false))
 
@@ -222,7 +223,7 @@ function railDotTone(status: string): string {
   return 'bg-muted shadow-[inset_0_0_0_1px_var(--border-strong)]'
 }
 const body = useTemplateRef<HTMLElement>('body')
-// 실행 설정 카드를 다시 열었는지 (끝난 뒤 · 허락 중) · 카드가 알려 준 단계마다의 값 (처음 화면의 단계 옆)
+// 작업 계획 카드를 다시 열었는지 (끝난 뒤 · 허락 중) · 카드가 알려 준 단계마다의 값 (처음 화면의 단계 옆)
 const settingsOpen = ref(false)
 const planValues = ref<Record<string, string>>({})
 
@@ -245,14 +246,14 @@ const clock = setInterval(() => {
 onBeforeUnmount(() => clearInterval(clock))
 
 const llmConnected = computed(() => isConnected('llm'))
-// 시작에 필요한 연결이 있는지 (LLM이 필요 없는 도우미는 늘 있다)
+// 시작에 필요한 연결이 있는지 (LLM이 필요 없는 에이전트는 늘 있다)
 const canStartConnected = computed(() => props.api.needsLlm === false || llmConnected.value)
 const decisionModelConnected = computed(() => isConnected('decision_model'))
 // 문에 걸려 끝난 실행 (AI로 고치기를 붙여 끝나면 까닭이 지워져 끝남으로 돌아간다)
 const isBlocked = computed(
   () => run.value?.status === 'done' && Boolean(run.value.error) && run.value.steps.some((step) => step.status === 'blocked'),
 )
-// 남은 것을 보일 때: 실행이 끝났을 때(돌거나 허락을 기다리는 동안은 숨긴다). 남은 것이 없는 도우미(학습)는 늘 숨긴다.
+// 남은 것을 보일 때: 실행이 끝났을 때(돌거나 허락을 기다리는 동안은 숨긴다). 남은 것이 없는 에이전트(학습)는 늘 숨긴다.
 const showsLeft = computed(
   () => props.api.hasLeft !== false && Boolean(run.value) && !['running', 'asking'].includes(run.value?.status ?? ''),
 )
@@ -344,12 +345,12 @@ function dotTone(step: HelperStep): string {
 function factChips(step: HelperStep): { key: string; icon?: LucideIcon; text: string; tone?: string }[] {
   const facts = step.facts ?? {}
   const chips = []
-  // 누구의 일인지 (학습 도우미가 데이터 도우미의 일을 함께 돌릴 때)
+  // 누구의 일인지 (학습 에이전트가 데이터 에이전트의 일을 함께 돌릴 때)
   if (facts.who) {
     chips.push({
       key: 'who',
       icon: facts.who === '학습' ? GraduationCap : Database,
-      text: `${String(facts.who)} 도우미`,
+      text: `${String(facts.who)} 에이전트`,
       tone: 'bg-accent text-accent-foreground',
     })
   }
@@ -377,7 +378,7 @@ function deltaGrade(step: HelperStep): Grade {
     ref="rail"
     class="sticky top-[52px] z-20 flex h-[calc(100vh-52px)] shrink-0 justify-end transition-[width] duration-200 ease-out motion-reduce:transition-none"
     :style="{ width: `${overlaySlot}px` }"
-    aria-label="도우미 (접힘)"
+    aria-label="에이전트 (접힘)"
     data-helper-rail
   >
     <div class="flex h-full w-13 flex-col items-center gap-2 border-l bg-card py-2.5">
@@ -388,7 +389,7 @@ function deltaGrade(step: HelperStep): Grade {
             variant="quiet"
             size="icon"
             class="bg-accent text-accent-foreground hover:bg-accent"
-            aria-label="도우미 펼치기"
+            aria-label="에이전트 펼치기"
             :aria-expanded="isOverlayOpen"
             data-action="helper-unfold"
             @click="setHelperFolded(!isHelperFolded)"
@@ -396,7 +397,7 @@ function deltaGrade(step: HelperStep): Grade {
             <Sparkles />
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="left">{{ isOverlayOpen ? '접기 · Esc' : '도우미 펼치기' }}</TooltipContent>
+        <TooltipContent side="left">{{ isOverlayOpen ? '접기 · Esc' : '에이전트 펼치기' }}</TooltipContent>
       </Tooltip>
       <LoaderCircle v-if="run?.status === 'running'" class="size-3.5 animate-spin text-primary" aria-label="돌리는 중" />
       <Hand v-else-if="run?.status === 'asking'" class="size-3.5 text-warning" aria-label="허락 기다림" />
@@ -431,12 +432,12 @@ function deltaGrade(step: HelperStep): Grade {
         : 'fixed top-[52px] right-0 bottom-0 z-30 w-[min(23rem,calc(100vw-4rem))] shadow-(--shadow-pop)'
     "
     :style="isBeside ? { width: `${panelWidth}px` } : undefined"
-    aria-label="도우미"
+    aria-label="에이전트"
     :data-helper-panel="isBeside ? 'beside' : 'over'"
   >
     <div class="grid gap-2 border-b bg-linear-to-r from-accent/60 to-card px-4 pt-4 pb-3">
       <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 text-[17px] font-bold"><Sparkles class="size-4 text-primary" />{{ title ?? '도우미' }}</span>
+        <span class="inline-flex items-center gap-1.5 text-[16px] font-bold break-keep"><TadaLogo class="size-5" :working="isRunning" />{{ title ?? 'TADA 에이전트' }}</span>
         <Tooltip v-if="stateWord && run">
           <TooltipTrigger as-child>
             <span
@@ -459,7 +460,7 @@ function deltaGrade(step: HelperStep): Grade {
                 type="button"
                 variant="quiet"
                 size="icon-sm"
-                aria-label="실행 설정"
+                aria-label="작업 계획"
                 :aria-pressed="settingsOpen"
                 data-action="helper-settings"
                 @click="settingsOpen ? (settingsOpen = false) : openSettings()"
@@ -467,7 +468,7 @@ function deltaGrade(step: HelperStep): Grade {
                 <SlidersHorizontal />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>실행 설정</TooltipContent>
+            <TooltipContent>작업 계획</TooltipContent>
           </Tooltip>
           <Button
             v-if="isRunning"
@@ -585,6 +586,12 @@ function deltaGrade(step: HelperStep): Grade {
       </div>
 
       <div v-else-if="!run" class="pt-3" data-helper-empty>
+        <p class="mb-3 text-ui leading-relaxed text-muted-foreground">
+          시작하면 아래 범위에서 작업이 진행됩니다. 자동 수정은 데이터에 바로 반영될 수 있습니다.
+          <template v-if="(api.intro?.connections ?? ['llm']).includes('llm')">
+            외부 AI를 사용하면 필요한 자료가 전송되고 사용량이 발생합니다.
+          </template>
+        </p>
         <component
           :is="api.settingsCard"
           v-if="api.settingsCard"
@@ -611,7 +618,11 @@ function deltaGrade(step: HelperStep): Grade {
             </span>
           </dd>
         </dl>
-        <ol class="m-0 mt-4 grid list-none gap-1 p-0">
+        <h3 v-if="planSteps.length" class="mt-5 mb-1 text-ui font-semibold">진행 순서</h3>
+        <p v-if="planSteps.some(step => step.permission)" class="mb-2 text-meta text-muted-foreground">
+          <Lock class="inline size-3" /> 표시가 있는 단계에서 승인을 요청합니다.
+        </p>
+        <ol class="m-0 grid list-none gap-1 p-0">
           <li
             v-for="(planStep, index) in planSteps"
             :key="planStep.title"

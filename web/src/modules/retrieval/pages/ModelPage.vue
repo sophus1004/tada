@@ -6,7 +6,7 @@
              순위 k/N(같은 데이터) · 1위와 견줌([견주기]) · 설정 한 줄 · 버전 로드 한 줄(LoadBar)
     정답 순위 1위 · 2~3위 · 4~10위 · 11~100위 · 100위 밖: 이 버전 · 베이스   |   묶음별 [질의 길이 | 문서 무리]: 질의 · nDCG@10 · Recall@10 · 놓침
     평가 결과 평가 질의마다 정답 순위 · 베이스 · 위 1 문서(ResultsCard), 줄을 누르면 오른쪽 패널(ResultPanel: 위 10)
-    학습     설정(학습 도우미의 값 · 직접 정한 칸) · 에폭 · 메모리 확인 · 데이터 · 손실 곡선 · 검증 nDCG@10
+    학습     설정(학습 에이전트의 값 · 직접 정한 칸) · 에폭 · 메모리 확인 · 데이터 · 손실 곡선 · 검증 nDCG@10
     파일     체크포인트 · 문서 벡터 · 남길 수 k [바꾸기](KeepFilesDialog) · 지우기(버전 #n 파일 · 모든 버전 [체크포인트만] [기록까지])
   리더보드 값(지표 · 시간 · 메모리 · 지문)은 모델 그래프(useBoard), 정답 순위 · 곡선 · 설정 · 베이스는 학습 상태(useTraining)에서 읽는다.
   두 칸 · 학습/파일 나란히는 놓인 칸이 52rem 넘을 때(@container). 기록까지 지우면 순위 표로 돌아간다.
@@ -509,7 +509,7 @@ async function removeChosen(): Promise<void> {
               <SlidersHorizontal class="size-4 text-muted-foreground" />학습
             </h2>
             <span class="text-meta text-muted-foreground">{{
-              manualKeys.size ? `직접 ${manualKeys.size}칸 · 나머지 학습 도우미` : '학습 도우미가 정함'
+              manualKeys.size ? `직접 ${manualKeys.size}칸 · 나머지 학습 에이전트` : '학습 에이전트가 정함'
             }}</span>
           </div>
           <dl class="m-0 grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-[18px] py-3 text-ui">

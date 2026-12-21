@@ -3,7 +3,7 @@
 from alembic import command
 from alembic.config import Config
 
-from dent.system.checks import ALEMBIC_INI
+from tada.system.checks import ALEMBIC_INI
 
 
 def test_models_match_migrations(migrated_database):

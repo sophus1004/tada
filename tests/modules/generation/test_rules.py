@@ -1,7 +1,7 @@
 """검사 규칙 테스트 (DB 없이): 대화 하나를 재 문제 표시를 남기는지, 오탐을 피하는지, 가리기 · 자르기, 등급."""
 
-from dent.modules.generation import rules
-from dent.modules.generation.rules import CheckKey
+from tada.modules.generation import rules
+from tada.modules.generation.rules import CheckKey
 from tests.modules.generation.helpers import CLEAN, conversation
 
 

@@ -8,15 +8,15 @@ import json
 import pytest
 from sqlalchemy import func, select
 
-from dent.modules.generation import importing
-from dent.modules.generation import service as generation_service
-from dent.modules.generation.jobs import run_import_job
-from dent.modules.generation.models import Pair, Prompt, Response
-from dent.modules.generation.rules import CheckKey
-from dent.modules.generation.schemas import ImportCreate
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import ImportStatus
+from tada.modules.generation import importing
+from tada.modules.generation import service as generation_service
+from tada.modules.generation.jobs import run_import_job
+from tada.modules.generation.models import Pair, Prompt, Response
+from tada.modules.generation.rules import CheckKey
+from tada.modules.generation.schemas import ImportCreate
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import ImportStatus
 from tests.modules.generation.helpers import (
     CLEAN,
     conversation,

@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from dent.modules.retrieval import rerank
-from dent.modules.retrieval.schemas import SearchPreviewCreate
-from dent.modules.retrieval.search_index import Match
-from dent.modules.retrieval.search_order import Order
+from tada.modules.retrieval import rerank
+from tada.modules.retrieval.schemas import SearchPreviewCreate
+from tada.modules.retrieval.search_index import Match
+from tada.modules.retrieval.search_order import Order
 from tests.modules.retrieval.test_combined import PARTS, prepare
 
 

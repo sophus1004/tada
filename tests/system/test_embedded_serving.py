@@ -9,11 +9,11 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.system import embedded_models, embedded_serving, jobs, serving
-from dent.system.config import Settings
-from dent.system.db import get_sessionmaker
-from dent.system.devices import Device
-from dent.system.embedded_models import (
+from tada.system import embedded_models, embedded_serving, jobs, serving
+from tada.system.config import Settings
+from tada.system.db import get_sessionmaker
+from tada.system.devices import Device
+from tada.system.embedded_models import (
     CATALOG,
     MODELS_OF_ROLE,
     EmbeddedModel,
@@ -22,9 +22,9 @@ from dent.system.embedded_models import (
     ServerPhase,
     ServerState,
 )
-from dent.system.exceptions import ConflictError, InvalidInputError, NotFoundError
-from dent.system.models import ConnectionRole, Job, JobStatus
-from dent.system.serving import LoadPhase
+from tada.system.exceptions import ConflictError, InvalidInputError, NotFoundError
+from tada.system.models import ConnectionRole, Job, JobStatus
+from tada.system.serving import LoadPhase
 
 CONTENT = b"model weights"
 DEVICES = [Device("mps", "Apple GPU", "Apple M4"), Device("cpu", "CPU", "10코어")]
@@ -436,7 +436,7 @@ async def test_cancel_leftover_downloads_stops_jobs_from_last_run_and_removes_pa
 
 def test_run_download_job_is_registered_in_worker():
     # 준비
-    from dent import worker
+    from tada import worker
 
     # 확인
     handler = worker.HANDLERS[(jobs.SYSTEM_MODULE, embedded_serving.DOWNLOAD_JOB_KIND)]

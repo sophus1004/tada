@@ -5,8 +5,8 @@ import math
 from fastapi import status
 from sqlalchemy import func, select
 
-from dent.modules.retrieval import semantic_checks
-from dent.modules.retrieval.models import (
+from tada.modules.retrieval import semantic_checks
+from tada.modules.retrieval.models import (
     Analysis,
     Judgment,
     MapPoint,

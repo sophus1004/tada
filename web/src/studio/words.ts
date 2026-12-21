@@ -59,7 +59,7 @@ export const BUILD_STEPS = [
   { key: 'report', title: '보고' },
 ]
 
-// 버전을 학습한 DENT 모듈의 이름. 스튜디오는 DENT 모듈 코드를 모르므로(따로 된 페이지) 화면 이름만 둔다. 없으면 id 그대로.
+// 버전을 학습한 TADA 모듈의 이름. 스튜디오는 TADA 모듈 코드를 모르므로(따로 된 페이지) 화면 이름만 둔다. 없으면 id 그대로.
 export const MODULE_WORDS: Record<string, string> = {
   classification: '분류',
   retrieval: '검색',

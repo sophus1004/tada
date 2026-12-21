@@ -1,5 +1,5 @@
 <!--
-  도우미 사건 하나(단계 안쪽). 종류마다 다른 모양:
+  에이전트 사건 하나(단계 안쪽). 종류마다 다른 모양:
     say          에이전트의 말. 스스로 묻는 말(ask)은 보라 '?' 표시 · 보라 굵은 글, 답은 점 · 보통 글
     decision_model          판정 모델 판정 표: 문장(지금 라벨) · 고른 라벨 · 확률 막대 · 바꿈/LLM에/버림
     llm          LLM이 직접 본 문장: 문장(사실) · → 라벨(보류 · 유지 · 빼기) · 까닭
@@ -8,12 +8,12 @@
     hold         보류 · 사람 확인: 문장 · 까닭 · [정하기](데이터 탭에서 그 문장을 찾는다)
     permission   허락 카드: 제목(payload.title, 없으면 새 문장 만들기) · 주의(payload.alert: 글 · 작은 글 · [동작], 예: 긴 문서 ·
                  [먼저 나누기]) · 사실 줄(payload.facts [[이름, 값]], 없으면 분류의 무엇을 · 왜 · 비용)
-                 · 남은 문제(payload.checks, 앞 단계에 남은 주의) · 실행 설정(payload.settings 요약, 읽기만 · [설정]으로 카드를 연다)
+                 · 남은 문제(payload.checks, 앞 단계에 남은 주의) · 작업 계획(payload.settings 요약, 읽기만 · [설정]으로 카드를 연다)
                  · [허락하고 시작] [건너뛰기]
     notice       알림 한 줄 (멈춤 · 실패 · 되돌림). payload.checks가 있으면 아래에 남은 문제(등급 · 검사 · 값)를 줄마다
                  (막힘 = 문에 걸림 · 끝의 남은 문제)
     report       보고 (실행 · AI로 고치기 끝): 종합 처음 → 끝 · 점수 · 고친 검사(처음 → 끝 · 등급) · 바꿈 · 비용 · [내려받기](md)
-  에이전트의 말만 문장이다(도우미 창의 예외). 나머지는 표 · 칩 · 숫자다.
+  에이전트의 말만 문장이다(에이전트 창의 예외). 나머지는 표 · 칩 · 숫자다.
 -->
 <script setup lang="ts">
 import {
@@ -63,7 +63,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   undo: [eventId: number]
   answer: [approve: boolean, action?: string]
-  // 허락 카드의 [설정]: 실행 설정 카드를 연다
+  // 허락 카드의 [설정]: 작업 계획 카드를 연다
   settings: []
 }>()
 
@@ -97,7 +97,7 @@ interface ReportPayload {
   title: string
   overall: [string, string]
   overall_grade: [Grade, Grade]
-  // 처음 → 끝의 심각 · 주의 검사 수. 검사 등급이 없는 보고(학습 도우미)는 null
+  // 처음 → 끝의 심각 · 주의 검사 수. 검사 등급이 없는 보고(학습 에이전트)는 null
   counts: [{ bad: number; warn: number }, { bad: number; warn: number }] | null
   kpi: { name: string; from: string; to: string }[]
   rows: { name: string; from: string; to: string; grade: Grade }[]
@@ -128,7 +128,7 @@ function downloadReport(): void {
   const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `dent-보고-${props.event.id}.md`
+  link.download = `tada-보고-${props.event.id}.md`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -370,7 +370,7 @@ const CELL = 'border-b px-2.5 py-1.5 align-middle group-last:border-b-0'
       </span>
     </div>
     <div v-if="text('settings')" class="flex items-center gap-1.5 border-t px-3 py-2 text-ui" data-permission-settings>
-      <span class="text-muted-foreground">실행 설정</span>
+      <span class="text-muted-foreground">작업 계획</span>
       <b class="min-w-0 truncate font-semibold" :title="text('settings')">{{ text('settings') }}</b>
       <button
         v-if="asking"

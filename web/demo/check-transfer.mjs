@@ -131,7 +131,7 @@ try {
   )
 
   const reading = await readFile(
-    new URL('../../src/dent/modules/retrieval/example_data/reading.csv', import.meta.url),
+    new URL('../../src/tada/modules/retrieval/example_data/reading.csv', import.meta.url),
     'utf8',
   )
   state.added.push({

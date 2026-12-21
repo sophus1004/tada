@@ -5,9 +5,9 @@ import hashlib
 import pytest
 from sqlalchemy import func, select
 
-from dent.system import uploads as uploads_service
-from dent.system.exceptions import InvalidInputError, NotFoundError
-from dent.system.models import File
+from tada.system import uploads as uploads_service
+from tada.system.exceptions import InvalidInputError, NotFoundError
+from tada.system.models import File
 from tests.system.helpers import upload, upload_state, xlsx_bytes
 
 # ---------- 저장과 목록 ----------

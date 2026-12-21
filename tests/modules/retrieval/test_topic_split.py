@@ -5,10 +5,10 @@ import json
 import pytest
 from sqlalchemy import select
 
-from dent.modules.retrieval import text_rules, topic_split
-from dent.modules.retrieval.models import Document, Judgment
-from dent.system import llm
-from dent.system.exceptions import ExternalServiceError
+from tada.modules.retrieval import text_rules, topic_split
+from tada.modules.retrieval.models import Document, Judgment
+from tada.system import llm
+from tada.system.exceptions import ExternalServiceError
 from tests.modules.retrieval.helpers import import_csv
 from tests.modules.retrieval.test_helper import _connect_llm
 
@@ -108,7 +108,7 @@ async def test_multiple_windows_preserve_sections_and_sentences():
 
 
 async def test_late_failure_in_batch_does_not_leave_partial_chunks(db_session):
-    from dent.modules.retrieval import edits
+    from tada.modules.retrieval import edits
 
     data = await import_csv(
         db_session,
@@ -121,7 +121,7 @@ async def test_late_failure_in_batch_does_not_leave_partial_chunks(db_session):
     async def ask(messages):
         nonlocal attempts
         attempts += 1
-        await db_session.commit()  # 실제 도우미도 LLM 사용량을 호출마다 커밋한다.
+        await db_session.commit()  # 실제 에이전트도 LLM 사용량을 호출마다 커밋한다.
         if attempts == 1:
             return '{"starts":[3]}'
         raise ExternalServiceError("연결 실패")

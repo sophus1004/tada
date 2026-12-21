@@ -8,8 +8,8 @@ from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 from rich.console import Console
 
-from dent.system import terminal
-from dent.system.terminal import Option, Terminal
+from tada.system import terminal
+from tada.system.terminal import Option, Terminal
 
 OPTIONS = [Option("GPU 0", "RTX 4090"), Option("CPU", "8코어"), Option("로드하지 않음")]
 
@@ -50,7 +50,7 @@ def test_steps_use_fancy_symbols_on_utf8():
 
     # 확인
     assert buffer.getvalue().splitlines() == [
-        "┌   DENT 0.1.0",
+        "┌   TADA 0.1.0",
         "│",
         "◇  내장 DB · PostgreSQL 18.6",
         "│",

@@ -35,7 +35,7 @@ const SuggestionsTab = () => import('@/modules/retrieval/pages/SuggestionsTab.vu
 const TrainingRunTab = () => import('@/modules/retrieval/pages/TrainingRunTab.vue')
 const TrashTab = () => import('@/modules/retrieval/pages/TrashTab.vue')
 
-// 학습 · 모델 모드의 탭 표시 (DatasetLayout이 머리 · 탭 · 도우미를 그 모드로 바꾼다)
+// 학습 · 모델 모드의 탭 표시 (DatasetLayout이 머리 · 탭 · 에이전트를 그 모드로 바꾼다)
 const TRAINING = { mode: 'training' }
 const MODELS = { mode: 'models' }
 

@@ -479,7 +479,7 @@ export interface ExportPreviewRead {
   blocked: boolean
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
 export type { HelperStateRead } from '@/system/types'
 

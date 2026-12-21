@@ -14,19 +14,19 @@ from datetime import datetime
 
 from sqlalchemy import select
 
-from dent.system import datasets as datasets_service
-from dent.system import examples as examples_service
-from dent.system import jobs
-from dent.system.models import Job, JobStatus
+from tada.system import datasets as datasets_service
+from tada.system import examples as examples_service
+from tada.system import jobs
+from tada.system.models import Job, JobStatus
 from tests.conftest import ROOT
 
 # 시험 작업: params.seconds만큼 쉬고, 끊겨 다시 돌 때(attempts ≥ 1)는 바로 끝난다. 시작 · 끝 시각을 result에 적는다.
 WORKER_SCRIPT = """
 import asyncio, sys
 from datetime import UTC, datetime
-from dent import worker
-from dent.system import jobs
-from dent.system.db import get_sessionmaker
+from tada import worker
+from tada.system import jobs
+from tada.system.db import get_sessionmaker
 
 async def sleep_job(job):
     started = datetime.now(UTC).isoformat()

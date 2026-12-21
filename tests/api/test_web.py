@@ -3,12 +3,12 @@
 import httpx
 from fastapi import FastAPI, status
 
-from dent.api.web import mount_web
+from tada.api.web import mount_web
 
 # 가짜 화면 폴더에 넣는 파일 내용
-INDEX_HTML = "<!doctype html><title>DENT</title>"
-STUDIO_HTML = "<!doctype html><title>DENT 스튜디오</title>"
-APP_JS = "console.log('dent')"
+INDEX_HTML = "<!doctype html><title>TADA</title>"
+STUDIO_HTML = "<!doctype html><title>TADA Studio</title>"
+APP_JS = "console.log('tada')"
 
 
 def _web_client(app: FastAPI) -> httpx.AsyncClient:

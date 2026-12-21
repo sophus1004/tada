@@ -20,10 +20,10 @@ from typing import Any
 import build_evaluation
 from openpyxl import Workbook
 
-from dent.modules.generation import rules as generation_rules
-from dent.modules.generation.importing import context_hash
-from dent.modules.retrieval.models import DEFAULT_DOC_MAX_TOKENS, DEFAULT_QUERY_MAX_TOKENS
-from dent.modules.retrieval.text_rules import (
+from tada.modules.generation import rules as generation_rules
+from tada.modules.generation.importing import context_hash
+from tada.modules.retrieval.models import DEFAULT_DOC_MAX_TOKENS, DEFAULT_QUERY_MAX_TOKENS
+from tada.modules.retrieval.text_rules import (
     EASY_PAIR_MIN_CHARS,
     EASY_PAIR_OVERLAP,
     LONG_QUERY_CHARS_PER_TOKEN,
@@ -38,9 +38,9 @@ from dent.modules.retrieval.text_rules import (
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / "content"
-CLASSIFICATION_OUT = ROOT / "src/dent/modules/classification/example_data"
-GENERATION_OUT = ROOT / "src/dent/modules/generation/example_data"
-RETRIEVAL_OUT = ROOT / "src/dent/modules/retrieval/example_data"
+CLASSIFICATION_OUT = ROOT / "src/tada/modules/classification/example_data"
+GENERATION_OUT = ROOT / "src/tada/modules/generation/example_data"
+RETRIEVAL_OUT = ROOT / "src/tada/modules/retrieval/example_data"
 
 # 시드 (같은 원고면 같은 파일)
 SEED = 20260927

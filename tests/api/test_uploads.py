@@ -3,7 +3,7 @@
 import httpx
 from fastapi import status
 
-from dent.system import uploads as uploads_service
+from tada.system import uploads as uploads_service
 from tests.system.helpers import xlsx_bytes
 
 API = "/api/v1/uploads"

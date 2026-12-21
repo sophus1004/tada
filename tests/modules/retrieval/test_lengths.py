@@ -5,10 +5,10 @@ import httpx
 from sqlalchemy import select
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from dent.modules.retrieval.jobs import run_length_job
-from dent.modules.retrieval.models import DatasetSettings, Document
-from dent.modules.retrieval.text_rules import chunk_text, estimate_tokens
-from dent.system.models import Job
+from tada.modules.retrieval.jobs import run_length_job
+from tada.modules.retrieval.models import DatasetSettings, Document
+from tada.modules.retrieval.text_rules import chunk_text, estimate_tokens
+from tada.system.models import Job
 from tests.modules.retrieval.helpers import import_csv
 
 API = "/api/v1/retrieval"

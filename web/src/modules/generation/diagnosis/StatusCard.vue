@@ -3,9 +3,9 @@
     머리     종합 상태(준비 안 됨 · 확인 필요 · 준비됨) · 심각 n · 주의 n · 통과 n · 대화 n · 휴지통 n
              · 검사 n종 · 입구 n단계 · 진단 시각 · [<가장 급한 검사> n건 검토]
     흐름 줄  FlowLine 한 줄. 단계 칩을 누르면 아래 검사 카드가 그 단계로 바뀐다.
-    도우미   LLM 연결 · 다음 할 일(지금 단계의 남은 검사 이름) · [도우미 열기](오른쪽 창을 연다)
+    에이전트   LLM 연결 · 다음 할 일(지금 단계의 남은 검사 이름) · [에이전트 열기](오른쪽 창을 연다)
   종합 상태는 새 점수를 만들지 않고 검사 등급만 센다(분류 · 검색과 같다).
-  카드가 좁으면(도우미 창을 옆에 둘 때) 머리가 두 줄이 되고 주 버튼이 한 줄 전체를 쓴다. 폭은 카드 폭으로 잰다(@container).
+  카드가 좁으면(에이전트 창을 옆에 둘 때) 머리가 두 줄이 되고 주 버튼이 한 줄 전체를 쓴다. 폭은 카드 폭으로 잰다(@container).
 -->
 <script setup lang="ts">
 import { ArrowRight, Bot, Plug } from '@lucide/vue'
@@ -179,7 +179,7 @@ const nextTodo = computed(() => {
       data-helper-line
     >
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-        <Bot class="size-3.5" /><b class="text-ui font-semibold text-foreground">도우미</b>
+        <Bot class="size-3.5" /><b class="text-ui font-semibold text-foreground">에이전트</b>
         · LLM
         <span
           class="size-1.5 rounded-full"
@@ -201,7 +201,7 @@ const nextTodo = computed(() => {
         data-action="open-helper"
         @click="setHelperOpen(true)"
       >
-        <Bot />도우미 열기
+        <Bot />에이전트 열기
       </Button>
       <Button v-else type="button" variant="outline" size="sm" class="ml-auto" @click="openConnectionSettings">
         <Plug />연결 설정

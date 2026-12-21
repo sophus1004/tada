@@ -6,15 +6,15 @@
 import pytest
 from sqlalchemy import func, select, update
 
-from dent import worker
-from dent.modules.classification import importing
-from dent.modules.classification import service as classification_service
-from dent.modules.classification.jobs import UNEXPECTED_ERROR_MESSAGE, run_import_job
-from dent.modules.classification.models import Label, Record
-from dent.modules.classification.schemas import FieldMappingCreate, ImportCreate
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import File, Import, ImportStatus, Job, JobStatus
+from tada import worker
+from tada.modules.classification import importing
+from tada.modules.classification import service as classification_service
+from tada.modules.classification.jobs import UNEXPECTED_ERROR_MESSAGE, run_import_job
+from tada.modules.classification.models import Label, Record
+from tada.modules.classification.schemas import FieldMappingCreate, ImportCreate
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import File, Import, ImportStatus, Job, JobStatus
 from tests.modules.classification.helpers import import_and_run
 from tests.system.helpers import (
     HF_REPO,

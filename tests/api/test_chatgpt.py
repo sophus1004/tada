@@ -14,13 +14,13 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from dent.api import connections as connections_api
-from dent.main import app
-from dent.system import chatgpt_auth as auth
-from dent.system import connections, llm
-from dent.system.config import get_settings
-from dent.system.exceptions import ExternalServiceError, InvalidInputError
-from dent.system.models import ConnectionRole, LlmProvider
+from tada.api import connections as connections_api
+from tada.main import app
+from tada.system import chatgpt_auth as auth
+from tada.system import connections, llm
+from tada.system.config import get_settings
+from tada.system.exceptions import ExternalServiceError, InvalidInputError
+from tada.system.models import ConnectionRole, LlmProvider
 
 ROOT = "/api/v1/chatgpt"
 REG = "oaiapp_mock"

@@ -5,9 +5,9 @@ from fastapi import status
 from sqlalchemy import select
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from dent.modules.generation.jobs import run_contamination_job, run_length_job
-from dent.system import connections as connections_service
-from dent.system.models import ConnectionRole, Job
+from tada.modules.generation.jobs import run_contamination_job, run_length_job
+from tada.system import connections as connections_service
+from tada.system.models import ConnectionRole, Job
 from tests.modules.generation.helpers import (
     connect_models,
     conversation,

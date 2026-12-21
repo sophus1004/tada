@@ -3,9 +3,9 @@
     단계 칩   지나간 단계 '끝' · 지금 단계 '지금 · 문제 n' · 뒤 단계는 이름만. 누르면 그 단계 검사 카드를 고른다(select).
               만들 데이터가 SFT이고 쌍이 없으면 3 선호는 흐리게 'SFT'이고 누를 수 없다(설정에서 선호를 고르면 붙는다).
     넘어가기  가는 줄 위 이름. 응답 만들기는 응답 없는 지시가 있으면 '지시 n · 허락', 비교 만들기는 선호인데 쌍 없는
-              지시가 있으면 '지시 n · 허락'(도우미가 시험 · 비용을 보이고 묻는다). SFT면 비교 만들기도 흐리다.
+              지시가 있으면 '지시 n · 허락'(에이전트가 시험 · 비용을 보이고 묻는다). SFT면 비교 만들기도 흐리다.
   '지금'은 서버(overview.now_stage: 1 · 2 · 3 · 4 = 내보내기)가 정한다.
-  카드가 51.25rem보다 좁으면(도우미 창을 옆에 둘 때) 지금 칸만 이름을 보이고 나머지는 번호 · 아이콘만(올리면 이름),
+  카드가 51.25rem보다 좁으면(에이전트 창을 옆에 둘 때) 지금 칸만 이름을 보이고 나머지는 번호 · 아이콘만(올리면 이름),
   줄 아래 한 줄에 다음 칸의 이름을 둔다(@container, 카드 폭으로 잰다).
 -->
 <script setup lang="ts">
@@ -66,7 +66,7 @@ const nowIndex = computed(() =>
   props.now >= 4 ? FLOW.findIndex((part) => part.key === 'export') : FLOW.findIndex((part) => part.key === props.now),
 )
 
-// 넘어가기 칸의 할 일 수 (허락을 받아 도우미가 하는 일)
+// 넘어가기 칸의 할 일 수 (허락을 받아 에이전트가 하는 일)
 const moveTodo = computed<Record<string, number>>(() => ({
   answer: props.unanswered,
   compare: props.withPairs ? props.unpaired : 0,

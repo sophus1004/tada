@@ -3,7 +3,7 @@
 // 2. 한 모듈은 다른 모듈을 import하지 않는다.
 // 3. modules를 import하는 곳은 src/main.ts와 src/modules.ts뿐이다.
 // 4. 모듈 목록(src/modules.ts)은 src/main.ts만 import한다. 목록은 모든 모듈을 불러오기 때문이다.
-// 5. 스튜디오(src/studio, DENT와 따로 된 페이지 · 자기 시작 파일 src/studio/main.ts)는 스튜디오 밖에서 import하지 않는다.
+// 5. 스튜디오(src/studio, TADA와 따로 된 페이지 · 자기 시작 파일 src/studio/main.ts)는 스튜디오 밖에서 import하지 않는다.
 //    스튜디오는 system만 import한다(모듈을 모른다).
 // 6. v-html을 쓰지 않는다. 데이터 속 글자가 HTML로 실행되지 않게 하려는 것이다.
 // 7. 모든 파일은 이 파일이 하는 일을 적은 한국어 주석(// 또는 <!-- -->)으로 시작한다.

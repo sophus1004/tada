@@ -7,12 +7,12 @@ import pytest
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.classification.jobs import run_model_eval_job
-from dent.system import devices, jobs
-from dent.system import training as training_service
-from dent.system.config import get_settings
-from dent.system.devices import Device
-from dent.system.models import ModelEval, TrainedModel
+from tada.modules.classification.jobs import run_model_eval_job
+from tada.system import devices, jobs
+from tada.system import training as training_service
+from tada.system.config import get_settings
+from tada.system.devices import Device
+from tada.system.models import ModelEval, TrainedModel
 from tests.modules.classification.helpers import Row
 
 API = "/api/v1/classification"

@@ -3,8 +3,8 @@
 
 from fastapi import status
 
-from dent.modules.classification.models import ModelPrediction
-from dent.system.models import TrainedModel, TrainingStatus
+from tada.modules.classification.models import ModelPrediction
+from tada.system.models import TrainedModel, TrainingStatus
 from tests.modules.classification.helpers import MadeDataset, Row
 
 API = "/api/v1/classification"

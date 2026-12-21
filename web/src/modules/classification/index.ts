@@ -1,8 +1,8 @@
-// 분류 모듈: 문장 한 건에 라벨 하나를 단 학습 데이터. system에 이 모양(DentModule)으로 내놓는다.
+// 분류 모듈: 문장 한 건에 라벨 하나를 단 학습 데이터. system에 이 모양(TadaModule)으로 내놓는다.
 import { Tags, Plus } from '@lucide/vue'
 
 import { fmt } from '@/system/format'
-import type { DentModule } from '@/system/module'
+import type { TadaModule } from '@/system/module'
 
 import { notifyAnalysisFinished } from '@/modules/classification/analysisEvents'
 import { startMap } from '@/modules/classification/api'
@@ -12,7 +12,7 @@ import { PHASE_NAMES } from '@/modules/classification/map/useSemanticMap'
 import RecentCard from '@/modules/classification/RecentCard.vue'
 import { routes } from '@/modules/classification/routes'
 
-const classification: DentModule = {
+const classification: TadaModule = {
   id: 'classification',
   name: '분류',
   workspace: {
@@ -36,11 +36,11 @@ const classification: DentModule = {
   jobKinds: {
     // 가져오기는 끝나면(실패해도) 원본을 지우므로 다시 할 수 없다. 새로 가져온다.
     import: { name: '가져오기' },
-    // 도우미 실행 · 허락 뒤 새 문장 만들기. 다시 하기는 도우미 창의 [다시 시작]으로 한다.
-    helper: { name: '도우미' },
-    helper_generate: { name: '도우미 새 문장' },
-    // 학습 도우미의 학습 · 되풀이 학습. 단계 이름('학습 #2' · '틀린 것 나누기' …)은 백엔드가 적는다. 다시 하기는 학습 화면의 [새 학습]으로 한다.
-    train: { name: '학습 도우미' },
+    // 에이전트 실행 · 허락 뒤 새 문장 만들기. 다시 하기는 에이전트 창의 [다시 시작]으로 한다.
+    helper: { name: '에이전트' },
+    helper_generate: { name: '에이전트 새 문장' },
+    // 학습 에이전트의 학습 · 되풀이 학습. 단계 이름('학습 #2' · '틀린 것 나누기' …)은 백엔드가 적는다. 다시 하기는 학습 화면의 [새 학습]으로 한다.
+    train: { name: '학습 에이전트' },
     // 모델 평가(버전 하나를 고른 장치에 로드해 대상마다 재고 언로드). 단계 이름('test · 찾기')은 백엔드가 적는다. 다시 하기는 평가 탭에서 칸을 골라 한다.
     model_eval: { name: '모델 평가' },
     // 내보내기는 창에서 다시 만든다.

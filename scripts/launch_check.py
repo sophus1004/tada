@@ -1,7 +1,7 @@
 """실행과 종료 확인: uv run python scripts/launch_check.py [--model]
 
-`dent --no-browser -y`로 뒤에서 실행하고(명령은 실행된 뒤 끝나야 한다) /readyz가 준비되는지, `dent status`가 '실행 중'을 보이는지,
-`dent stop`으로 관리 프로세스 · API 서버 · 작업 실행기 · 모델 서버 · 내장 DB가 모두 종료되는지 본다.
+`tada --no-browser -y`로 뒤에서 실행하고(명령은 실행된 뒤 끝나야 한다) /readyz가 준비되는지, `tada status`가 '실행 중'을 보이는지,
+`tada stop`으로 관리 프로세스 · API 서버 · 작업 실행기 · 모델 서버 · 내장 DB가 모두 종료되는지 본다.
 Windows · macOS · Linux에서 같은 명령으로 잰다. 여러 OS를 확인하는 CI가 쓴다. 되면 0, 안 되면 1로 끝나고 로그를 보인다.
 
 --model: 내장 임베딩(bge-m3)을 CPU에 올려 본다. 화면의 [받기]와 같은 함수로 모델 패키지와 파일(처음이면 약 2.1GB)을 받고,
@@ -20,13 +20,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from dent import supervisor
-from dent.system import embedded_models
-from dent.system.config import LOOPBACK_HOST, PROJECT_ROOT, Settings
-from dent.system.embedded_models import ModelChoice
-from dent.system.models import ConnectionRole
+from tada import supervisor
+from tada.system import embedded_models
+from tada.system.config import LOOPBACK_HOST, PROJECT_ROOT, Settings
+from tada.system.embedded_models import ModelChoice
+from tada.system.models import ConnectionRole
 
-# 시험에 쓰는 화면 포트 (개발 중인 DENT와 부딪치지 않게 8000이 아닌 곳)
+# 시험에 쓰는 화면 포트 (개발 중인 TADA와 부딪치지 않게 8000이 아닌 곳)
 PORT = 8765
 
 # 준비 · 모델 준비 · 종료를 기다리는 최대 시간(초). 모델은 처음이면 파일을 받느라 오래 걸린다.
@@ -44,7 +44,7 @@ def main() -> int:
     # 이 스크립트의 출력(한국어 · '→')을 UTF-8로 쓴다. Windows CI 콘솔은 cp1252라 '→'에서 멈췄다(로그는 UTF-8로 읽힌다).
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description="DENT 실행과 종료 확인")
+    parser = argparse.ArgumentParser(description="TADA 실행과 종료 확인")
     parser.add_argument("--model", action="store_true", help="내장 임베딩을 CPU에 올려 본다")
     args = parser.parse_args()
 
@@ -52,12 +52,14 @@ def main() -> int:
     if args.model:
         _download_embedding(settings)
 
-    started = _dent("--no-browser", "-y", timeout=READY_TIMEOUT_S)
+    started = _tada("--no-browser", "-y", timeout=READY_TIMEOUT_S)
     ok = started.returncode == 0 and _check(settings, model=args.model)
-    status = _dent("status")
+    status = _tada("status")
     ok = ok and "실행 중" in status.stdout
-    stopped = _dent("stop", timeout=STOP_TIMEOUT_S)
-    after = _dent("status")
+    legacy = _tada("status", command="dent")
+    ok = ok and legacy.returncode == 0 and "실행 중" in legacy.stdout
+    stopped = _tada("stop", timeout=STOP_TIMEOUT_S)
+    after = _tada("status")
     busy = [port for port in (PORT, PORT + 1, PORT + 2) if _is_port_in_use(port)]
     log = supervisor.log_path(settings)
     if log.exists():
@@ -69,9 +71,11 @@ def main() -> int:
     return 0 if ok else 1
 
 
-def _dent(*args: str, timeout: float = 60) -> subprocess.CompletedProcess[str]:
-    """dent 명령 하나를 돌리고 출력을 보인다."""
-    launcher = Path(sys.executable).parent / ("dent.exe" if IS_WINDOWS else "dent")
+def _tada(
+    *args: str, command: str = "tada", timeout: float = 60
+) -> subprocess.CompletedProcess[str]:
+    """tada 명령 하나를 돌리고 출력을 보인다."""
+    launcher = Path(sys.executable).parent / (f"{command}.exe" if IS_WINDOWS else command)
     env = dict(os.environ, PORT=str(PORT), PYTHONIOENCODING="utf-8")
     result = subprocess.run(
         [str(launcher), *args],
@@ -84,7 +88,7 @@ def _dent(*args: str, timeout: float = 60) -> subprocess.CompletedProcess[str]:
         timeout=timeout,
         check=False,
     )
-    print(f"$ dent {' '.join(args)}  → {result.returncode}")
+    print(f"$ {command} {' '.join(args)}  → {result.returncode}")
     print(result.stdout + result.stderr)
     return result
 

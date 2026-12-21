@@ -4,17 +4,17 @@
 import pytest
 from sqlalchemy import delete, func, select
 
-from dent import worker
-from dent.modules.classification import examples as classification_examples
-from dent.modules.evaluation import examples as evaluation_examples
-from dent.modules.generation import examples as generation_examples
-from dent.modules.retrieval import examples as retrieval_examples
-from dent.system import connections as connections_service
-from dent.system import datasets as datasets_service
-from dent.system import examples as examples_service
-from dent.system import jobs
-from dent.system.db import get_engine
-from dent.system.models import ConnectionRole, Dataset, EmbeddingModel, Flag
+from tada import worker
+from tada.modules.classification import examples as classification_examples
+from tada.modules.evaluation import examples as evaluation_examples
+from tada.modules.generation import examples as generation_examples
+from tada.modules.retrieval import examples as retrieval_examples
+from tada.system import connections as connections_service
+from tada.system import datasets as datasets_service
+from tada.system import examples as examples_service
+from tada.system import jobs
+from tada.system.db import get_engine
+from tada.system.models import ConnectionRole, Dataset, EmbeddingModel, Flag
 
 # 모든 모듈의 내장 예시
 ALL_EXAMPLES = (

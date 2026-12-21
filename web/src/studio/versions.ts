@@ -1,4 +1,4 @@
-// 스튜디오가 쓰는 버전 목록: DENT에서 학습한 버전을 DENT와 같은 API(모델 그래프)에서 읽는다(모델 정보는 DENT와 공유).
+// 스튜디오가 쓰는 버전 목록: TADA에서 학습한 버전을 TADA와 같은 API(모델 그래프)에서 읽는다(모델 정보는 TADA와 공유).
 // 다 학습한 버전만 고르고, 파일이 있는 버전(워크플로우에 쓸 수 있는 버전)을 먼저, 그 안에서 점수가 높은 버전부터 둔다.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 

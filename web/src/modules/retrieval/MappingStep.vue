@@ -112,7 +112,7 @@ const ROLES: Record<Shape, RoleRow[]> = {
   ],
 }
 
-// 미리 보기 한 줄이 DENT에 들어갈 모양
+// 미리 보기 한 줄이 가져온 뒤 미리보기
 interface MappedRow {
   line: number
   // 표 칸 넷 (모양마다 뜻이 다르다)
@@ -573,9 +573,9 @@ onBeforeUnmount(() => suggestController?.abort())
     </div>
   </section>
 
-  <section class="card overflow-hidden" aria-label="DENT에 들어갈 모양">
+  <section class="card overflow-hidden" aria-label="가져온 뒤 미리보기">
     <div class="flex h-11 items-center gap-2.5 border-b px-4">
-      <h2 class="text-body font-semibold">DENT에 들어갈 모양</h2>
+      <h2 class="text-body font-semibold">가져온 뒤 미리보기</h2>
       <span class="text-ui text-muted-foreground">앞 {{ rows.length }}줄</span>
     </div>
 

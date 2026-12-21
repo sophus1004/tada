@@ -60,6 +60,7 @@ import {
   fmt,
   sections,
 } from './store'
+import mark from '../src/brand/tada.svg'
 import art from './layers.svg'
 import Overview from './Overview.vue'
 import Records from './Records.vue'
@@ -161,7 +162,7 @@ function change() {
   if (id.value === 'new' && !Object.hasOwn(kinds, view.value)) route.value = 'home'
   if (id.value !== 'new' && !dataset.value && !nav.some((n) => n[0] === id.value)) route.value = 'home'
   prepare()
-  document.title = title.value + ' · DENT 데모'
+  document.title = title.value + ' · TADA Demo'
   window.scrollTo(0, 0)
 }
 function togglePin() {
@@ -234,7 +235,7 @@ watch(
     <button v-if="mobile" class="scrim" aria-label="메뉴 닫기" @click="close"></button>
     <aside>
       <button class="brand" @click="navigate('home')">
-        <span class="logo"><i /><i /><i /></span>DENT <small>DEMO</small>
+        <img :src="mark" alt="" class="logo" />TADA <small>DEMO</small>
       </button>
       <nav>
         <button v-for="[path, name, icon] in nav" :key="path" :class="{ active: id === path }" @click="navigate(path)">
@@ -264,7 +265,7 @@ watch(
         </button>
         <button class="icon phone" aria-label="메뉴 열기" @click="mobile = true"><Menu /></button>
         <button class="brand compact" @click="navigate('home')">
-          <span class="logo"><i /><i /><i /></span>DENT <small>DEMO</small>
+          <img :src="mark" alt="" class="logo" />TADA <small>DEMO</small>
         </button>
         <div class="crumb">
           <button @click="navigate('home')">로컬 작업 공간</button><ChevronRight /><b>{{ title }}</b>
@@ -286,8 +287,8 @@ watch(
               <strong
                 ><History />{{
                   state.events.some((e) => e.key === current.id && e.before && !e.undone)
-                    ? '이어서 작업'
-                    : '진단 완료 · 수정 전'
+                    ? '연습 이어서 하기'
+                    : '예시 데이터 · 수정 전'
                 }}</strong
               >
               <h2>{{ current.name }}</h2>
@@ -387,7 +388,7 @@ watch(
             <div class="cluster">
               <button class="btn" @click="jump('imports')"><Plus />데이터 추가</button
               ><button class="btn" :aria-current="view === 'ai' ? 'page' : undefined" @click="jump('ai')">
-                <Sparkles />AI 도우미</button
+                <Sparkles />TADA 에이전트</button
               ><button class="btn" :aria-current="view === 'export' ? 'page' : undefined" @click="jump('export')">
                 <Download />내보내기
               </button>
@@ -437,7 +438,7 @@ watch(
             {
               find: '작업 찾기',
               new: '어떤 데이터를 다룰까요?',
-              help: 'DENT 데모 사용법',
+              help: 'TADA Demo 사용법',
               reset: '데모를 초기화할까요?',
             }[modal]
           }}
@@ -473,22 +474,22 @@ watch(
         <button class="text" @click="navigate('sets')">기존 데이터셋에서 시작<ArrowRight /></button
       ></template>
       <template v-if="modal === 'reset'"
-        ><p>데모에서 추가한 데이터, 기록과 설정을 모두 지웁니다. 실제 DENT 데이터는 유지됩니다.</p>
+        ><p>데모에서 추가한 데이터, 기록과 설정을 모두 지웁니다. 실제 TADA 데이터는 유지됩니다.</p>
         <div class="actions">
           <button class="btn" @click="close">취소</button><button class="primary" @click="reset">데모 초기화</button>
         </div></template
       >
       <template v-if="modal === 'help'"
         ><p>
-          예시 13종과 직접 가져온 파일은 이 브라우저에서만 처리됩니다. 진단 후 직접 수정하거나 AI 도우미에서 전체 자동
+          예시 13종과 직접 가져온 파일은 이 브라우저에서만 처리됩니다. 진단 후 직접 수정하거나 TADA 에이전트에서 전체 자동
           처리를 실행할 수 있습니다.
         </p>
         <h3>빠른 이동</h3>
-        <p>⌘ K로 화면 찾기 · ⌘ J로 전체 AI 도우미 열기 · Z로 최근 변경 복원</p>
+        <p>⌘ K로 화면 찾기 · ⌘ J로 전체 TADA 에이전트 열기 · Z로 최근 변경 복원</p>
         <h3>시뮬레이션 범위</h3>
         <p>AI 제안, 의미 지도, 학습, 모델 성능, 서빙과 배포는 예시입니다. 실제 API를 호출하지 않습니다.</p>
         <p>
-          전체 서버 기능은 <a href="/" target="_blank" rel="noopener">기존 DENT 작업 공간</a>에서 사용할 수 있습니다.
+          전체 서버 기능은 <a href="/" target="_blank" rel="noopener">TADA 작업 공간</a>에서 사용할 수 있습니다.
           데모 변경은 옮겨지지 않습니다.
         </p>
         <button class="primary wide" @click="open('new')">새 작업<ArrowRight /></button

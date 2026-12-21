@@ -3,14 +3,14 @@
 import pytest
 from sqlalchemy import func, select
 
-from dent.modules.retrieval import edits, importing
-from dent.modules.retrieval import service as retrieval_service
-from dent.modules.retrieval.jobs import run_import_job
-from dent.modules.retrieval.models import DatasetSettings, Document, Judgment, Query
-from dent.modules.retrieval.schemas import ImportCreate
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import ImportStatus, JobStatus
+from tada.modules.retrieval import edits, importing
+from tada.modules.retrieval import service as retrieval_service
+from tada.modules.retrieval.jobs import run_import_job
+from tada.modules.retrieval.models import DatasetSettings, Document, Judgment, Query
+from tada.modules.retrieval.schemas import ImportCreate
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import ImportStatus, JobStatus
 from tests.modules.retrieval.conftest import TRIPLET_HEADER, TRIPLET_MAPPING, TRIPLET_ROWS
 from tests.modules.retrieval.helpers import csv_bytes, import_csv
 from tests.system.helpers import upload

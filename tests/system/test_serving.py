@@ -3,11 +3,11 @@
 import httpx
 import pytest
 
-from dent.system import devices, model_catalog, serving, training
-from dent.system.config import get_settings
-from dent.system.devices import Device
-from dent.system.exceptions import ConflictError, InvalidInputError
-from dent.system.models import TrainedModel
+from tada.system import devices, model_catalog, serving, training
+from tada.system.config import get_settings
+from tada.system.devices import Device
+from tada.system.exceptions import ConflictError, InvalidInputError
+from tada.system.models import TrainedModel
 from tests.system.helpers import (
     make_loadable_line,
     search_server_transport,

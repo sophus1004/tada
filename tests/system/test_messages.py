@@ -2,7 +2,7 @@
 
 import json
 
-from dent.system import messages
+from tada.system import messages
 
 TOOLS = [
     {

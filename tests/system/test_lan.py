@@ -8,8 +8,8 @@ import pytest
 from pydantic import ValidationError
 from starlette.responses import PlainTextResponse
 
-from dent.system import lan
-from dent.system.config import Settings
+from tada.system import lan
+from tada.system.config import Settings
 
 
 def config(network):

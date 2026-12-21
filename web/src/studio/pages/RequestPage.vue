@@ -114,13 +114,13 @@ async function make(): Promise<void> {
       <section class="card overflow-hidden" aria-label="LLM이 쓰는 것">
         <div class="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1 border-b py-2 pr-3.5 pl-[18px]">
           <h2 class="text-body font-semibold">LLM이 쓰는 것</h2>
-          <span class="text-meta text-muted-foreground">DENT와 같은 버전 · 단계 일곱</span>
+          <span class="text-meta text-muted-foreground">TADA와 같은 버전 · 단계 일곱</span>
         </div>
         <div class="grid gap-3 px-[18px] py-3">
           <span class="text-meta text-muted-foreground">버전 후보 {{ usable?.length ?? 0 }}</span>
           <div v-if="error" class="text-ui text-danger-ink">{{ error }}</div>
           <Skeleton v-else-if="!usable" class="h-16 w-full" />
-          <span v-else-if="usable.length === 0" class="text-ui text-muted-foreground">없음 · DENT에서 학습</span>
+          <span v-else-if="usable.length === 0" class="text-ui text-muted-foreground">없음 · TADA에서 학습</span>
           <ul v-else class="m-0 grid list-none gap-1.5 p-0" data-studio-candidates>
             <li v-for="candidate in shown" :key="candidate.id" class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-ui">
               <b class="font-semibold">{{ candidate.name }}</b>

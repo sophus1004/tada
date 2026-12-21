@@ -4,7 +4,7 @@
     그 밖                                          학습 상태(되풀이 학습 진행 · 가장 좋은 버전 · [지금 끝내기] · [멈추기])
                                                   → 왼쪽 모델 버전 목록 · 오른쪽 고른 버전(머리 · 틀린 것 세 칸)
   고른 버전은 주소의 ?model=(없으면 가장 좋은 버전 → 마지막 버전). 상태는 useTraining이 2초(도는 중) · 15초마다 읽는다.
-  학습을 시작하면 학습 도우미 창을 열어 회차마다 학습 도우미 · 데이터 도우미가 하는 일을 바로 보게 한다.
+  학습을 시작하면 학습 에이전트 창을 열어 회차마다 학습 에이전트 · 데이터 에이전트가 하는 일을 바로 보게 한다.
 -->
 <script setup lang="ts">
 import { TriangleAlert } from '@lucide/vue'
@@ -101,7 +101,7 @@ async function start(data: TrainingCreate): Promise<void> {
   await act(() => startTraining(props.dataset.id, data))
   if (!actionError.value) {
     showStart.value = false
-    // 학습 도우미가 회차마다 하는 일을 바로 보게 창을 연다. 이미 열려 있으면 새 실행을 다시 읽게 알린다.
+    // 학습 에이전트가 회차마다 하는 일을 바로 보게 창을 연다. 이미 열려 있으면 새 실행을 다시 읽게 알린다.
     setHelperOpen(true)
     notifyHelperStarted()
   }

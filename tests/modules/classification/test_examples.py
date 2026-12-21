@@ -5,10 +5,10 @@ import json
 import pytest
 from fastapi import status
 
-from dent.modules.classification import examples as examples_service
-from dent.modules.classification import overview as overview_service
-from dent.modules.classification.jobs import run_import_job
-from dent.system import jobs
+from tada.modules.classification import examples as examples_service
+from tada.modules.classification import overview as overview_service
+from tada.modules.classification.jobs import run_import_job
+from tada.system import jobs
 
 API = "/api/v1/classification"
 

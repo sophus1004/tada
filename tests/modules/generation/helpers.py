@@ -1,6 +1,6 @@
-"""생성 모듈 테스트 도우미: 대화 jsonl 만들기, 올려서 가져오기를 끝까지 돌리기, 뜻 분석용 가짜 서버.
+"""생성 모듈 테스트 에이전트: 대화 jsonl 만들기, 올려서 가져오기를 끝까지 돌리기, 뜻 분석용 가짜 서버.
 
-파일 올리기는 시스템 도우미(tests.system.helpers)를 쓴다.
+파일 올리기는 시스템 에이전트(tests.system.helpers)를 쓴다.
 """
 
 import hashlib
@@ -10,14 +10,14 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.modules.generation import semantic
-from dent.modules.generation import service as generation_service
-from dent.modules.generation.jobs import run_analysis_job, run_import_job
-from dent.modules.generation.schemas import ImportCreate
-from dent.system import connections as connections_service
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import ConnectionRole, Import, LlmProvider
+from tada.modules.generation import semantic
+from tada.modules.generation import service as generation_service
+from tada.modules.generation.jobs import run_analysis_job, run_import_job
+from tada.modules.generation.schemas import ImportCreate
+from tada.system import connections as connections_service
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import ConnectionRole, Import, LlmProvider
 from tests.system.helpers import (
     DECISION_MODEL_URL,
     EMBEDDING_MODEL,

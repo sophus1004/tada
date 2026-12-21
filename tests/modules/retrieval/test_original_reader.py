@@ -5,8 +5,8 @@ from datetime import UTC, datetime
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval import edits, origins
-from dent.modules.retrieval.models import Document
+from tada.modules.retrieval import edits, origins
+from tada.modules.retrieval.models import Document
 from tests.modules.retrieval.helpers import import_csv
 
 API = "/api/v1/retrieval/documents"

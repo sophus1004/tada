@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { ArrowLeft, Download, LoaderCircle, Plus, Sparkles } from '@lucide/vue'
 import { fmt } from '@/system/format'
-import { isHelperOpen, toggleHelper } from '@/system/helper/helperSignals'
+import { isHelperOpen, isHelperFolded, isHelperOverlaid, toggleHelper } from '@/system/helper/helperSignals'
 import DatasetTile from '@/system/layout/DatasetTile.vue'
 import DatasetStar from '@/system/layout/DatasetStar.vue'
 import { Button } from '@/system/ui/button'
@@ -30,6 +30,7 @@ const props = defineProps<{
 }>()
 defineEmits<{ export: [] }>()
 const route = useRoute()
+const panelVisible = computed(() => isHelperOpen.value && !(isHelperOverlaid.value && isHelperFolded.value))
 const base = computed(() => `/${props.kind}/${props.dataset.id}`)
 const tab = computed(() => String(route.name).slice(props.kind.length + 1))
 const section = computed(() => datasetSection(tab.value))
@@ -126,14 +127,17 @@ const links = computed(() => {
         <Button
           v-if="section !== 'models'"
           size="lg"
-          variant="outline"
-          :aria-pressed="isHelperOpen"
-          :class="{ 'bg-accent text-accent-foreground': isHelperOpen }"
+          :variant="panelVisible ? 'outline' : 'default'"
+          :aria-pressed="panelVisible"
+          :class="{ 'bg-accent text-accent-foreground': panelVisible }"
           data-action="helper-toggle"
-          title="도우미 열기 / 닫기 (⌘J 또는 Ctrl+J)"
+          title="에이전트 열기 / 닫기 (⌘J 또는 Ctrl+J)"
           @click="toggleHelper"
-          ><Sparkles />{{ section === 'training' ? '학습 도우미' : 'AI 도우미' }}</Button
         >
+          <Sparkles />
+          <span class="@max-[26rem]:hidden">{{ section === 'training' ? '학습 에이전트' : panelVisible ? '에이전트 닫기' : '에이전트에게 맡기기' }}</span>
+          <span class="hidden @max-[26rem]:inline">에이전트</span>
+        </Button>
         <Button variant="outline" size="lg" data-action="open-export" @click="$emit('export')"
           ><Download />내보내기</Button
         >

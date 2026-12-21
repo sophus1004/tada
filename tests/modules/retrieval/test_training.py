@@ -3,7 +3,7 @@
 
 학습 프로세스는 PyTorch 없이 도는 가짜 파이썬 글(-c)로 바꾼다. 가짜는 정답을 늘 위로 올리되,
 평가 질의 가운데 '어려운'이 든 질의는 베이스에서 3위 · 학습한 버전에서 1위로, '놓침'이 든 질의는 둘 다 12위로 낸다.
-메모리 확인은 배치가 DENT_FAKE_PROBE_MAX_BATCH보다 크면 모자람(ok false)을 낸다.
+메모리 확인은 배치가 TADA_FAKE_PROBE_MAX_BATCH보다 크면 모자람(ok false)을 낸다.
 """
 
 import asyncio
@@ -16,23 +16,23 @@ from fastapi import status
 from sqlalchemy import func, select
 from sqlalchemy import text as sql_text
 
-from dent.modules.retrieval import comparing, records, schemas, training
-from dent.modules.retrieval.jobs import run_training_job
-from dent.modules.retrieval.models import (
+from tada.modules.retrieval import comparing, records, schemas, training
+from tada.modules.retrieval.jobs import run_training_job
+from tada.modules.retrieval.models import (
     BaseScore,
     Document,
     Judgment,
     ModelResult,
     Query,
 )
-from dent.system import base_models, devices, serving
-from dent.system import training as training_service
-from dent.system.config import get_settings
-from dent.system.db import get_sessionmaker
-from dent.system.devices import Device
-from dent.system.exceptions import ConflictError, InvalidInputError
-from dent.system.models import Dataset, HelperRunStatus, Job, Split, TrainedModel, TrainingStatus
-from dent.system.text import make_text_hash
+from tada.system import base_models, devices, serving
+from tada.system import training as training_service
+from tada.system.config import get_settings
+from tada.system.db import get_sessionmaker
+from tada.system.devices import Device
+from tada.system.exceptions import ConflictError, InvalidInputError
+from tada.system.models import Dataset, HelperRunStatus, Job, Split, TrainedModel, TrainingStatus
+from tada.system.text import make_text_hash
 from tests.modules.retrieval.helpers import make_splits
 from tests.system.helpers import place_default_base, search_server_transport
 
@@ -44,10 +44,10 @@ from pathlib import Path
 spec_path = Path(sys.argv[1])
 spec = json.loads(spec_path.read_text())
 mode = spec["mode"]
-log = Path(os.environ["DENT_FAKE_TRAINER_DIR"]) / "modes"
+log = Path(os.environ["TADA_FAKE_TRAINER_DIR"]) / "modes"
 log.open("a").write(f"{mode}:{spec['batch']} ")
 if mode == "probe":
-    limit = int(os.environ.get("DENT_FAKE_PROBE_MAX_BATCH") or 0)
+    limit = int(os.environ.get("TADA_FAKE_PROBE_MAX_BATCH") or 0)
     ok = not limit or spec["batch"] <= limit
     (spec_path.parent / "result.json").write_text(json.dumps(
         {"ok": ok, "peak_bytes": 2048, "tokens": spec["doc_max_len"] - 2, "seconds": 1.0}))
@@ -98,7 +98,7 @@ def ready_to_train(monkeypatch, tmp_path):
     place_default_base(monkeypatch, tmp_path / "base", default=base_models.BGE_M3)
     monkeypatch.setattr(training_service, "missing_packages", list)
     monkeypatch.setattr(devices, "list_devices", lambda: FAKE_DEVICES)
-    monkeypatch.setenv("DENT_FAKE_TRAINER_DIR", str(tmp_path))
+    monkeypatch.setenv("TADA_FAKE_TRAINER_DIR", str(tmp_path))
     yield
     for dataset_dir in (
         get_settings().embedded_models_path / training_service.TRAINED_DIR_NAME
@@ -438,7 +438,7 @@ async def test_second_training_reuses_the_base_score_of_the_same_data(db_session
 
 async def test_training_halves_the_batch_when_memory_runs_out(db_session, monkeypatch, tmp_path):
     # 준비: 배치 2까지만 들어간다
-    monkeypatch.setenv("DENT_FAKE_PROBE_MAX_BATCH", "2")
+    monkeypatch.setenv("TADA_FAKE_PROBE_MAX_BATCH", "2")
     dataset = await make_corpus(db_session)
     run = await training.start_training(db_session, dataset_id=dataset.id, device="mps")
 

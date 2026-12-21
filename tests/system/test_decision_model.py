@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from dent.system import decision_model
-from dent.system.connections import new_connection
-from dent.system.exceptions import ExternalServiceError
-from dent.system.models import Connection, ConnectionRole
+from tada.system import decision_model
+from tada.system.connections import new_connection
+from tada.system.exceptions import ExternalServiceError
+from tada.system.models import Connection, ConnectionRole
 from tests.system.helpers import (
     DECISION_MODEL_URL,
     busy_transport,

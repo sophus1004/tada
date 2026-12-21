@@ -3,10 +3,10 @@
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.retrieval.models import Document, Query
-from dent.system import training as training_service
-from dent.system.config import get_settings
-from dent.system.models import Dataset
+from tada.modules.retrieval.models import Document, Query
+from tada.system import training as training_service
+from tada.system.config import get_settings
+from tada.system.models import Dataset
 from tests.modules.retrieval.helpers import import_csv
 
 API = "/api/v1/retrieval"

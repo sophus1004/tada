@@ -162,7 +162,7 @@ const tools = computed(() => {
     <button class="entry full assistant-link" @click="jump('ai')">
       <Sparkles />
       <div class="grow">
-        <b>AI 도우미로 전체 자동 처리</b
+        <b>TADA 에이전트로 전체 자동 처리</b
         ><small>사용 중인 {{ fmt(active.length) }}행을 검사하고 수정할 범위를 먼저 보여줍니다.</small>
       </div>
       <ChevronRight />
@@ -188,7 +188,7 @@ const tools = computed(() => {
         </h2>
         <p>{{ next.impact }}</p>
         <div class="cluster">
-          <button class="primary" v-if="suggestHelper" @click="jump('ai')"><Sparkles />AI 도우미로 한 번에 준비</button>
+          <button class="primary" v-if="suggestHelper" @click="jump('ai')"><Sparkles />TADA 에이전트로 한 번에 준비</button>
           <button :class="suggestHelper ? 'btn' : 'primary'" @click="jump(next.path)">
             {{ next.action }}<ArrowRight />
           </button>

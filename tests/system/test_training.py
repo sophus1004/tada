@@ -11,11 +11,11 @@ import sys
 import pytest
 from sqlalchemy import select
 
-from dent.system import training
-from dent.system.config import get_settings
-from dent.system.devices import Device
-from dent.system.exceptions import ExternalServiceError, InvalidInputError
-from dent.system.models import Dataset, TrainedModel, TrainingStatus
+from tada.system import training
+from tada.system.config import get_settings
+from tada.system.devices import Device
+from tada.system.exceptions import ExternalServiceError, InvalidInputError
+from tada.system.models import Dataset, TrainedModel, TrainingStatus
 from tests.system.helpers import make_trained_line
 
 GIB = 1024**3

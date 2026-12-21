@@ -4,7 +4,7 @@
     그 밖                                          학습 상태(한 번 학습 · 가장 좋은 nDCG@10 · 베이스 · [멈추기] · [새 학습])
                                                   → 왼쪽 버전 목록 · 오른쪽 고른 버전 한 장(지표 셋 · 정답 순위 칸 · [버전 페이지])
   직접 고른 버전은 주소의 ?model=, 기본은 최근 실행의 버전. 상태는 useTraining이 2초(도는 중) · 15초마다 읽는다.
-  학습을 시작하면 학습 도우미 창을 열어 단계마다 하는 일을 바로 보게 한다. [분할]은 데이터의 분할 창을 연다.
+  학습을 시작하면 학습 에이전트 창을 열어 단계마다 하는 일을 바로 보게 한다. [분할]은 데이터의 분할 창을 연다.
 -->
 <script setup lang="ts">
 import { TriangleAlert } from '@lucide/vue'
@@ -55,7 +55,7 @@ const selected = computed(() => models.value.find((model) => model.number === se
 function select(number: number): void {
   void router.replace({ query: { ...route.query, model: String(number) } })
 }
-// 도우미에서 시작한 실행도 따라간다. 이미 실행 중인 화면을 주소로 열었다면 직접 고른 버전을 유지한다.
+// 에이전트에서 시작한 실행도 따라간다. 이미 실행 중인 화면을 주소로 열었다면 직접 고른 버전을 유지한다.
 watch(
   () => state.value && (state.value.run?.id ?? 0),
   (next, previous) => {
@@ -82,7 +82,7 @@ async function start(data: TrainingCreate): Promise<void> {
   await act(() => startTraining(props.dataset.id, data))
   if (!actionError.value) {
     showStart.value = false
-    // 학습 도우미가 단계마다 하는 일을 바로 보게 창을 연다. 이미 열려 있으면 새 실행을 다시 읽게 알린다.
+    // 학습 에이전트가 단계마다 하는 일을 바로 보게 창을 연다. 이미 열려 있으면 새 실행을 다시 읽게 알린다.
     setHelperOpen(true)
     notifyHelperStarted()
   }

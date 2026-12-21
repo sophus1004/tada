@@ -1,9 +1,9 @@
 // 평가 모듈: 도구를 쓰는 에이전트의 실행 기록을 시험지(과제 · 사람 정답)와 채점기 학습 데이터로 정리한다.
-// system에 이 모양(DentModule)으로 내놓는다.
+// system에 이 모양(TadaModule)으로 내놓는다.
 import { ClipboardCheck, Plus } from '@lucide/vue'
 
 import { fmt } from '@/system/format'
-import type { DentModule } from '@/system/module'
+import type { TadaModule } from '@/system/module'
 
 import { startAnalysis } from '@/modules/evaluation/api'
 import { ANALYSIS_PHASE_NAMES } from '@/modules/evaluation/analysis'
@@ -13,7 +13,7 @@ import { notifyJobFinished } from '@/modules/evaluation/jobEvents'
 import RecentCard from '@/modules/evaluation/RecentCard.vue'
 import { routes } from '@/modules/evaluation/routes'
 
-const evaluation: DentModule = {
+const evaluation: TadaModule = {
   id: 'evaluation',
   name: '평가',
   workspace: {
@@ -49,8 +49,8 @@ const evaluation: DentModule = {
         if (job.dataset_id !== null) await startAnalysis(job.dataset_id)
       },
     },
-    // 도우미 실행(AI로 고치기 포함). 다시 하기는 도우미 창의 [다시 시작]으로 한다.
-    helper: { name: '도우미' },
+    // 에이전트 실행(AI로 고치기 포함). 다시 하기는 에이전트 창의 [다시 시작]으로 한다.
+    helper: { name: '에이전트' },
     export: { name: '내보내기', phases: { writing: '쓰기' } },
   },
   // 가져오기가 끝나면 새 데이터셋 · 수가 사이드바와 홈에 보이게 목록을 다시 읽는다.

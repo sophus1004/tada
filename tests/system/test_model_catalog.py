@@ -12,10 +12,10 @@ import time
 import pytest
 from sqlalchemy import select
 
-from dent.system import jobs, model_catalog, tokenizers, training
-from dent.system.config import get_settings
-from dent.system.exceptions import ConflictError, InvalidInputError, NotFoundError
-from dent.system.models import (
+from tada.system import jobs, model_catalog, tokenizers, training
+from tada.system.config import get_settings
+from tada.system.exceptions import ConflictError, InvalidInputError, NotFoundError
+from tada.system.models import (
     Dataset,
     HelperRun,
     HelperRunKind,
@@ -225,7 +225,7 @@ async def test_set_keep_files_removes_beyond_count_and_keeps_records(db_session)
 
 
 async def test_set_keep_files_only_saves_the_count_while_training(db_session):
-    # 준비: 학습 도우미가 도는 중
+    # 준비: 학습 에이전트가 도는 중
     settings = get_settings()
     dataset = await make_trained_line(db_session, "고객 문의", [(1, 0.90, True), (2, 0.95, True)])
     db_session.add(
@@ -331,7 +331,7 @@ async def test_delete_version_files_frees_bytes_and_keeps_the_record(db_session)
 
 
 async def test_delete_version_files_raises_conflict_while_the_dataset_trains(db_session):
-    # 준비: 버전 기록이 생기기 전의 학습 도우미 실행(메모리 확인 · 설정 찾기)
+    # 준비: 버전 기록이 생기기 전의 학습 에이전트 실행(메모리 확인 · 설정 찾기)
     settings = get_settings()
     dataset = await make_trained_line(db_session, "고객 문의", [(1, 0.90, True), (2, 0.95, True)])
     db_session.add(

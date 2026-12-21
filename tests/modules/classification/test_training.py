@@ -1,11 +1,11 @@
-"""학습 테스트: 시작 조건(바탕 모델 · 장치 · 판정 모델 · 도는 도우미), 되풀이 학습(학습 → 틀린 것 나누기 → 데이터 탓 절반 고치기 →
+"""학습 테스트: 시작 조건(바탕 모델 · 장치 · 판정 모델 · 도는 에이전트), 되풀이 학습(학습 → 틀린 것 나누기 → 데이터 탓 절반 고치기 →
 다시 학습 → 나빠지면 되돌림 → 가장 좋은 버전을 쓰는 모델로), 한 번 학습, 멈추기, 버전 읽기 · 쓰는 모델 바꾸기,
 데이터 탭의 '모델이 틀린 것' 거르기.
 
 학습 프로세스는 PyTorch 없이 도는 가짜다: '엉뚱'이 든 문장(라벨 가, 사실은 나)을 '나' 0.95로 예측하고,
-평가셋에서는 회차마다 정해 둔 수만큼(DENT_FAKE_EVAL_WRONG) 다른 라벨로 틀린다. 판정 모델은 '엉뚱'이면 '나' 0.9를 고른다.
-설정 찾기(final=false)는 회차로 세지 않고, 돈 폴드의 예측만 내며 DENT_FAKE_BEST_LR이 아닌 학습률은 몇 줄을 더 틀린다.
-메모리 확인(probe)은 배치가 DENT_FAKE_PROBE_MAX_BATCH보다 크면 모자람(ok false)을 낸다.
+평가셋에서는 회차마다 정해 둔 수만큼(TADA_FAKE_EVAL_WRONG) 다른 라벨로 틀린다. 판정 모델은 '엉뚱'이면 '나' 0.9를 고른다.
+설정 찾기(final=false)는 회차로 세지 않고, 돈 폴드의 예측만 내며 TADA_FAKE_BEST_LR이 아닌 학습률은 몇 줄을 더 틀린다.
+메모리 확인(probe)은 배치가 TADA_FAKE_PROBE_MAX_BATCH보다 크면 모자람(ok false)을 낸다.
 """
 
 import asyncio
@@ -23,17 +23,17 @@ from alembic.config import Config
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.classification import training
-from dent.modules.classification.jobs import run_training_job
-from dent.modules.classification.models import Label, ModelPrediction, Record
-from dent.system import base_models, devices, jobs
-from dent.system import connections as connections_service
-from dent.system import helper as helper_service
-from dent.system import training as system_training
-from dent.system.checks import ALEMBIC_INI
-from dent.system.config import get_settings
-from dent.system.devices import Device
-from dent.system.models import (
+from tada.modules.classification import training
+from tada.modules.classification.jobs import run_training_job
+from tada.modules.classification.models import Label, ModelPrediction, Record
+from tada.system import base_models, devices, jobs
+from tada.system import connections as connections_service
+from tada.system import helper as helper_service
+from tada.system import training as system_training
+from tada.system.checks import ALEMBIC_INI
+from tada.system.config import get_settings
+from tada.system.devices import Device
+from tada.system.models import (
     ConnectionRole,
     HelperEvent,
     HelperEventKind,
@@ -62,9 +62,9 @@ import json, os, sys
 from pathlib import Path
 spec_path = Path(sys.argv[1])
 spec = json.loads(spec_path.read_text())
-state = Path(os.environ["DENT_FAKE_TRAINER_DIR"])
+state = Path(os.environ["TADA_FAKE_TRAINER_DIR"])
 if spec.get("probe"):
-    limit = int(os.environ.get("DENT_FAKE_PROBE_MAX_BATCH") or 0)
+    limit = int(os.environ.get("TADA_FAKE_PROBE_MAX_BATCH") or 0)
     ok = not limit or spec["batch"] <= limit
     (state / "probes").open("a").write(f"{spec['batch']}:{int(ok)} ")
     (spec_path.parent / "result.json").write_text(json.dumps({
@@ -79,9 +79,9 @@ if final:
     n += 1
     counter.write_text(str(n))
 (state / "lrs").open("a").write(f"{spec['lr']}:{int(final)} ")
-schedule = [int(x) for x in os.environ["DENT_FAKE_EVAL_WRONG"].split(",")]
+schedule = [int(x) for x in os.environ["TADA_FAKE_EVAL_WRONG"].split(",")]
 eval_wrong = schedule[min(max(n, 1), len(schedule)) - 1]
-best_lr = float(os.environ.get("DENT_FAKE_BEST_LR") or 0)
+best_lr = float(os.environ.get("TADA_FAKE_BEST_LR") or 0)
 num = spec["num_labels"]
 probabilities = []
 wrong_left = eval_wrong
@@ -157,8 +157,8 @@ def schedule(monkeypatch, tmp_path, eval_wrong: str) -> None:
     """가짜 학습 프로세스가 회차마다 평가셋에서 틀릴 수."""
     state = tmp_path / "fake-trainer"
     state.mkdir(exist_ok=True)
-    monkeypatch.setenv("DENT_FAKE_TRAINER_DIR", str(state))
-    monkeypatch.setenv("DENT_FAKE_EVAL_WRONG", eval_wrong)
+    monkeypatch.setenv("TADA_FAKE_TRAINER_DIR", str(state))
+    monkeypatch.setenv("TADA_FAKE_EVAL_WRONG", eval_wrong)
 
 
 async def _connect_decision_model(db_session) -> None:
@@ -694,7 +694,7 @@ async def test_auto_settings_leave_the_model_record_without_manual_fields(
     # 실행
     await _run(db_session, run_id)
 
-    # 확인: 학습 도우미의 값(전체 층 · cpu 배치 16)이고 직접 정한 칸이 없다
+    # 확인: 학습 에이전트의 값(전체 층 · cpu 배치 16)이고 직접 정한 칸이 없다
     [model] = await system_training.list_models(db_session, dataset_id=made.dataset.id)
     assert model.settings["unfreeze"] == system_training.BASE_MODEL_LAYERS
     assert model.settings["batch"] == training.BATCH_BY_KIND["cpu"]
@@ -707,7 +707,7 @@ async def test_search_picks_the_learning_rate_with_the_best_cross_validated_scor
     # 준비: 3e-5만 교차 검증 예측을 덜 틀리는 가짜, 학습률은 자동(찾기)
     made = await make_dataset("학습", ROWS)
     schedule(monkeypatch, tmp_path, "1")
-    monkeypatch.setenv("DENT_FAKE_BEST_LR", "3e-5")
+    monkeypatch.setenv("TADA_FAKE_BEST_LR", "3e-5")
     run_id = await _start(client, made.dataset.id, mode="once")
 
     # 실행
@@ -933,7 +933,7 @@ async def test_probe_halves_the_auto_batch_until_it_fits(
     # 준비: 배치 8까지만 들어가는 장치처럼 둔다(cpu 자동 배치 16)
     made = await make_dataset("학습", ROWS)
     schedule(monkeypatch, tmp_path, "1")
-    monkeypatch.setenv("DENT_FAKE_PROBE_MAX_BATCH", "8")
+    monkeypatch.setenv("TADA_FAKE_PROBE_MAX_BATCH", "8")
     run_id = await _start(client, made.dataset.id, mode="once", settings={"lr": 2e-5})
 
     # 실행
@@ -953,7 +953,7 @@ async def test_probe_stops_the_run_when_a_hand_set_batch_does_not_fit(
     # 준비: 배치를 직접 32로 정했는데 8까지만 들어간다
     made = await make_dataset("학습", ROWS)
     schedule(monkeypatch, tmp_path, "1")
-    monkeypatch.setenv("DENT_FAKE_PROBE_MAX_BATCH", "8")
+    monkeypatch.setenv("TADA_FAKE_PROBE_MAX_BATCH", "8")
     run_id = await _start(client, made.dataset.id, mode="once", settings={"lr": 2e-5, "batch": 32})
 
     # 실행
@@ -1081,7 +1081,7 @@ async def test_start_training_returns_422_when_there_are_too_few_sentences(
 async def test_start_training_returns_409_while_the_data_helper_runs(
     client, db_session, make_dataset, fake_base
 ):
-    # 준비: 데이터 도우미가 도는 중
+    # 준비: 데이터 에이전트가 도는 중
     made = await make_dataset("학습", ROWS)
     db_session.add(
         HelperRun(
@@ -1300,8 +1300,8 @@ async def test_one_training_row_is_blocked(db_session, make_dataset, fake_base):
 async def test_text_edit_changes_the_training_data_key(
     client, db_session, make_dataset, fake_base, monkeypatch, tmp_path
 ):
-    from dent.modules.classification import records as edits
-    from dent.modules.classification.schemas import RecordUpdate
+    from tada.modules.classification import records as edits
+    from tada.modules.classification.schemas import RecordUpdate
 
     data = await make_dataset("문장 편집", ROWS)
     did = data.dataset.id

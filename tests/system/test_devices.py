@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from dent.system import devices
-from dent.system.devices import Device
+from tada.system import devices
+from tada.system.devices import Device
 
 NVIDIA_SMI_OUTPUT = (
     "0, NVIDIA GeForce RTX 4090, 24564, 20120\n1, NVIDIA GeForce RTX 4090, 24564, 23900\n"

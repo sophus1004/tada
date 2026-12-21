@@ -1,4 +1,4 @@
-"""LLM 도우미 테스트: 한 번 실행(계획 → 단계마다 규칙 → 남은 것만 LLM → 결과 → 보고), 스스로 묻고 답한 말,
+"""LLM 에이전트 테스트: 한 번 실행(계획 → 단계마다 규칙 → 남은 것만 LLM → 결과 → 보고), 스스로 묻고 답한 말,
 바꾼 카드 · 되돌리기, 보류, 멈추기 · 토큰 상한 · LLM 실패, 남은 것(지금 진단으로 셈) · AI로 고치기
 (라벨 충돌 둘째 판정 · 새 문장: 그 라벨의 문장 · 앞서 더한 새 문장과 근접한 것 거르기 · 심각이 남으면 만들지 않음), API.
 
@@ -18,14 +18,14 @@ import pytest
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.classification import exporting, helper
-from dent.modules.classification.jobs import run_helper_job
-from dent.modules.classification.models import ExcludeReason, HelperChange, Record
-from dent.system import connections as connections_service
-from dent.system import helper as helper_service
-from dent.system import jobs
-from dent.system.models import ConnectionRole, HelperEvent, HelperRunStatus, JobStatus, LlmProvider
-from dent.system.text import normalize_text
+from tada.modules.classification import exporting, helper
+from tada.modules.classification.jobs import run_helper_job
+from tada.modules.classification.models import ExcludeReason, HelperChange, Record
+from tada.system import connections as connections_service
+from tada.system import helper as helper_service
+from tada.system import jobs
+from tada.system.models import ConnectionRole, HelperEvent, HelperRunStatus, JobStatus, LlmProvider
+from tada.system.text import normalize_text
 from tests.modules.classification.helpers import Row, build_map, connect_embedding
 from tests.system.helpers import DECISION_MODEL_URL, LLM_KEY, LLM_URL
 
@@ -115,7 +115,7 @@ def fake_llm(
     label: str = "나",
     echo: bool = False,
 ) -> httpx.MockTransport:
-    """가짜 LLM (OpenAI 모양). 도우미 단계는 '지금 단계: … (열쇠)'로 알아보고 규칙이 남긴 판단만 한다:
+    """가짜 LLM (OpenAI 모양). 에이전트 단계는 '지금 단계: … (열쇠)'로 알아보고 규칙이 남긴 판단만 한다:
     라벨 충돌은 보기의 첫 ref를 보류, 짧은 문장은 모두 뺀다(hold_short면 보류). 도구 결과를 받으면 finish_step.
     lazy면 어느 단계에서도 finish_step만 부른다(규칙이 LLM 없이 되는지 본다).
     echo면 계획의 말을 답 본문과 도구의 say에 똑같이 넣는다(실제 LLM이 자주 그런다).
@@ -241,8 +241,8 @@ async def _started(
     sure_of_vague: bool = False,
     **llm_options: Any,
 ):
-    """데이터셋을 만들고 연결한 뒤 도우미를 시작해 끝까지 돌린다. (만든 데이터셋, 실행 번호)."""
-    made = await make_dataset("도우미", rows)
+    """데이터셋을 만들고 연결한 뒤 에이전트를 시작해 끝까지 돌린다. (만든 데이터셋, 실행 번호)."""
+    made = await make_dataset("에이전트", rows)
     await _connect(db_session)
     response = await client.post(f"{API}/datasets/{made.dataset.id}/helper")
     assert response.status_code == status.HTTP_201_CREATED, response.text
@@ -388,7 +388,7 @@ async def test_helper_sends_only_judgement_tools_and_a_fresh_conversation_each_s
     client, db_session, make_dataset
 ):
     # 준비
-    made = await make_dataset("도우미", ROWS)
+    made = await make_dataset("에이전트", ROWS)
     await _connect(db_session)
     run_id = (await client.post(f"{API}/datasets/{made.dataset.id}/helper")).json()["id"]
     llm_transport = fake_llm()
@@ -519,7 +519,7 @@ async def test_left_shrinks_when_a_person_fixes_it(client, db_session, make_data
 
 async def test_left_is_empty_before_first_run(client, make_dataset):
     # 준비
-    made = await make_dataset("도우미", ROWS)
+    made = await make_dataset("에이전트", ROWS)
 
     # 실행
     response = await client.get(f"{API}/datasets/{made.dataset.id}/helper/left")
@@ -572,7 +572,7 @@ async def test_undo_one_card_leaves_other_changes(client, db_session, make_datas
 
 
 async def test_undo_skips_records_changed_after_the_helper(client, db_session, make_dataset):
-    # 준비: 도우미가 뺀 짧은 문장을 사람이 다시 넣었다.
+    # 준비: 에이전트가 뺀 짧은 문장을 사람이 다시 넣었다.
     made, run_id = await _started(client, db_session, make_dataset)
     records = await _records(db_session, made.dataset.id)
     short = records[SHORT][0]
@@ -590,7 +590,7 @@ async def test_undo_skips_records_changed_after_the_helper(client, db_session, m
 
 async def test_undo_returns_409_while_helper_is_running(client, db_session, make_dataset):
     # 준비
-    made = await make_dataset("도우미", ROWS)
+    made = await make_dataset("에이전트", ROWS)
     await _connect(db_session)
     run_id = (await client.post(f"{API}/datasets/{made.dataset.id}/helper")).json()["id"]
 
@@ -600,7 +600,7 @@ async def test_undo_returns_409_while_helper_is_running(client, db_session, make
     # 확인
     assert response.status_code == status.HTTP_409_CONFLICT
     assert response.json() == {
-        "detail": "도우미가 일하는 중에는 되돌릴 수 없습니다. 멈춘 뒤 되돌려 주세요."
+        "detail": "에이전트가 일하는 중에는 되돌릴 수 없습니다. 멈춘 뒤 되돌려 주세요."
     }
 
 
@@ -611,7 +611,7 @@ async def test_start_helper_returns_422_without_llm_and_409_when_running(
     client, db_session, make_dataset
 ):
     # 준비
-    made = await make_dataset("도우미", ROWS)
+    made = await make_dataset("에이전트", ROWS)
     url = f"{API}/datasets/{made.dataset.id}/helper"
 
     # 실행
@@ -625,14 +625,14 @@ async def test_start_helper_returns_422_without_llm_and_409_when_running(
     assert without_llm.json() == {"detail": helper.LLM_NOT_CONNECTED_MESSAGE}
     assert first.status_code == status.HTTP_201_CREATED
     assert second.status_code == status.HTTP_409_CONFLICT
-    assert second.json() == {"detail": "도우미가 이미 일하는 중입니다."}
+    assert second.json() == {"detail": "에이전트가 이미 일하는 중입니다."}
 
 
 async def test_stop_before_work_ends_run_as_stopped_and_cancels_job(
     client, db_session, make_dataset
 ):
     # 준비
-    made = await make_dataset("도우미", ROWS)
+    made = await make_dataset("에이전트", ROWS)
     await _connect(db_session)
     run_id = (await client.post(f"{API}/datasets/{made.dataset.id}/helper")).json()["id"]
     stopped = await client.post(f"/api/v1/helper/runs/{run_id}/stop")
@@ -706,7 +706,7 @@ async def _created(db_session, dataset_id: int) -> list[Record]:
     return list(
         await db_session.scalars(
             select(Record)
-            .where(Record.dataset_id == dataset_id, Record.extra["도우미"].astext == "새 문장")
+            .where(Record.dataset_id == dataset_id, Record.extra["에이전트"].astext == "새 문장")
             .order_by(Record.id)
             .execution_options(populate_existing=True)
         )
@@ -749,7 +749,7 @@ async def test_fix_conflict_lets_llm_pick_label_and_appends_steps_and_report(
 async def test_fix_balance_adds_sentences_and_drops_ones_near_label_or_made(
     client, db_session, make_dataset
 ):
-    # 준비: 가 쪽이 모자란 데이터셋을 도우미가 한 번 돌았다. 임베딩은 그 뒤에 연결한다.
+    # 준비: 가 쪽이 모자란 데이터셋을 에이전트가 한 번 돌았다. 임베딩은 그 뒤에 연결한다.
     made, _run_id = await _started(client, db_session, make_dataset, rows=UNEVEN)
     left = (await client.get(f"{API}/datasets/{made.dataset.id}/helper/left")).json()["items"]
     balance = next(item for item in left if item["key"] == "balance")
@@ -938,7 +938,7 @@ async def test_helper_api_returns_state_and_events_after_id(client, db_session, 
 
 async def test_helper_state_is_empty_before_first_run(client, make_dataset):
     # 준비
-    made = await make_dataset("도우미", ROWS)
+    made = await make_dataset("에이전트", ROWS)
 
     # 실행
     response = await client.get(f"{API}/datasets/{made.dataset.id}/helper")
@@ -956,7 +956,7 @@ async def test_helper_run_api_returns_404_for_unknown_run(client, path):
 
     # 확인
     assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "도우미 실행을 찾을 수 없습니다."}
+    assert response.json() == {"detail": "에이전트 실행을 찾을 수 없습니다."}
 
 
 # ---------- 뜻 검사 단계 (오라벨 의심 · 근접 중복) ----------
@@ -975,7 +975,7 @@ async def test_helper_accepts_agreeing_suspect_and_resolves_same_label_near_dupl
     )
 
     rows, _vectors = _rows_and_vectors()
-    made = await make_dataset("뜻 분석 도우미", rows)
+    made = await make_dataset("뜻 분석 에이전트", rows)
     await connect_embedding(db_session)
     await _connect(db_session)
     await build_map(
@@ -1021,7 +1021,7 @@ async def _label_sources(db_session, dataset_id: int) -> dict[str, list[str]]:
 
 
 async def test_export_marks_labels_changed_by_helper_until_undone(client, db_session, make_dataset):
-    # 준비: 도우미가 라벨 충돌을 한 라벨로 맞췄다(라벨 바꾸기)
+    # 준비: 에이전트가 라벨 충돌을 한 라벨로 맞췄다(라벨 바꾸기)
     made, run_id = await _started(client, db_session, make_dataset)
 
     # 실행
@@ -1029,6 +1029,6 @@ async def test_export_marks_labels_changed_by_helper_until_undone(client, db_ses
     await client.post(f"{API}/helper/{run_id}/undo")
     undone = await _label_sources(db_session, made.dataset.id)
 
-    # 확인: 도우미가 바꾼 라벨은 helper로 내보내 가를 수 있고, 되돌리면 원본이다
+    # 확인: 에이전트가 바꾼 라벨은 helper로 내보내 가를 수 있고, 되돌리면 원본이다
     assert "helper" in changed[CLEAR_CONFLICT]
     assert all(source == "original" for sources in undone.values() for source in sources)

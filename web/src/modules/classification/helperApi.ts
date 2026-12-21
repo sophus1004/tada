@@ -1,6 +1,6 @@
-// 분류 도우미를 시스템의 도우미 창(HelperPanel)에 잇는 것: 분류 API(시작 · 되돌리기 · 남은 것 · AI로 고치기)와
+// 분류 에이전트를 시스템의 에이전트 창(HelperPanel)에 잇는 것: 분류 API(시작 · 되돌리기 · 남은 것 · AI로 고치기)와
 // 보류 카드의 [정하기] · 남은 것 줄의 → 주소, 처음 화면에 보일 한 번 실행의 단계(백엔드 classification/helper.initial_steps와 같은 순서).
-// 새 문장은 실행 안의 허락 단계가 아니라 남은 것의 '라벨 균형' 줄이다(골라서 AI로 고친다). 목표 배율은 실행 설정 카드
+// 새 문장은 실행 안의 허락 단계가 아니라 남은 것의 '라벨 균형' 줄이다(골라서 AI로 고친다). 목표 배율은 작업 계획 카드
 // (HelperSettings), 라벨마다 더할 수는 그 줄의 표에서 고쳐 AI로 고치기에 함께 보낸다(adds).
 import type { HelperApi, PlanStep } from '@/system/helper/useHelper'
 

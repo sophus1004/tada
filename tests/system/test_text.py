@@ -2,7 +2,7 @@
 
 import unicodedata
 
-from dent.system.text import make_text_hash, normalize_text
+from tada.system.text import make_text_hash, normalize_text
 
 
 def test_make_text_hash_ignores_spacing_and_unicode_composition():

@@ -1,9 +1,9 @@
 {
-  "name": "dent-web",
-  "version": "0.2.0",
+  "name": "tada-web",
+  "version": "0.3.0",
   "private": true,
   "license": "Apache-2.0",
-  "description": "DENT 화면. 빌드한 결과(dist/)를 FastAPI가 / 에서 내준다.",
+  "description": "TADA 화면. 빌드한 결과(dist/)를 FastAPI가 / 에서 내준다.",
   "type": "module",
   "scripts": {
     "dev": "vite",

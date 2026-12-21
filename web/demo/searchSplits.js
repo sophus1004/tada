@@ -1,4 +1,4 @@
-// 분할 확인, 도우미와 학습이 같은 질문·정답의 연결 관계를 공유한다.
+// 분할 확인, 에이전트와 학습이 같은 질문·정답의 연결 관계를 공유한다.
 export const normalized = (s) => (s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 export const synthetic = (r) => r.synthetic ?? r.origin === 'AI 제안 · 예시'
 export const keys = ['train', 'validation', 'test']

@@ -9,19 +9,19 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from dent.system.checks import (
+from tada.system.checks import (
     ALEMBIC_INI,
     STORAGE_SUBDIRS,
     check_database,
     check_schema,
     check_storage,
 )
-from dent.system.config import Settings, get_settings
-from dent.system.db import get_engine
-from dent.system.exceptions import StartupError
+from tada.system.config import Settings, get_settings
+from tada.system.db import get_engine
+from tada.system.exceptions import StartupError
 
 # 내장 테스트 DB는 이 PC 안의 연결을 비밀번호 없이 받아 비밀번호 검사를 잴 수 없다(conftest가 알린다).
-IS_EMBEDDED_TEST_DB = os.environ.get("DENT_TEST_EMBEDDED_DB") == "1"
+IS_EMBEDDED_TEST_DB = os.environ.get("TADA_TEST_EMBEDDED_DB") == "1"
 
 
 def _test_database_url(**changes: object) -> str:

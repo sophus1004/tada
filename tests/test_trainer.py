@@ -5,8 +5,8 @@ import math
 import numpy as np
 import pytest
 
-from dent import model_server, trainer
-from dent.system import search_inference
+from tada import model_server, trainer
+from tada.system import search_inference
 
 
 def test_ndcg_at_counts_one_answer_group_once():

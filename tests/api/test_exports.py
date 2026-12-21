@@ -2,8 +2,8 @@
 
 from fastapi import status
 
-from dent.system import exports
-from dent.system.models import Dataset
+from tada.system import exports
+from tada.system.models import Dataset
 
 API = "/api/v1/exports"
 

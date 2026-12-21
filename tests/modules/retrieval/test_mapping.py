@@ -2,10 +2,10 @@
 
 import pytest
 
-from dent.modules.retrieval.importing import parse_row
-from dent.modules.retrieval.mapping import suggest_mapping
-from dent.modules.retrieval.schemas import FieldMappingCreate
-from dent.system.sources import SourceRow
+from tada.modules.retrieval.importing import parse_row
+from tada.modules.retrieval.mapping import suggest_mapping
+from tada.modules.retrieval.schemas import FieldMappingCreate
+from tada.system.sources import SourceRow
 
 
 def _read(row):

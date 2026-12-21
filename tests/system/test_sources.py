@@ -2,10 +2,10 @@
 
 import pytest
 
-from dent.system import sources, uploads
-from dent.system.exceptions import InvalidInputError, NotFoundError
-from dent.system.models import Import, ImportSource
-from dent.system.schemas import SourceCreate
+from tada.system import sources, uploads
+from tada.system.exceptions import InvalidInputError, NotFoundError
+from tada.system.models import Import, ImportSource
+from tada.system.schemas import SourceCreate
 from tests.system.helpers import HF_REPO, huggingface_transport, upload, xlsx_bytes
 
 # 가져오기 기록 번호. 원본 열기는 이 번호로 허깅페이스 파일을 내려받을 폴더를 짓는다.

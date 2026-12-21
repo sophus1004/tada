@@ -1,7 +1,7 @@
 // 작업을 사람이 읽는 말로: 종류 이름 · 단계 이름 · 상태 이름 · 다시 할 수 있는지. 작업 기록 화면과 알림이 쓴다.
-// 종류와 단계 이름은 모듈이 DentModule.jobKinds로 알려 준다. system은 모듈을 모르고 이 목록만 본다.
+// 종류와 단계 이름은 모듈이 TadaModule.jobKinds로 알려 준다. system은 모듈을 모르고 이 목록만 본다.
 import { fmt } from '@/system/format'
-import type { DentModule, ModuleJobKind } from '@/system/module'
+import type { TadaModule, ModuleJobKind } from '@/system/module'
 import type { JobEvent, JobRead, JobStatus } from '@/system/types'
 
 // 시스템 층이 넣는 작업의 모듈 이름과 종류
@@ -40,7 +40,7 @@ export interface JobKindOption {
 }
 
 /** 거를 수 있는 모든 작업 종류: 모듈이 알려 준 것 + 시스템 정리. */
-export function jobKindOptions(modules: DentModule[]): JobKindOption[] {
+export function jobKindOptions(modules: TadaModule[]): JobKindOption[] {
   const fromModules = modules.flatMap((module) =>
     Object.entries(module.jobKinds).map(([kind, info]) => ({ key: `${module.id}.${kind}`, module: module.id, kind, name: info.name })),
   )
@@ -54,13 +54,13 @@ export function jobKindOptions(modules: DentModule[]): JobKindOption[] {
 }
 
 /** 작업의 종류 정보. 모르는 종류면 null. */
-export function findJobKind(modules: DentModule[], job: Pick<JobRead, 'module' | 'kind'>): ModuleJobKind | null {
+export function findJobKind(modules: TadaModule[], job: Pick<JobRead, 'module' | 'kind'>): ModuleJobKind | null {
   if (job.module === SYSTEM_MODULE) return SYSTEM_JOB_KINDS[job.kind] ?? null
   return modules.find((module) => module.id === job.module)?.jobKinds[job.kind] ?? null
 }
 
 /** 종류 이름. 모르는 종류면 백엔드 이름 그대로. 예: '의미 지도' */
-export function jobKindName(modules: DentModule[], job: Pick<JobRead, 'module' | 'kind'>): string {
+export function jobKindName(modules: TadaModule[], job: Pick<JobRead, 'module' | 'kind'>): string {
   return findJobKind(modules, job)?.name ?? job.kind
 }
 

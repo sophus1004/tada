@@ -2,7 +2,7 @@
 
 import subprocess
 
-from dent.system import embedded_db
+from tada.system import embedded_db
 
 
 def _record_runs(monkeypatch) -> list[list[str]]:

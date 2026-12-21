@@ -28,7 +28,7 @@ const prepareAction = computed(() => {
   if (p.value.mode === '리랭커' && active.value.some(conflictingAnswer)) return ['data/wrong', '정답과 같은 오답 확인']
   if (p.value.mode === '리랭커' && info.ready.length < info.questions) return ['negative', '오답 연결']
   if (info.questions < 21) {
-    if (state.settings.llm && report.value.ai.length) return ['ai', 'AI 도우미로 질문과 분할 준비']
+    if (state.settings.llm && report.value.ai.length) return ['ai', 'TADA 에이전트로 질문과 분할 준비']
     if (active.value.some((row) => !row.text.trim())) return ['data/no-answer', '정답 입력']
     if (info.questions < active.value.length) return ['data/no-query', '질문 직접 입력']
     return ['imports', '데이터 추가']

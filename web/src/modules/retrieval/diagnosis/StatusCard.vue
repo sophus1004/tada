@@ -1,4 +1,4 @@
-<!-- 목적별 다음 작업과 검사 요약, 단계별 검사 바로가기, 뜻 분석·도우미 연결 상태 -->
+<!-- 목적별 다음 작업과 검사 요약, 단계별 검사 바로가기, 뜻 분석·에이전트 연결 상태 -->
 <script setup lang="ts">
 import { ArrowRight, Bot, ListOrdered, Plug, SignalHigh, Sparkles, Target } from '@lucide/vue'
 import { computed } from 'vue'
@@ -175,7 +175,7 @@ function percent(value: number | null | undefined): string {
       data-helper-line
     >
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-        <Bot class="size-3.5" /><b class="text-ui font-semibold text-foreground">도우미</b>
+        <Bot class="size-3.5" /><b class="text-ui font-semibold text-foreground">에이전트</b>
         · LLM
         <span class="size-1.5 rounded-full" :class="llmConnected ? 'bg-success' : 'ring-[1.5px] ring-subtle-foreground ring-inset'" />
         {{ llmConnected ? '연결됨' : '미연결' }}
@@ -194,7 +194,7 @@ function percent(value: number | null | undefined): string {
         data-action="open-helper"
         @click="setHelperOpen(true)"
       >
-        <Bot />{{ llmConnected ? '도우미 열기' : '규칙 정리 열기' }}
+        <Bot />{{ llmConnected ? '에이전트 열기' : '규칙 정리 열기' }}
       </Button>
       <Button v-if="!llmConnected" type="button" variant="outline" size="sm" @click="openConnectionSettings">
         <Plug />연결 설정

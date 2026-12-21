@@ -518,9 +518,9 @@ const LABEL = 'flex items-center gap-2 text-ui font-[550]'
     </div>
   </section>
 
-  <section class="card overflow-hidden" aria-label="DENT에 들어갈 모양">
+  <section class="card overflow-hidden" aria-label="가져온 뒤 미리보기">
     <div class="flex h-11 items-center gap-2.5 border-b px-4">
-      <h2 class="text-body font-semibold">DENT에 들어갈 모양</h2>
+      <h2 class="text-body font-semibold">가져온 뒤 미리보기</h2>
       <span class="text-ui text-muted-foreground">앞 {{ rows.length }}줄</span>
       <span v-if="isReady" class="ml-auto text-ui" :class="skippedCount ? 'font-semibold text-warning-ink' : 'text-subtle-foreground'">
         건너뜀 {{ fmt(skippedCount) }}

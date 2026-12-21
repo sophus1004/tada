@@ -1,7 +1,7 @@
 """LLM 다시 쓰기 지시 테스트: 다시 쓴 응답이 지금 응답의 내용이 아니라 사용자의 지시를 따르게 묻는지."""
 
-from dent.modules.generation import rewriting
-from dent.modules.generation.rules import CheckKey
+from tada.modules.generation import rewriting
+from tada.modules.generation.rules import CheckKey
 
 # 번역을 시켰는데 엉뚱한 영어로 답한 대화 (언어 섞임)
 CONTEXT = [{"role": "user", "content": "한국어로 번역해 줘: Thank you for your patience."}]

@@ -1,4 +1,4 @@
-// 스튜디오 API(/api/v1/studio)의 모양. 이름은 백엔드(src/dent/studio/schemas.py)와 같다.
+// 스튜디오 API(/api/v1/studio)의 모양. 이름은 백엔드(src/tada/studio/schemas.py)와 같다.
 
 // 버전의 상태: 짜는 중 · 답 기다림 · 다 짬(초안) · 실패
 export type FlowStatus = 'building' | 'asking' | 'ready' | 'failed'

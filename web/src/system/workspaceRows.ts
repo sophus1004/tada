@@ -1,7 +1,7 @@
 // 서버 목록을 작업 공간의 공통 행으로 바꾼다. 모듈과 데이터셋 번호를 함께 식별자로 쓴다.
-import type { DentModule, WorkspaceSummary } from '@/system/module'
+import type { TadaModule, WorkspaceSummary } from '@/system/module'
 
-export function workspaceRows(groups: { module: DentModule; rows: WorkspaceSummary[] | null }[]) {
+export function workspaceRows(groups: { module: TadaModule; rows: WorkspaceSummary[] | null }[]) {
   return groups
     .flatMap(({ module, rows }) =>
       (rows ?? []).map((row) => {

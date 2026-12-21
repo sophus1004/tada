@@ -1,4 +1,4 @@
-// 검색 도우미 데모. 원본 파일이나 외부 모델에는 접근하지 않는다.
+// 검색 에이전트 데모. 원본 파일이나 외부 모델에는 접근하지 않는다.
 import { hash, normalized } from './searchSplits'
 import { clean } from './store'
 import { hasDocument, hasQuery, hasNegative } from './searchFlow'
@@ -110,7 +110,7 @@ export function searchProposal(row) {
 }
 function questions(rows, { settings }) {
   const pending = rows.filter((row) => allowed(row) && hasDocument(row) && !hasQuery(row))
-  if (pending.length && !settings.llm) return { changes: [], note: '질문 생성 도우미가 꺼져 있습니다.' }
+  if (pending.length && !settings.llm) return { changes: [], note: '질문 생성 에이전트가 꺼져 있습니다.' }
   const changes = pending.map((row) => ({ ...row, ...searchProposal(row), origin: 'AI 제안 · 예시' }))
   return { changes, samples: changes.slice(0, 3).map((row) => '#' + row.id + ' · ' + short(row.query)) }
 }

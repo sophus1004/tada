@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
 })
 
-/** ⌘J(맥) · Ctrl+J: 도우미 창을 열고 닫는다. */
+/** ⌘J(맥) · Ctrl+J: 에이전트 창을 열고 닫는다. */
 function onKeydown(event: KeyboardEvent): void {
   const isToggle = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j'
   if (!isToggle || notFound.value) return

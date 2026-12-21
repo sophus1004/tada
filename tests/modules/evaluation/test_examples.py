@@ -5,11 +5,11 @@ import json
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.evaluation import analysis
-from dent.modules.evaluation import examples as examples_service
-from dent.modules.evaluation.jobs import run_analysis_job, run_import_job
-from dent.system import jobs
-from dent.system.models import Import, Job
+from tada.modules.evaluation import analysis
+from tada.modules.evaluation import examples as examples_service
+from tada.modules.evaluation.jobs import run_analysis_job, run_import_job
+from tada.system import jobs
+from tada.system.models import Import, Job
 
 API = "/api/v1/evaluation"
 

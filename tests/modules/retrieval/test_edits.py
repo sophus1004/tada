@@ -5,7 +5,7 @@ import itertools
 from fastapi import status
 from sqlalchemy import func, select
 
-from dent.modules.retrieval.models import Document, Judgment, Query
+from tada.modules.retrieval.models import Document, Judgment, Query
 from tests.modules.retrieval.helpers import import_csv
 
 API = "/api/v1/retrieval"

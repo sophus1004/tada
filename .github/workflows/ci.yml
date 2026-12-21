@@ -48,5 +48,7 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - name: 설치
         run: pnpm --dir web install --frozen-lockfile
+      - name: 화면 및 데모 테스트
+        run: pnpm --dir web test
       - name: 층 규칙 · 타입 검사 · 빌드
         run: pnpm --dir web build

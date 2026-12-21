@@ -3,8 +3,8 @@
 import httpx
 from fastapi import status
 
-from dent.api.huggingface import get_http_transport
-from dent.main import app
+from tada.api.huggingface import get_http_transport
+from tada.main import app
 from tests.system.helpers import HF_REPO, huggingface_transport
 
 API = "/api/v1/huggingface/preview"

@@ -1,6 +1,6 @@
 """모델 평가의 바탕 테스트: 줄 · 열 열쇠 읽기, 학습 때 평가 분할 이름(기록이 없는 옛 버전은 test)."""
 
-from dent.system import model_evals
+from tada.system import model_evals
 
 
 def test_parse_target_reads_inside_and_outside_keys():

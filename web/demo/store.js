@@ -307,7 +307,7 @@ export const tabs = {
   map: '의미 지도',
   splits: '데이터 분할',
   auto: '자동 수정',
-  ai: 'AI 도우미',
+  ai: 'TADA 에이전트',
   suggestions: 'AI 제안',
   manual: '직접 검토',
   similar: '근접 중복',

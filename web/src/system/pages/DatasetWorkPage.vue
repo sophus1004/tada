@@ -1,4 +1,4 @@
-<!-- 수정 방법을 고르는 화면. 자동 작업은 도우미 패널에서 범위와 허락을 확인한 뒤 시작한다. -->
+<!-- 수정 방법을 고르는 화면. 자동 작업은 에이전트 패널에서 범위와 허락을 확인한 뒤 시작한다. -->
 <script setup lang="ts">
 import { ArrowRight, ChevronRight, Sparkles } from '@lucide/vue'
 import { computed } from 'vue'
@@ -21,7 +21,7 @@ const base = computed(() => route.path.slice(0, route.path.lastIndexOf('/')))
     <section class="card overflow-hidden">
       <div class="space-y-3 bg-linear-to-r from-accent to-card p-6">
         <h2 class="flex items-center gap-2 text-[19px] font-bold">
-          <Sparkles class="size-5 text-primary" />도우미와 함께 정리하기
+          <Sparkles class="size-5 text-primary" />TADA 에이전트에게 맡기기
         </h2>
         <p class="text-body">{{ props.steps }}</p>
         <p v-if="checkedOnce && !isConnected('llm')" class="text-ui text-muted-foreground">
@@ -32,11 +32,11 @@ const base = computed(() => route.path.slice(0, route.path.lastIndexOf('/')))
           }}
         </p>
         <p v-else class="text-ui text-muted-foreground">
-          도우미를 열고 처리할 범위를 확인하세요. 이 화면을 여는 것만으로 데이터가 바뀌지 않습니다.
+          처리할 범위와 승인 단계를 확인한 뒤 시작하세요. 계획을 열어도 데이터는 변경되지 않습니다.
         </p>
         <div class="flex flex-wrap items-center gap-3">
           <Button size="lg" @click="setHelperOpen(true)"
-            >{{ offlineRules && checkedOnce && !isConnected('llm') ? '규칙 정리 열기' : 'AI 도우미 열기' }}<ArrowRight
+            >{{ offlineRules && checkedOnce && !isConnected('llm') ? '규칙 정리 열기' : '작업 계획 보기' }}<ArrowRight
           /></Button>
           <RouterLink
             v-if="checkedOnce && !isConnected('llm')"

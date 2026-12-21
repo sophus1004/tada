@@ -1,6 +1,6 @@
-"""평가 모듈 테스트 도우미: 실행 기록 줄 만들기, 올려서 가져오기를 끝까지 돌리기, 가짜 임베딩 · 판정 모델 · LLM 서버.
+"""평가 모듈 테스트 에이전트: 실행 기록 줄 만들기, 올려서 가져오기를 끝까지 돌리기, 가짜 임베딩 · 판정 모델 · LLM 서버.
 
-파일 올리기는 시스템 도우미(tests.system.helpers)를 쓴다.
+파일 올리기는 시스템 에이전트(tests.system.helpers)를 쓴다.
 """
 
 import hashlib
@@ -10,14 +10,14 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.modules.evaluation import analysis
-from dent.modules.evaluation import service as evaluation_service
-from dent.modules.evaluation.jobs import run_analysis_job, run_import_job
-from dent.modules.evaluation.schemas import ImportCreate
-from dent.system import connections as connections_service
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.models import ConnectionRole, Import, LlmProvider
+from tada.modules.evaluation import analysis
+from tada.modules.evaluation import service as evaluation_service
+from tada.modules.evaluation.jobs import run_analysis_job, run_import_job
+from tada.modules.evaluation.schemas import ImportCreate
+from tada.system import connections as connections_service
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.models import ConnectionRole, Import, LlmProvider
 from tests.system.helpers import (
     DECISION_MODEL_URL,
     EMBEDDING_MODEL,

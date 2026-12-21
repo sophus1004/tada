@@ -7,9 +7,9 @@ import httpx
 import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from dent.system import tokenizers
-from dent.system.config import get_settings
-from dent.system.exceptions import InvalidInputError, NotFoundError
+from tada.system import tokenizers
+from tada.system.config import get_settings
+from tada.system.exceptions import InvalidInputError, NotFoundError
 
 
 def _tokenizer_json() -> bytes:

@@ -34,7 +34,7 @@ const datasetId = computed(() => props.overview.dataset_id)
 const { activeOf } = useDatasetJobs(datasetId)
 const helper = shallowRef<HelperRunRead | null>(null)
 
-// 허락 대기 중에는 실행 중인 작업이 없다. 도우미가 닫혀 있어도 최근 실행을 확인한다.
+// 허락 대기 중에는 실행 중인 작업이 없다. 에이전트가 닫혀 있어도 최근 실행을 확인한다.
 watch(
   [() => props.overview, helperStarted, () => activeOf('retrieval', 'helper')?.id],
   async ([overview], _, onCleanup) => {
@@ -164,7 +164,7 @@ function proceed() {
           class="text-ui text-muted-foreground"
           data-helper-summary
         >
-          {{ helperActive ? '도우미' : '최근 도우미 실행' }}
+          {{ helperActive ? '에이전트' : '최근 에이전트 실행' }}
           <template v-if="helper.status === 'stopped'"> 중단</template>
           <template v-else-if="helper.status === 'failed'"> 실패</template>
           · 변경 {{ fmt(helper.changed) }}건 · 보류 {{ fmt(helper.held) }}건

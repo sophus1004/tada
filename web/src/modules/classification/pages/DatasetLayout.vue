@@ -171,11 +171,11 @@ const modeCounts = computed<Record<ModeTab['key'], number | null>>(() => {
 
 const helperApi = computed(() => (isTraining.value ? trainingHelperApi : classificationHelperApi))
 const helperSteps = computed(() => (isTraining.value ? TRAINING_PLAN_STEPS : CLASSIFICATION_PLAN_STEPS))
-const helperTitle = computed(() => (isTraining.value ? '학습 도우미' : 'AI 도우미'))
+const helperTitle = computed(() => (isTraining.value ? '학습 에이전트' : 'TADA 에이전트'))
 
 watch(datasetId, loadDataset, { immediate: true })
 watch([datasetId, () => analysisFinished(datasetId.value)], loadSuggestionCount, { immediate: true })
-// 도우미가 데이터를 바꾸면 머리 · 탭의 건수와 제안 대기 수를 다시 읽는다.
+// 에이전트가 데이터를 바꾸면 머리 · 탭의 건수와 제안 대기 수를 다시 읽는다.
 watch(helperChanged, () => void refreshDataset())
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onMounted(startLoadedPolling)
@@ -184,10 +184,10 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
 })
 
-/** ⌘J(맥) · Ctrl+J: 도우미 창을 열고 닫는다. */
+/** ⌘J(맥) · Ctrl+J: 에이전트 창을 열고 닫는다. */
 function onKeydown(event: KeyboardEvent): void {
   const isToggle = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j'
-  // 모델 모드에는 도우미가 없다
+  // 모델 모드에는 에이전트가 없다
   if (!isToggle || notFound.value || isModels.value) return
   event.preventDefault()
   toggleHelper()

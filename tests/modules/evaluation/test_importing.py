@@ -4,10 +4,10 @@
 from fastapi import status
 from sqlalchemy import func, select
 
-from dent.modules.evaluation import importing
-from dent.modules.evaluation.models import Reference, Run, Task, Verdict
-from dent.modules.evaluation.schemas import FieldMappingCreate
-from dent.system.sources import SourceRow
+from tada.modules.evaluation import importing
+from tada.modules.evaluation.models import Reference, Run, Task, Verdict
+from tada.modules.evaluation.schemas import FieldMappingCreate
+from tada.system.sources import SourceRow
 from tests.modules.evaluation.helpers import (
     API,
     broken_run,

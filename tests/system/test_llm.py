@@ -5,10 +5,10 @@ import json
 import httpx
 import pytest
 
-from dent.system import llm
-from dent.system.exceptions import ExternalServiceError
-from dent.system.llm import ChatMessage
-from dent.system.models import Connection, LlmProvider
+from tada.system import llm
+from tada.system.exceptions import ExternalServiceError
+from tada.system.llm import ChatMessage
+from tada.system.models import Connection, LlmProvider
 from tests.system.helpers import (
     LLM_KEY,
     LLM_URL,

@@ -4,13 +4,13 @@
 from fastapi import status
 from sqlalchemy import func, select
 
-from dent.modules.retrieval import overview as overview_service
-from dent.modules.retrieval import service as retrieval_service
-from dent.modules.retrieval.jobs import run_mine_job, run_negative_scan_job
-from dent.modules.retrieval.mining import SCAN_BUCKETS, SCAN_MARGINS
-from dent.modules.retrieval.models import Document, Judgment, JudgmentSource
-from dent.system import jobs
-from dent.system.models import JobStatus
+from tada.modules.retrieval import overview as overview_service
+from tada.modules.retrieval import service as retrieval_service
+from tada.modules.retrieval.jobs import run_mine_job, run_negative_scan_job
+from tada.modules.retrieval.mining import SCAN_BUCKETS, SCAN_MARGINS
+from tada.modules.retrieval.models import Document, Judgment, JudgmentSource
+from tada.system import jobs
+from tada.system.models import JobStatus
 from tests.modules.retrieval.helpers import (
     connect_decision_model,
     connect_embedding,

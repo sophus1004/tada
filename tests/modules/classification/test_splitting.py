@@ -5,12 +5,12 @@
 from fastapi import status
 from sqlalchemy import select
 
-from dent.modules.classification import service as classification_service
-from dent.modules.classification import training
-from dent.modules.classification.models import Record
-from dent.modules.classification.schemas import FieldMappingCreate, ImportCreate
-from dent.system import splits
-from dent.system.models import ImportStatus, Split
+from tada.modules.classification import service as classification_service
+from tada.modules.classification import training
+from tada.modules.classification.models import Record
+from tada.modules.classification.schemas import FieldMappingCreate, ImportCreate
+from tada.system import splits
+from tada.system.models import ImportStatus, Split
 from tests.modules.classification.helpers import Row, import_and_run
 from tests.system.helpers import HF_REPO, huggingface_transport, place_default_base, upload
 
@@ -205,7 +205,7 @@ async def test_moving_a_sentence_moves_its_same_text_group(client, make_dataset)
 async def test_new_sentences_in_a_split_chosen_for_eval_are_left_out_of_eval(
     db_session, make_dataset
 ):
-    # 준비: 도우미가 만든 새 문장이 test 분할에 있다
+    # 준비: 에이전트가 만든 새 문장이 test 분할에 있다
     made = await make_dataset(
         "새 문장",
         _many(5)
@@ -411,7 +411,7 @@ async def test_training_is_blocked_when_there_is_no_eval_split(
     client, make_dataset, monkeypatch, tmp_path
 ):
     # 준비: 모두 train인 데이터셋 (바탕 모델 · 패키지는 있는 것처럼)
-    from dent.system import training as system_training
+    from tada.system import training as system_training
 
     place_default_base(monkeypatch, tmp_path)
     monkeypatch.setattr(system_training, "missing_packages", list)
@@ -451,7 +451,7 @@ async def test_training_plan_lists_split_roles_guessed_from_names(
     client, make_dataset, monkeypatch, tmp_path
 ):
     # 준비: train 30 · test 10 · validation 분할 하나
-    from dent.system import training as system_training
+    from tada.system import training as system_training
 
     place_default_base(monkeypatch, tmp_path)
     monkeypatch.setattr(system_training, "missing_packages", list)
@@ -472,7 +472,7 @@ async def test_training_plan_follows_chosen_split_roles(
     client, db_session, make_dataset, monkeypatch, tmp_path
 ):
     # 준비: train 30 · test 10 · 분할 없는 문장 4
-    from dent.system import training as system_training
+    from tada.system import training as system_training
 
     place_default_base(monkeypatch, tmp_path)
     monkeypatch.setattr(system_training, "missing_packages", list)
@@ -531,7 +531,7 @@ async def test_training_plan_counts_leaks_with_chosen_roles(
     client, db_session, make_dataset, monkeypatch, tmp_path
 ):
     # 준비: 같은 글이 train · test에 하나씩 (처음 자리로는 누수 1묶음)
-    from dent.system import training as system_training
+    from tada.system import training as system_training
 
     place_default_base(monkeypatch, tmp_path)
     monkeypatch.setattr(system_training, "missing_packages", list)

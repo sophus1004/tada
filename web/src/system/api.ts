@@ -177,19 +177,19 @@ export function setDefaultConnection(role: ConnectionRole, connectionId: number 
   return request('PUT', `${BASE}/connections/defaults/${role}`, { body: { connection_id: connectionId } })
 }
 
-// ---------- LLM 도우미 ----------
+// ---------- LLM 에이전트 ----------
 
-/** 도우미 실행 한 번의 상태 · 단계 줄 · 사용량. 없으면 404. */
+/** 에이전트 실행 한 번의 상태 · 단계 줄 · 사용량. 없으면 404. */
 export function getHelperRun(runId: number, signal?: AbortSignal): Promise<HelperRunRead> {
   return request('GET', `${BASE}/helper/runs/${runId}`, { signal })
 }
 
-/** after 번호 다음 사건들(번호 순서). 도우미 창이 1초마다 이어 읽는다. */
+/** after 번호 다음 사건들(번호 순서). 에이전트 창이 1초마다 이어 읽는다. */
 export function listHelperEvents(runId: number, after: number, signal?: AbortSignal): Promise<HelperEventRead[]> {
   return request('GET', `${BASE}/helper/runs/${runId}/events`, { query: { after }, signal })
 }
 
-/** [멈추기]. 도우미는 다음 도구를 부르기 전에 멈춘다. 도는 중이 아니면 409. */
+/** [멈추기]. 에이전트는 다음 도구를 부르기 전에 멈춘다. 도는 중이 아니면 409. */
 export function stopHelperRun(runId: number): Promise<HelperRunRead> {
   return request('POST', `${BASE}/helper/runs/${runId}/stop`)
 }

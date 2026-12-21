@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from dent.system.models import Import
+from tada.system.models import Import
 from tests.modules.retrieval.helpers import import_csv
 
 # 세 쌍 모양의 작은 데이터: 질의 · 정답 · 오답 둘 · 원본 분할 열(필드 맞춤에 고르지 않아 쓰지 않는다)

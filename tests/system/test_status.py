@@ -3,13 +3,13 @@
 
 import dataclasses
 
-from dent.system import connections as connections_service
-from dent.system import serving
-from dent.system import status as status_service
-from dent.system.config import get_settings
-from dent.system.connections import new_connection
-from dent.system.embedded_models import CATALOG, MODELS_OF_ROLE
-from dent.system.models import ConnectionRole, LlmProvider
+from tada.system import connections as connections_service
+from tada.system import serving
+from tada.system import status as status_service
+from tada.system.config import get_settings
+from tada.system.connections import new_connection
+from tada.system.embedded_models import CATALOG, MODELS_OF_ROLE
+from tada.system.models import ConnectionRole, LlmProvider
 from tests.system.helpers import (
     DECISION_MODEL_URL,
     LLM_KEY,

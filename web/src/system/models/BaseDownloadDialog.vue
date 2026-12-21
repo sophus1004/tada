@@ -5,7 +5,7 @@
     2 확인   커밋 · 종류 · 층 · 숨은 크기 · 최대 길이 · 파일 n · 크기 → [받기 n GB]
     3 받기   작업(POST /base-models)의 진행률을 1초마다 묻는다(학습 패키지가 없으면 먼저 '패키지 설치').
              끝나면 done(이름)을 알리고 닫는다, 실패 · 멈춤이면 까닭
-  받기는 작업 실행기가 하므로 창을 닫아도 계속 받는다(작업 기록에 보인다). DENT를 종료하면 멈추고 다음에 이어 받지 않는다.
+  받기는 작업 실행기가 하므로 창을 닫아도 계속 받는다(작업 기록에 보인다). TADA를 종료하면 멈추고 다음에 이어 받지 않는다.
 -->
 <script setup lang="ts">
 import { Download, LoaderCircle, Package, Search, TriangleAlert } from '@lucide/vue'

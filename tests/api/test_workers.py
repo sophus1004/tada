@@ -5,12 +5,12 @@ import os
 import psutil
 from fastapi import status
 
-from dent.system import datasets as datasets_service
-from dent.system import jobs
-from dent.system import workers as workers_service
-from dent.system.config import get_settings
-from dent.system.db import get_engine
-from dent.system.workers import SlotState
+from tada.system import datasets as datasets_service
+from tada.system import jobs
+from tada.system import workers as workers_service
+from tada.system.config import get_settings
+from tada.system.db import get_engine
+from tada.system.workers import SlotState
 
 API = "/api/v1/workers"
 

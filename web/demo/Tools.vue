@@ -177,12 +177,12 @@ function configure(key, value) {
     </template>
     <template v-if="id === 'settings'">
       <h2>{{ tabs.settings[tab] }}</h2>
-      <p>예시 환경에만 적용됩니다. 실제 DENT의 API 키와 실행 환경은 변경하지 않습니다.</p>
+      <p>예시 환경에만 적용됩니다. 실제 TADA의 API 키와 실행 환경은 변경하지 않습니다.</p>
       <template v-if="tab === 0"
         ><div
           class="entry"
           v-for="[k, label] in [
-            ['llm', 'AI 도우미'],
+            ['llm', 'TADA 에이전트'],
             ['embed', '임베딩 모델'],
             ['judge', '판정 모델'],
           ]"
@@ -216,7 +216,7 @@ function configure(key, value) {
         ><p>데모 작업 실행기 {{ state.settings.workers }}개 · 장치 {{ state.settings.device }}</p>
         <p>
           임베딩 {{ state.settings.embed ? '연결' : '꺼짐' }} · 판정 {{ state.settings.judge ? '연결' : '꺼짐' }} ·
-          도우미 {{ state.settings.llm ? '연결' : '꺼짐' }}
+          에이전트 {{ state.settings.llm ? '연결' : '꺼짐' }}
         </p></template
       >
       <label v-if="tab === 3"

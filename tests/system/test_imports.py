@@ -2,11 +2,11 @@
 
 import pytest
 
-from dent.system import datasets as datasets_service
-from dent.system import imports as imports_service
-from dent.system import jobs
-from dent.system.exceptions import ConflictError, NotFoundError
-from dent.system.models import Import, ImportSource, ImportStatus, JobStatus
+from tada.system import datasets as datasets_service
+from tada.system import imports as imports_service
+from tada.system import jobs
+from tada.system.exceptions import ConflictError, NotFoundError
+from tada.system.models import Import, ImportSource, ImportStatus, JobStatus
 from tests.system.helpers import upload
 
 

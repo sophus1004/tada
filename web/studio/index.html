@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DENT 스튜디오</title>
-<!-- 탭 아이콘: 스튜디오 표식(StudioLogo.vue와 같은 그림). DENT와 다른 탭으로 알아보게 한다. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 12h2.2c2.4 0 3-5.6 6.3-5.6M9.7 12c2.4 0 3 5.6 6.3 5.6' fill='none' stroke='%238b8b99' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='5.6' cy='12' r='3' fill='%237c5ce6'/%3E%3Ccircle cx='18.2' cy='6.4' r='2.6' fill='%23e3a52a'/%3E%3Ccircle cx='18.2' cy='17.6' r='2.6' fill='%2317a596'/%3E%3C/svg%3E">
+<title>TADA Studio</title>
+<link rel="icon" type="image/svg+xml" href="/src/brand/studio.svg">
 <script>
-  // 저장해 둔 테마를 첫 화면을 그리기 전에 적용한다(DENT와 같은 기억을 쓴다). 규칙은 src/system/theme.ts와 같다.
+  // 저장해 둔 테마를 첫 화면을 그리기 전에 적용한다(TADA와 같은 기억을 쓴다). 규칙은 src/system/theme.ts와 같다.
   var savedTheme = null;
   try { savedTheme = localStorage.getItem('dent-theme'); } catch (error) { /* 시스템 설정을 따른다 */ }
   var isSystemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

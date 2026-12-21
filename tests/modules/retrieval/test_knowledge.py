@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import select
 
-from dent.modules.retrieval import edits, knowledge, records
-from dent.modules.retrieval.models import Document, DocumentRevision, Query
-from dent.system import connections, jobs, llm
-from dent.system.models import ConnectionRole, LlmProvider
+from tada.modules.retrieval import edits, knowledge, records
+from tada.modules.retrieval.models import Document, DocumentRevision, Query
+from tada.system import connections, jobs, llm
+from tada.system.models import ConnectionRole, LlmProvider
 from tests.modules.retrieval.helpers import import_csv
 
 TEXTS = [

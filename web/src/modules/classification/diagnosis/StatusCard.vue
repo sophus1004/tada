@@ -6,7 +6,7 @@
   종합 상태는 새 점수를 만들지 않고 검사 등급만 센다: 심각이 하나라도 있으면 준비 안 됨, 주의만 있으면 확인 필요.
   뜻 검사는 뜻 분석이 있을 때만 센다(없으면 검사 5종).
   검사 표는 이 카드 아래의 글자 검사 · 뜻 검사 카드(CheckGroup)에 있다.
-  카드가 좁으면(도우미 창을 옆에 둘 때) 머리가 두 줄이 되고 주 버튼 줄이 한 줄 전체를 쓴다. 폭은 카드 폭으로 잰다(@container).
+  카드가 좁으면(에이전트 창을 옆에 둘 때) 머리가 두 줄이 되고 주 버튼 줄이 한 줄 전체를 쓴다. 폭은 카드 폭으로 잰다(@container).
 -->
 <script setup lang="ts">
 import { ArrowRight, Plug, Sparkles } from '@lucide/vue'
@@ -129,9 +129,9 @@ const firstProblem = computed(() => {
     </div>
     <div class="flex flex-wrap items-center gap-3 bg-muted/40 px-5 py-3 text-ui text-muted-foreground">
       <Sparkles class="size-4 text-primary" />
-      AI 도우미 {{ llmConnected ? '연결됨' : '미연결' }} · 판정 모델 {{ decisionModelConnected ? '연결됨' : '미연결' }}
+      TADA 에이전트 {{ llmConnected ? '연결됨' : '미연결' }} · 판정 모델 {{ decisionModelConnected ? '연결됨' : '미연결' }}
       <Button type="button" variant="outline" size="sm" class="ml-auto" @click="setHelperOpen(true)"
-        >도우미 열기</Button
+        >에이전트 열기</Button
       >
       <Button
         type="button"

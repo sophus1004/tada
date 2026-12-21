@@ -6,7 +6,7 @@
              버전 로드 한 줄(LoadBar)
     라벨별   라벨 · Precision · Recall · F1(0.9 아래 호박) · 문장 · 틀림   |   혼동 표(평가셋 정답 × 예측, 대각선 밖은 호박)
     평가 결과 맞음 · 틀림 모두(ResultsCard: 평가셋 | 교차 검증 · 칸)
-    학습     설정(학습 도우미의 값 · 직접 정한 칸) · 에폭 · 메모리 확인 · 데이터 · 뒤에 고침 · 손실 곡선 · 헷갈린 쌍(교차 검증)
+    학습     설정(학습 에이전트의 값 · 직접 정한 칸) · 에폭 · 메모리 확인 · 데이터 · 뒤에 고침 · 손실 곡선 · 헷갈린 쌍(교차 검증)
     파일     체크포인트 하나 · 남길 수 k [바꾸기](KeepFilesDialog) · 지우기(버전 #n 파일 · 모든 버전 [파일만] [기록까지], 확인 창, 학습 중 · 로드됨은 잠김)
   버전의 리더보드 값(지표 · 시간 · 메모리 · 지문)은 모델 그래프(useBoard), 곡선 · 라벨별 · 설정은 학습 상태(useTraining),
   혼동 표는 버전 자세히(GET …/training/models/{n})에서 읽는다. 기록까지 지우면 순위 표로 돌아간다.
@@ -499,7 +499,7 @@ async function removeChosen(): Promise<void> {
               <SlidersHorizontal class="size-4 text-muted-foreground" />학습
             </h2>
             <span class="text-meta text-muted-foreground">{{
-              manualKeys.size ? `직접 ${manualKeys.size}칸 · 나머지 학습 도우미` : '학습 도우미가 정함'
+              manualKeys.size ? `직접 ${manualKeys.size}칸 · 나머지 학습 에이전트` : '학습 에이전트가 정함'
             }}</span>
           </div>
           <dl class="m-0 grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-[18px] py-3 text-ui">

@@ -3,6 +3,6 @@ import classification from '@/modules/classification'
 import evaluation from '@/modules/evaluation'
 import generation from '@/modules/generation'
 import retrieval from '@/modules/retrieval'
-import type { DentModule } from '@/system/module'
+import type { TadaModule } from '@/system/module'
 
-export const modules: DentModule[] = [classification, retrieval, generation, evaluation]
+export const modules: TadaModule[] = [classification, retrieval, generation, evaluation]

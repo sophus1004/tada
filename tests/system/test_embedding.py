@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 from sqlalchemy import select
 
-from dent.system import embedding
-from dent.system.connections import new_connection
-from dent.system.exceptions import ExternalServiceError
-from dent.system.models import Connection, ConnectionRole, EmbeddingModel
+from tada.system import embedding
+from tada.system.connections import new_connection
+from tada.system.exceptions import ExternalServiceError
+from tada.system.models import Connection, ConnectionRole, EmbeddingModel
 from tests.system.helpers import (
     EMBEDDING_MODEL,
     EMBEDDING_URL,

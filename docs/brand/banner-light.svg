@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 302" fill="none">
+ <rect width="1152" height="302" rx="26" fill="#F6F3FF"/>
+ <g transform="translate(66 68) scale(2.4)">
+  <path fill="#7755F6" d="M3.75 5h16.5a3.75 3.75 0 1 1 0 7.5H16V21a4 4 0 0 1-8 0v-8.5H3.75a3.75 3.75 0 1 1 0-7.5Z"/>
+  <path fill="#09B7A0" d="M8 24.2 16 19v6a4 4 0 0 1-8 0Z"/>
+  <path fill="#F6A819" d="M25 12c.55 0 .8.36.98 1.11 1.05 4.33 1.47 4.75 5.07 5.91 1.26.4 1.26 1.56 0 1.96-3.6 1.16-4.02 1.58-5.07 5.91-.36 1.48-1.6 1.48-1.96 0-1.05-4.33-1.47-4.75-5.07-5.91-1.26-.4-1.26-1.56 0-1.96 3.6-1.16 4.02-1.58 5.07-5.91C24.2 12.36 24.45 12 25 12Z"/>
+</g>
+ <g transform="translate(158 80) scale(1.85)">
+  <path fill="#19192F" fill-rule="evenodd" d="M0 0h29v7H18.5v25h-8V7H0Zm36 0h10l12 32h-8.7L47 25H35l-2.4 7H24ZM41 6.8 37.1 18.5h7.8ZM60 0h13a16 16 0 0 1 0 32H60Zm8 7v18h4a9 9 0 0 0 0-18ZM102 0h10l12 32h-8.7l-2.3-7h-12l-2.4 7H90Zm5 6.8-3.9 11.7h7.8Z"/>
+</g>
+ <g font-family="Arial, sans-serif" fill="#19192F">
+  <text x="68" y="201" font-size="35" letter-spacing="-1" font-weight="700">Train AI with Data Agents</text>
+  <text x="70" y="241" font-size="18" opacity=".78">Your Data. Your Agent. Your AI.</text>
+ </g>
+ <g transform="translate(586 13) scale(1.22)">
+ <defs>
+  <linearGradient id="sheet" x2=".65" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#EBE9FF"/></linearGradient>
+  <linearGradient id="violet" x2=".6" y2="1"><stop stop-color="#997BFF"/><stop offset="1" stop-color="#5531DA"/></linearGradient>
+  <linearGradient id="mint" x2=".9" y2="1"><stop stop-color="#59E7C8"/><stop offset="1" stop-color="#069A90"/></linearGradient>
+  <filter id="shadow" x="-.5" y="-.5" width="2" height="2"><feDropShadow dy="9" stdDeviation="9" flood-color="#422395" flood-opacity=".2"/></filter>
+  <path id="star" d="M0-27Q4-4 24 0 4 4 0 27-4 4-24 0-4-4 0-27Z"/>
+ </defs>
+ <ellipse cx="227" cy="122" rx="179" ry="61" transform="rotate(-11 227 122)" stroke="#9672F5" stroke-opacity=".42" stroke-dasharray="3 6"/>
+ <g filter="url(#shadow)">
+  <g transform="rotate(-17 145 118)">
+   <rect x="86" y="53" width="115" height="132" rx="17" fill="url(#mint)"/>
+   <path d="M106 79h55m-55 13h36m-36 13h43" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <g transform="rotate(16 283 117)">
+   <rect x="232" y="52" width="116" height="132" rx="17" fill="url(#violet)"/>
+   <path d="M302 107v38m13-57v57m13-33v33" stroke="#DCD4FF" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-5 212 110)">
+   <rect x="144" y="30" width="145" height="164" rx="21" fill="url(#sheet)" stroke="white" stroke-width="2"/>
+   <path d="M169 128h92m-92 16h67m-67 16h82" stroke="#D2CDFB" stroke-width="7" stroke-linecap="round"/>
+   <use href="#star" fill="url(#violet)" transform="translate(205 81) scale(1.32)"/>
+   <use href="#star" fill="#F7A518" transform="translate(239 60) scale(.6)"/>
+   <use href="#star" fill="#0BB49B" transform="translate(245 94) scale(.38)"/>
+  </g>
+  <circle cx="291" cy="164" r="30" fill="url(#mint)" stroke="#fff" stroke-width="3"/>
+  <path d="m278 164 9 9 17-19" stroke="white" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ </g>
+ <use href="#star" fill="#FFAE24" transform="translate(88 37) scale(.52)"/>
+ <use href="#star" fill="#916BFF" transform="translate(367 116) scale(.44)"/>
+ <circle cx="35" cy="138" r="5" fill="#15BFA7"/><circle cx="363" cy="45" r="6" fill="#FFC456"/>
+</g>
+</svg>
