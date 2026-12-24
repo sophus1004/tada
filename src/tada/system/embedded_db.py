@@ -58,6 +58,9 @@ def ensure_running_at(pgdata: Path, *, database: str = DATABASE_NAME) -> str:
     try:
         _prepare_pgdata(pgdata)
         server = embedded_postgres.get_server(pgdata, cleanup_mode=None)
+        # 같은 프로세스에서 pg_ctl로 종료했다가 다시 열면 패키지가 이전 서버 객체를 돌려준다.
+        if not (pgdata / "postmaster.pid").exists():
+            server.ensure_postgres_running()
         _ensure_database(server.get_uri(), database=database)
         _run_sql(server.get_uri(database), "CREATE EXTENSION IF NOT EXISTS vector")
         url = server.get_uri(database).replace(PACKAGE_URL_PREFIX, DRIVER_URL_PREFIX, 1)

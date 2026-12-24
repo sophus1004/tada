@@ -1,0 +1,23 @@
+# 공개 이미지로 실행할 때는 이 파일 하나만 필요합니다.
+name: tada
+services:
+  tada:
+    image: ${TADA_IMAGE:-ghcr.io/sophus1004/tada:latest}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 90s
+    shm_size: 512mb
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    ports:
+      - "127.0.0.1:${TADA_PORT:-8000}:${TADA_PORT:-8000}"
+    environment:
+      PORT: "${TADA_PORT:-8000}"
+      DATABASE_URL: "${TADA_DATABASE_URL:-}"
+      HF_TOKEN: "${TADA_HF_TOKEN:-}"
+      LOG_LEVEL: "${TADA_LOG_LEVEL:-INFO}"
+    volumes:
+      - data:/data
+volumes:
+  data:

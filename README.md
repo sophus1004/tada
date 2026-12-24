@@ -20,24 +20,25 @@ TADA(타다)는 내 컴퓨터에서 실행하는 학습 데이터 편집기입�
 
 ### 설치와 실행
 
-[Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/), [Node.js 24](https://nodejs.org/), [pnpm](https://pnpm.io/)이 필요합니다. [지원하는 운영체제](docs/setup.md#지원-환경)
+처음이라면 **Docker**로 시작하세요. 웹 화면과 데이터베이스, 작업 실행기, CPU 학습 패키지가 한 이미지에 들어 있습니다. Python과 Node.js를 따로 설치할 필요가 없습니다.
+
+1. [Docker Desktop](https://docs.docker.com/get-started/get-docker/)을 설치하고 실행합니다. Linux에서는 Docker Engine과 Compose 플러그인을 사용할 수도 있습니다.
+2. [compose.yaml 다운로드](https://github.com/sophus1004/tada/releases/latest/download/compose.yaml)를 눌러 빈 폴더에 저장합니다. 이 파일 하나로 [공개 이미지](https://github.com/sophus1004/tada/pkgs/container/tada)를 받을 수 있습니다.
+3. `compose.yaml`이 있는 폴더에서 터미널을 엽니다. 기존 작업을 가져오려면 먼저 [데이터 이전](docs/docker.md#기존-데이터-옮기기)을 마치세요. 새로 시작한다면 아래 명령을 실행합니다.
 
 ```bash
-git clone https://github.com/sophus1004/tada.git
-cd tada
-uv sync --locked
-pnpm --dir web install --frozen-lockfile
-pnpm --dir web build
-uv run tada
+docker compose up -d --wait
 ```
 
-처음 실행하면 내장 데이터베이스를 준비한 뒤 브라우저에서 [작업 공간](http://127.0.0.1:8000/)을 엽니다. 다음부터는 `tada` 폴더에서 `uv run tada`만 실행하면 됩니다. 터미널을 닫아도 서버는 계속 실행됩니다. 종료 명령은 `uv run tada stop`입니다.
+`Healthy`가 나오면 **[TADA 작업 공간](http://127.0.0.1:8000/)**을 엽니다. 처음 한 번은 이미지를 받는 데 시간이 걸립니다. 같은 폴더에서 `docker compose stop`으로 끄고 `docker compose start`로 다시 켭니다.
+
+**Mac에서 Apple GPU로 학습하려면** [네이티브 설치](#네이티브-설치)를 선택하세요. [NVIDIA용 이미지, 포트 변경, 업데이트와 백업](docs/docker.md)도 지원합니다.
 
 [데모](http://127.0.0.1:8000/demo/)에서는 브라우저 안에서만 작업합니다. 실제로 모델을 학습하거나 외부 AI를 호출하지 않습니다. 작업 공간에서는 예제 데이터를 고친 내용도 서버에 저장됩니다.
 
 ### 도서관 예제
 
-저장소에 있는 [`05-review.csv`](examples/retrieval/haesol/05-review.csv)의 50행과 51행에는 같은 질문이 나옵니다.
+[`05-review.csv`](examples/retrieval/haesol/05-review.csv)를 내려받으세요. GitHub에서 파일을 열고 **Download raw file**을 누르면 됩니다. 50행과 51행에는 같은 질문이 나옵니다.
 
 > 도서관에서 빌린 책을 더 오래 보려면 어떻게 해야 하나요?
 
@@ -45,7 +46,7 @@ uv run tada
 
 위의 두 행을 찾아보는 데는 모델도 API 키도 필요 없습니다.
 
-1. 작업 공간에서 **새 작업 → 검색**을 열고 `examples/retrieval/haesol/05-review.csv`를 선택합니다.
+1. 작업 공간에서 **새 작업 → 검색**을 열고 내려받은 `05-review.csv`를 선택합니다.
 2. **점수** 형식을 고르고 질의, 문서, 점수 칸에 각각 `query`, `document`, `score`를 연결합니다. 원문 칸은 `origin`, 분할 칸은 `split`입니다.
 3. 가져오기가 끝나면 **진단 → 판정 충돌**을 엽니다. 도서관 질문 한 건이 나옵니다.
 
@@ -230,6 +231,25 @@ TADA는 이런 실행 기록을 읽어 어느 단계에서 잘못됐는지, 자�
 
 기존 DENT 사용자라면 [업데이트와 이전 방법](docs/setup.md#업데이트)을 먼저 확인하세요.
 
+### 네이티브 설치
+
+[Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/), [Node.js 24](https://nodejs.org/), [pnpm](https://pnpm.io/)이 필요합니다. [지원하는 운영체제](docs/setup.md#지원-환경)
+
+```bash
+git clone https://github.com/sophus1004/tada.git
+cd tada
+uv sync --locked
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
+uv run tada
+```
+
+처음 실행하면 내장 데이터베이스를 준비한 뒤 브라우저에서 [작업 공간](http://127.0.0.1:8000/)을 엽니다. 다음부터는 `tada` 폴더에서 `uv run tada`만 실행하면 됩니다. 터미널을 닫아도 서버는 계속 실행됩니다. 종료 명령은 `uv run tada stop`입니다.
+
+### Docker 이미지
+
+[배포용 Compose 파일](compose.yaml)은 GitHub Container Registry에서 CPU 이미지를 받습니다. 저장소 전체가 있으면 [compose.override.yaml](compose.override.yaml)이 적용돼 같은 명령으로 현재 소스를 빌드합니다. [직접 빌드와 배포 검증](docs/docker.md#개발과-배포)
+
 ### 저장소 구조
 
 | 경로 | 내용 |
@@ -240,11 +260,11 @@ TADA는 이런 실행 기록을 읽어 어느 단계에서 잘못됐는지, 자�
 | [`src/tada/system`](src/tada/system) | 작업 대기열, 에이전트 실행, 모델 관리 |
 | [`migrations`](migrations) | Alembic 마이그레이션 |
 
-FastAPI가 빌드한 웹 앱과 `/api/v1`을 제공합니다. 가져오기와 학습처럼 오래 걸리는 작업은 워커가 처리합니다. 내장 PostgreSQL 데이터와 업로드한 파일, 학습한 모델은 기본적으로 `storage/`에 저장합니다. [서버 구조도](docs/setup.md#개발)
+FastAPI가 빌드한 웹 앱과 `/api/v1`을 제공합니다. 가져오기와 학습처럼 오래 걸리는 작업은 워커가 처리합니다. 내장 PostgreSQL 데이터와 업로드한 파일, 학습한 모델은 Docker에서는 `/data` 볼륨에, 네이티브에서는 기본적으로 `storage/`에 저장합니다. [서버 구조도](docs/setup.md#개발)
 
 ### 로컬 개발
 
-[설치와 실행](#설치와-실행)으로 백엔드를 띄운 뒤 다른 터미널에서 프론트엔드 개발 서버를 실행합니다. 기본 포트는 5173이고 API 요청은 8000번으로 전달됩니다.
+[네이티브 설치](#네이티브-설치)로 백엔드를 띄운 뒤 다른 터미널에서 프론트엔드 개발 서버를 실행합니다. 기본 포트는 5173이고 API 요청은 8000번으로 전달됩니다.
 
 ```bash
 pnpm --dir web dev
@@ -272,6 +292,6 @@ pnpm --dir web test
 pnpm --dir web build
 ```
 
-[서버 실행과 종료](docs/setup.md#실행과-종료) · [LAN 접속](docs/setup.md#같은-공유기의-다른-pc에서-열기) · [외부 DB와 환경 변수](docs/setup.md#설정) · [개발 원칙](docs/principles.md)
+[서버 실행과 종료](docs/setup.md#실행과-종료) · [Docker 공유](docs/docker.md#같은-공유기의-다른-pc에서-열기) · [네이티브 공유](docs/setup.md#같은-공유기의-다른-pc에서-열기) · [외부 DB와 환경 변수](docs/setup.md#설정) · [개발 원칙](docs/principles.md)
 
 [기술 보고서](docs/reports) · [로드맵](docs/features.md#로드맵) · [브랜드 이미지](docs/brand) · [Apache 2.0](LICENSE)

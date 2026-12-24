@@ -1,0 +1,25 @@
+# 빌드에 쓰는 파일만 보낸다. 로컬 DB, 모델, 로그인 토큰, .env, .git은 제외한다.
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!alembic.ini
+!migrations/**
+!src/tada/**
+!scripts/examples/content/gen_sft/sft.jsonl
+!web/package.json
+!web/pnpm-lock.yaml
+!web/index.html
+!web/tsconfig.json
+!web/vite.config.ts
+!web/scripts/**
+!web/src/**
+!web/demo/**
+!web/studio/**
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+**/.env*

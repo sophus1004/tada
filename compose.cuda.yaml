@@ -1,0 +1,11 @@
+# NVIDIA Container Toolkit이 설치된 GPU 서버용입니다.
+services:
+  tada:
+    image: ${TADA_CUDA_IMAGE:-ghcr.io/sophus1004/tada:cuda}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

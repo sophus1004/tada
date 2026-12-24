@@ -1,12 +1,13 @@
 """API 서버 프로세스를 실행한다: python -m tada.server [--reload]
 
 실행하기 전에 설정 · 로그 · storage · DB · pgvector · 테이블 버전을 확인하고,
-모두 되면 127.0.0.1에서 요청을 받기 시작한다. 평소에는 런처(uv run tada)가 이것을 띄운다.
+기본 주소는 127.0.0.1이다. Docker 이미지는 컨테이너 안에서 별도 소켓을 연다. 평소에는 런처(uv run tada)가 이것을 띄운다.
 """
 
 import argparse
 import asyncio
 import logging
+import os
 import sys
 from contextlib import ExitStack
 from socket import AF_INET, SO_REUSEADDR, SOCK_STREAM, SOL_SOCKET, socket
@@ -17,7 +18,7 @@ from tada.system.checks import check_database, check_storage
 from tada.system.config import LOOPBACK_HOST, Settings, get_settings
 from tada.system.db import dispose_engine, init_engine
 from tada.system.exceptions import StartupError
-from tada.system.lan import LanAccess, addresses
+from tada.system.lan import CONTAINER_LAN_PORT, ContainerAccess, LanAccess, addresses
 from tada.system.logging import report_startup_error, setup_logging
 
 logger = logging.getLogger("tada.server")
@@ -47,6 +48,10 @@ def main(argv: list[str] | None = None) -> int:
     logger.info(
         "확인을 마쳤습니다. http://%s:%d 에서 요청을 받기 시작합니다.", LOOPBACK_HOST, settings.port
     )
+    # 이미지에서만 지정한다. 네이티브 .env의 HOST 제한과 내부 프로세스 주소는 그대로 둔다.
+    if os.environ.get("TADA_CONTAINER") == "true":
+        _serve_container(settings)
+        return 0
     if settings.lan_network and not args.reload:
         _serve_with_lan(settings)
         return 0
@@ -62,6 +67,34 @@ def main(argv: list[str] | None = None) -> int:
         timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S,
     )
     return 0
+
+
+def _serve_container(settings: Settings) -> None:
+    """Docker가 명시적으로 게시한 포트에서 웹 요청만 받는다. DB와 모델은 공개하지 않는다."""
+    from tada.main import app
+
+    lan_ip = str(settings.tada_lan_ip) if settings.tada_lan_ip else None
+    ports = [settings.port]
+    if lan_ip:
+        if CONTAINER_LAN_PORT in range(settings.port, settings.port + 3):
+            raise StartupError("공유기 접속 시 TADA_PORT는 17998~18000 이외의 번호를 사용하세요.")
+        ports.append(CONTAINER_LAN_PORT)
+        logger.warning("공유기 접속 http://%s:%d (로그인 없음)", lan_ip, settings.port)
+    config = uvicorn.Config(
+        ContainerAccess(app, settings.port, lan_ip),
+        proxy_headers=False,
+        log_config=None,
+        access_log=False,
+        timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_S,
+    )
+    with ExitStack() as stack:
+        sockets = []
+        for port in ports:
+            listener = stack.enter_context(socket(AF_INET, SOCK_STREAM))
+            listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+            listener.bind(("0.0.0.0", port))
+            sockets.append(listener)
+        uvicorn.Server(config).run(sockets=sockets)
 
 
 def _serve_with_lan(settings: Settings) -> None:

@@ -1,0 +1,7 @@
+# 공유기에서 접속할 때만 사용합니다. 방화벽에서 허용할 기기를 제한하세요.
+services:
+  tada:
+    ports:
+      - "${TADA_LAN_IP:?서버의 사설 IPv4 주소가 필요합니다}:${TADA_PORT:-8000}:18000"
+    environment:
+      TADA_LAN_IP: "${TADA_LAN_IP}"

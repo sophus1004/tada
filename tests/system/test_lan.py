@@ -57,3 +57,35 @@ async def test_restrict_real_client_and_origin(peer, headers, status):
     ) as client:
         response = await client.post("http://192.168.50.49:8000/api", headers=headers)
     assert response.status_code == status
+
+
+@pytest.mark.parametrize("ip", ["0.0.0.0", "127.0.0.1", "8.8.8.8", "::1", "10.0.0.0/8"])
+def test_container_requires_explicit_private_lan_address(ip):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, tada_lan_ip=ip)
+
+
+@pytest.mark.parametrize(
+    ("port", "host", "path", "headers", "status"),
+    [
+        (8900, "127.0.0.1:8900", "/", {}, 200),
+        (8900, "localhost:8900", "/readyz", {}, 200),
+        (8900, "127.0.0.1:8900", "/auth/callback", {"sec-fetch-site": "cross-site"}, 200),
+        (8900, "127.0.0.1:8900", "/api", {"sec-fetch-site": "cross-site"}, 403),
+        (8900, "127.0.0.1:8900", "/api", {"origin": "http://example.com"}, 403),
+        (8900, "example.com:8900", "/api", {}, 403),
+        (8900, "192.168.50.49:8900", "/api", {}, 403),
+        (18000, "192.168.50.49:8900", "/api", {"origin": "http://192.168.50.49:8900"}, 200),
+        (18000, "127.0.0.1:8900", "/api", {"x-forwarded-for": "127.0.0.1"}, 403),
+        (18000, "localhost:8900", "/api", {}, 403),
+        (18000, "192.168.50.49:8900", "/auth/callback", {"sec-fetch-site": "cross-site"}, 403),
+        (18001, "192.168.50.49:8900", "/", {}, 403),
+    ],
+)
+async def test_container_keeps_local_and_lan_ports_separate(port, host, path, headers, status):
+    app = lan.ContainerAccess(PlainTextResponse("ok"), 8900, "192.168.50.49")
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        response = await client.get(
+            f"http://172.17.0.2:{port}{path}", headers={"host": host, **headers}
+        )
+    assert response.status_code == status

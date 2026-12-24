@@ -10,7 +10,7 @@
 
 from functools import lru_cache
 from importlib.metadata import version
-from ipaddress import IPv4Network
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 
 from pydantic import Field, SecretStr, ValidationError, field_validator
@@ -29,6 +29,9 @@ APP_VERSION = version("tada-data-agents")
 LOOPBACK_HOST = "127.0.0.1"
 
 DEFAULT_PORT = 8000
+PRIVATE_NETWORKS = tuple(
+    IPv4Network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
 
 # 내장 DB의 데이터 폴더 이름 (storage 안)
 EMBEDDED_DB_DIR_NAME = "pgdata"
@@ -65,6 +68,8 @@ class Settings(BaseSettings):
     # 런처와 내부 프로세스는 항상 루프백으로 연결한다.
     host: str = LOOPBACK_HOST
     lan_network: IPv4Network | None = None
+    # compose.lan.yaml을 명시할 때만 호스트의 공유기 주소를 받는다.
+    tada_lan_ip: IPv4Address | None = None
 
     # 화면과 API를 여는 포트.
     port: int = Field(default=DEFAULT_PORT, ge=1, le=65535)
@@ -78,19 +83,25 @@ class Settings(BaseSettings):
     @field_validator("lan_network")
     @classmethod
     def private_lan(cls, value: IPv4Network | None) -> IPv4Network | None:
-        if value is not None and not any(
-            value.subnet_of(IPv4Network(net))
-            for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
-        ):
+        if value is not None and not any(value.subnet_of(net) for net in PRIVATE_NETWORKS):
             raise ValueError("공유기의 사설 IPv4 대역을 입력하세요.")
         return value
 
-    @field_validator("database_url", "test_database_url", "lan_network", mode="before")
+    @field_validator(
+        "database_url", "test_database_url", "lan_network", "tada_lan_ip", mode="before"
+    )
     @classmethod
     def treat_blank_as_missing(cls, value: object) -> object:
         """빈 값(DATABASE_URL=)은 없는 것으로 본다. 비워 두면 내장 DB를 쓰라는 뜻이다."""
         is_blank = isinstance(value, str) and not value.strip()
         return None if is_blank else value
+
+    @field_validator("tada_lan_ip")
+    @classmethod
+    def private_container_ip(cls, value: IPv4Address | None) -> IPv4Address | None:
+        if value is not None and not any(value in net for net in PRIVATE_NETWORKS):
+            raise ValueError("공유기의 사설 IPv4 주소를 입력하세요.")
+        return value
 
     @field_validator("host")
     @classmethod

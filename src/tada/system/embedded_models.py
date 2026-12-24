@@ -1,6 +1,6 @@
 """내장 모델: 설정 › 시스템 모델에서 받고 로드하는 임베딩(bge-m3) · 판정 모델(d1-2B).
 
-설치에 들어 있지 않다. 화면에서 [받기]를 누르면 작업 실행기가 모델 패키지와 파일을 받고(system/embedded_serving.py),
+모델 파일은 설치에 들어 있지 않다. 화면에서 [받기]를 누르면 작업 실행기가 모델 패키지와 파일을 받고(system/embedded_serving.py),
 [로드]를 누르면 로드할 장치를 storage/models/choices.json에 적는다. 이 파일이 '로드해 두기로 한 모델'이고, 관리 프로세스가
 몇 초마다 읽어 역할마다 모델 서버(tada.model_server)를 띄우고 종료한다. 다음에 실행해도 같은 장치에 다시 로드한다.
 API 서버 · 작업 실행기도 같은 파일을 읽는다. 로드한 역할은 그 서버가 번호 없는 연결로 목록에 들고, 고르기 전에는 그 역할의 기본이다.
@@ -13,7 +13,7 @@ LLM은 내장하지 않는다.
   다음에 로드할 때는 크기와 시각만 본다(2GB를 매번 다시 재지 않게). 남의 폴더에는 아무것도 쓰지 않는다.
 - 내려받기(download_files): 파일마다 .part에 받으며 sha256을 재고, 맞으면 제자리로 옮긴다. 진행은 on_progress로 알린다.
 - 상태(read_server): 모델 서버의 /health를 읽어 확인하는 중 · 불러오는 중 · 준비됨 · 실패를 돌려준다.
-- 패키지: torch · torchvision · transformers는 쓸 때만 설치한다. 받기 작업이 uv의 --torch-backend auto로 이 PC에 맞는 버전
+- 패키지: torch · torchvision · transformers는 네이티브에서 쓸 때 설치하고 Docker 이미지에는 미리 넣는다. 받기 작업이 uv의 --torch-backend auto로 이 PC에 맞는 버전
   (NVIDIA CUDA · AMD ROCm · Apple · CPU)을 고정한 버전(MODEL_PACKAGES)으로 설치한다. 깔린 버전이 고정한 버전과 다르면 없는 것으로 본다.
 """
 
@@ -38,6 +38,7 @@ import httpx
 
 from tada.system.config import LOOPBACK_HOST, PROJECT_ROOT, Settings, get_settings
 from tada.system.exceptions import ExternalServiceError
+from tada.system.model_packages import MODEL_PACKAGES
 from tada.system.models import Connection, ConnectionRole
 
 # 모델 서버의 /health가 돌려주는 앱 이름. 런처는 이 값으로 포트의 주인이 TADA 모델 서버인지 안다.
@@ -49,14 +50,6 @@ CHOICES_NAME = "choices.json"
 # choices.json에 남은 옛 역할 이름 → 지금 역할. 판정 모델은 'jev'라는 이름으로 적힌 적이 있다.
 LEGACY_ROLE_KEYS = {"jev": ConnectionRole.DECISION_MODEL}
 VERIFIED_NAME = "verified.json"
-
-# 모델 서버가 쓰는 패키지와 고정한 버전 (Apple GPU · CPU에서 bge-m3 · d1-2B를 확인한 조합).
-# d1-2B는 transformers 5.19 이상과 torchvision(그림 처리 코드를 불러올 때)이 있어야 한다.
-MODEL_PACKAGES = (
-    "torch==2.14.0",
-    "torchvision==0.29.0",
-    "transformers==5.20.2",
-)
 
 # 모델 파일을 받는 곳
 HUGGINGFACE_URL = "https://huggingface.co"

@@ -1,0 +1,7 @@
+# 저장소에서 docker compose up을 실행하면 현재 소스로 로컬 이미지를 만든다.
+# 배포 이미지로 실행할 때는 compose.yaml 하나만 받거나 -f compose.yaml을 지정한다.
+services:
+  tada:
+    image: tada:local
+    build: .
+    pull_policy: build
